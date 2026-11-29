@@ -49,6 +49,7 @@ export type ProductionBoardCard = {
   dayOrder?: number;
   title: string;
   customer: string | null;
+  siteAddress?: string | null;
   jobId: string | null;
   internalJobId?: string | null;
   nativeSalesOrder?: string | null;

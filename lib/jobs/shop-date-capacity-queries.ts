@@ -7,11 +7,13 @@ import { createTrustedReadOnlySupabaseClient } from '@/lib/supabase/trusted-read
 import { monthCalendarDates } from './date-only-picker';
 import { shopDateCapacityStatus, type ShopDateIndicators } from './shop-date-capacity';
 
-// Only called after the Jobs action authorizes the Calendar scope and editable Job.
+// Called only after the Jobs action authorizes an editable Job or Calendar authorizes its edit snapshot.
+// validatedBookingId is server-derived, never a raw unvalidated client exclusion.
 export async function loadShopDateIndicators(
   month: string,
   internalJobId: string | null,
   estimatedHours: number | null,
+  validatedBookingId?: string,
 ): Promise<ShopDateIndicators> {
   const today = getCurrentDateInTimeZone('America/Vancouver');
   const bounds = calendarOperationalBounds(today);
@@ -27,7 +29,7 @@ export async function loadShopDateIndicators(
     includeCapacityExceptions: true, includeStaffAway: true,
   });
 
-  const linkedBooking = internalJobId ? await loadLinkedBooking(internalJobId) : null;
+  const linkedBooking = validatedBookingId ? {booking_id:validatedBookingId,production_date:board.days.find(day=>day.cards.some(card=>card.bookingId===validatedBookingId))?.date} : internalJobId ? await loadLinkedBooking(internalJobId) : null;
   const requestedDates = new Set(dates);
   return Object.fromEntries(board.days.filter(day => requestedDates.has(day.date)).map(day => {
     // Use exactly the cards and capacity projected by the Calendar board. A

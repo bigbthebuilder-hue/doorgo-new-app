@@ -2,7 +2,7 @@
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react';
 import { calendarViewportKey, parseCalendarViewport, viewportOffset, type CalendarViewport } from '@/lib/calendar/viewport';
 
-export function useCalendarViewport(streamRef: RefObject<HTMLElement | null>, owner: string) {
+export function useCalendarViewport(streamRef: RefObject<HTMLElement | null>, owner: string, enabled = true) {
   const anchor = useRef<CalendarViewport | null>(null);
   const lastTop = useRef(0);
   const lastHistoryWrite = useRef(0);
@@ -87,12 +87,14 @@ export function useCalendarViewport(streamRef: RefObject<HTMLElement | null>, ow
 
   // Every committed board/layer/mutation update uses the same live date anchor.
   useLayoutEffect(() => {
+    if (!enabled) return;
     const pending = pendingRestore.current;
     if (pending && (!current(pending.token) || place(pending.value,pending.token))) pendingRestore.current = null;
     for (const week of streamRef.current?.querySelectorAll('[data-calendar-week]') ?? []) observerRef.current?.observe(week);
     preserve();
   });
   useLayoutEffect(() => {
+    if (!enabled) return;
     const stream = streamRef.current; if (!stream) return;
     const intent = (event: Event) => {
       if (event instanceof KeyboardEvent && (!['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key) || (event.target as HTMLElement)?.closest('input,textarea,select,[contenteditable="true"]'))) return;
@@ -124,7 +126,7 @@ export function useCalendarViewport(streamRef: RefObject<HTMLElement | null>, ow
       stream.removeEventListener('pointerdown',intent); document.removeEventListener('keydown',intent);
       document.removeEventListener('click',leaving,true); window.removeEventListener('pagehide',leaving);
     };
-  },[begin,current,preserve,save,streamRef]);
+  },[begin,current,preserve,save,streamRef,enabled]);
   const finish = useCallback(() => { pendingNavigation.current = false; ready.current = true; save(true); },[save]);
   return { begin, prepare, current, read, jump, place, save, ready, finish };
 }

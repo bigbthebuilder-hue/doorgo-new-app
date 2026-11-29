@@ -1,0 +1,150 @@
+{
+  "baseline": "fb9813ab4d0b7d4d3dd7bbb8304227b250fc1d2b",
+  "branch": "feature/mc01-phone-calendar",
+  "state": "Prepared for review; uncommitted; no push or deployment",
+  "phoneBrowser": {
+    "passed": 13,
+    "failed": 0,
+    "runner": "Chromium 138, Playwright React component tests",
+    "data": "fictional board and mocked actions; no production writes",
+    "screenshots": [
+      "android",
+      "iphone",
+      "phone-landscape",
+      "booking-details",
+      "capacity-date-edit",
+      "tablet-portrait",
+      "tablet-landscape",
+      "desktop"
+    ]
+  },
+  "calendarRegression": {
+    "passed": 66,
+    "failed": 3,
+    "baselineConfirmedFailures": [
+      "Existing Note full edit uses Calendar action",
+      "work order checks PDF response before closing the card and retries latest revision"
+    ],
+    "intermittent": "resize observer preserves the current week after non-React content reflow failed once; passed 3 consecutive targeted reruns; baseline targeted run passed"
+  },
+  "serverCapacity": "Passed mocked access/snapshot guards and actual shared projection: exclusion, live hours, full, closed, missing hours",
+  "authentication": "7 existing contract groups passed; live authenticated browser save/session restoration not exercised",
+  "otherChecks": {
+    "calendarInteractionPresentation": "passed",
+    "continuousRange": "passed; updated phone/desktop hook-wiring assertion",
+    "productionBoardCapacity": "passed",
+    "nativeJobLinks": "passed; site-address projection expectation added",
+    "linkedNotes": "static contract passed",
+    "calendarOperationalPermissionVerifier": "fails Next revalidatePath missing runtime context at both baseline and candidate"
+  },
+  "lint": "0 errors; 2 existing warnings",
+  "typecheck": "passed",
+  "build": "passed",
+  "manualRemaining": [
+    "physical Android/iPhone gestures and native date UI",
+    "tablet/desktop acceptance",
+    "authorized authenticated live edit/return and session restoration"
+  ],
+  "exclusions": [
+    "BR-01 through BR-04",
+    "migrations",
+    "production writes",
+    "manufacturing calculations",
+    "other applications"
+  ],
+  "headerRefinement": {
+    "scope": "Phone header only; accepted rows/details/actions/capacity editing and full tablet/desktop view retained",
+    "focusedPhoneChecks": {
+      "passed": 14,
+      "failed": 0
+    },
+    "focusedExistingCalendarRegression": {
+      "passed": 11,
+      "failed": 0
+    },
+    "comparison": [
+      {
+        "name": "android",
+        "viewport": {
+          "width": 360,
+          "height": 800
+        },
+        "before": {
+          "viewport": {
+            "width": 360,
+            "height": 800
+          },
+          "scheduleTop": 332.765625,
+          "scheduleHeight": 467.234375,
+          "fullyVisibleBookings": 10
+        },
+        "after": {
+          "viewport": {
+            "width": 360,
+            "height": 800
+          },
+          "scheduleTop": 231.765625,
+          "scheduleHeight": 568.234375,
+          "fullyVisibleBookings": 12
+        },
+        "recoveredPixels": 101.0
+      },
+      {
+        "name": "iphone",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "scheduleTop": 332.765625,
+          "scheduleHeight": 511.234375,
+          "fullyVisibleBookings": 11
+        },
+        "after": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "scheduleTop": 231.765625,
+          "scheduleHeight": 612.234375,
+          "fullyVisibleBookings": 13
+        },
+        "recoveredPixels": 101.0
+      },
+      {
+        "name": "phone-landscape",
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "before": {
+          "viewport": {
+            "width": 844,
+            "height": 390
+          },
+          "scheduleTop": 217.609375,
+          "scheduleHeight": 172.390625,
+          "fullyVisibleBookings": 3
+        },
+        "after": {
+          "viewport": {
+            "width": 844,
+            "height": 390
+          },
+          "scheduleTop": 170,
+          "scheduleHeight": 220,
+          "fullyVisibleBookings": 4
+        },
+        "recoveredPixels": 47.61
+      }
+    ],
+    "lint": "0 errors; 2 existing warnings",
+    "typecheck": "passed",
+    "build": "passed",
+    "deployment": "Not committed, pushed or deployed"
+  }
+}

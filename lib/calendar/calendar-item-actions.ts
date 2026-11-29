@@ -103,3 +103,17 @@ export async function saveCalendarEdit(expected:CalendarEditSnapshot,values:Cale
   const result=await rpc('save_calendar_item_edit',{p_command_id:crypto.randomUUID(),p_expected:expected,p_values:values,p_closed_acknowledged:closedAcknowledged});
   return result.ok ? {ok:true as const,snapshot:result.data as CalendarEditSnapshot} : result;
 }
+
+/** Day-level advisory only. The existing edit RPC authorizes the booking before exclusion. */
+export async function loadCalendarDateAvailability(month:string,key:string,estimatedHours:number|null) {
+  if (!/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(month) || typeof key !== 'string' || key.length > 160) return null;
+  if (estimatedHours !== null && (!Number.isFinite(estimatedHours) || estimatedHours < 0 || !Number.isSafeInteger(Math.round(estimatedHours*100)))) return null;
+  try {
+    const access = await getCurrentDoorGoAccess();
+    if (!canMutateCalendar(access)) return null;
+    const result = await loadCalendarEdit(key);
+    if (!result.ok || result.snapshot.kind !== 'production' || result.snapshot.completed || result.snapshot.key !== key) return null;
+    const { loadShopDateIndicators } = await import('@/lib/jobs/shop-date-capacity-queries');
+    return await loadShopDateIndicators(month,null,estimatedHours,result.snapshot.key);
+  } catch { return null; }
+}

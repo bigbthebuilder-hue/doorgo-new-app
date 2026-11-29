@@ -240,3 +240,8 @@ function formatMonth(dateText: string): string {
     new Date(Date.UTC(year, month - 1, day)),
   );
 }
+
+/** Shared display classification; scheduling and capacity calculations remain authoritative upstream. */
+export function calendarDayCapacityState(day: ProductionBoardDay) {
+  return day.isClosed ? 'closed' : !day.capacityKnown || day.availableHours === null ? 'unknown' : day.totalKnownShopHours > day.availableHours ? 'over' : day.totalKnownShopHours === day.availableHours && day.missingShopHoursCount === 0 ? 'full' : 'free';
+}

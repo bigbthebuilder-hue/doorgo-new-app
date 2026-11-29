@@ -121,6 +121,15 @@ for(const viewport of [{name:'desktop',width:1600,height:1000},{name:'mobile',wi
   await page.setViewportSize(viewport);
   await page.route('**/api/calendar/window?*',route=>route.fulfill({status:503,body:'{}'}));
   const component=await mount(<CalendarStabilityHarness/>);
+  if(viewport.width<600){
+    await component.getByRole('button',{name:/^Choose date:/}).click();await component.getByLabel('Jump to date').fill('2026-11-10');
+    await component.locator('.phone-calendar-row').click();
+    const panel=component.locator('.calendar-detail-panel');await expect(panel).toBeVisible();
+    const box=(await panel.boundingBox())!;expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(viewport.width);
+    await expect(panel.getByRole('button',{name:'Edit',exact:true})).toBeEnabled();
+    await panel.getByRole('button',{name:'Close Calendar details'}).click();
+    await expect(component.locator('.phone-calendar-schedule')).toHaveAttribute('aria-label','Bookings for 2026-11-10');return;
+  }
   const stream=component.locator('.calendar-stream');
   const day=component.locator('[data-calendar-date="2026-11-10"]');
   const actions=day.getByRole('button',{name:'Actions for Original shared job'});
@@ -151,18 +160,18 @@ for(const width of [320,390,1600])test('Needs Attention controls remain usable a
   await page.route('**/api/calendar/window?*',route=>route.fulfill({status:503,body:'{}'}));
   const component=await mount(<CalendarStabilityHarness needsAttention/>);
   const toolbar=component.locator('.calendar-needs-attention-toolbar');
-  for(const name of ['Needs Attention · 1','+ Add','Expand']){
+  for(const name of width<600?['Needs Attention · 1','+ Add']:['Needs Attention · 1','+ Add','Expand']){
     const button=toolbar.getByRole('button',{name,exact:true});await expect(button).toBeEnabled();
     const box=(await button.boundingBox())!;expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(width);
   }
   await expect(toolbar.locator('.calendar-production-card-text')).toHaveText(/Unscheduled internal fixture/);
-  await toolbar.getByRole('button',{name:'Expand',exact:true}).click();
+  await toolbar.getByRole('button',{name:width<600?'Needs Attention · 1':'Expand',exact:true}).click();
   const dropdown=component.getByRole('region',{name:'Needs Attention items'});
   await expect(dropdown).toBeVisible();
   await expect(dropdown).toContainText('Unscheduled internal fixture');
   const box=(await dropdown.boundingBox())!;expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(width);
   await page.screenshot({path:testInfo.outputPath('needs-attention-'+width+'.png')});
-  await toolbar.getByRole('button',{name:'Collapse',exact:true}).click();await expect(dropdown).toHaveCount(0);
+  await toolbar.getByRole('button',{name:width<600?'Needs Attention · 1':'Collapse',exact:true}).click();await expect(dropdown).toHaveCount(0);
   await toolbar.getByRole('button',{name:'+ Add',exact:true}).click();
   await expect(component.getByRole('dialog',{name:'Add to Needs Attention'})).toBeVisible();
   await component.getByRole('button',{name:'Close Add picker'}).click();

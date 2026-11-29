@@ -4,6 +4,7 @@ export type NativeJobLink = {
   internalJobId: string;
   salesOrder: string | null;
   customer: string | null;
+  siteAddress?: string | null;
 };
 
 export type CalendarNativeJobLinks = {
@@ -39,6 +40,7 @@ export async function loadCalendarNativeJobLinks(
         internalJobId: job.internalJobId,
         salesOrder: job.bizTrackSalesOrder,
         customer: job.customer,
+        siteAddress: job.siteAddress,
       };
       if (remainingVisible.delete(job.visibleIdentifier)) byVisibleIdentifier.set(job.visibleIdentifier, link);
       if (remainingInternal.delete(job.internalJobId)) byInternalJobId.set(job.internalJobId, link);

@@ -11,3 +11,5 @@ export async function convertCalendarNote(input: CalendarNoteConvertInput) {
   lastNoteRequest = input;
   return { ok: true as const, data: {} };
 }
+
+export async function loadCalendarDateAvailability(month:string,_key:string,hours:number|null) { return Object.fromEntries(Array.from({length:31},(_,i)=>[month+'-'+String(i+1).padStart(2,'0'), i===3?'unavailable':i===4?'full':(hours??0)>4?'exceeds':'fits'])); }

@@ -1085,3 +1085,110 @@ body {
   :root { --background: #fff; --foreground: #000; --app-color-background: #fff; --app-color-surface: #fff; --app-color-panel: #fff; --app-color-input: #fff; }
   .doorgo-startup { display: none; }
 }
+
+/* MC-01: presentation only; the existing full Calendar remains the tablet/desktop view. */
+.calendar-workspace[data-phone-calendar] { min-width: 0; overflow: hidden; }
+.calendar-workspace[data-phone-calendar] > .calendar-toolbar { flex: none; flex-wrap: wrap; gap: .25rem; padding: .25rem; }
+.calendar-workspace[data-phone-calendar] .calendar-toolbar-cluster,
+.calendar-workspace[data-phone-calendar] .calendar-needs-attention-toolbar > .calendar-production-card,
+.calendar-workspace[data-phone-calendar] .calendar-needs-attention-expand { display: none; }
+.calendar-workspace[data-phone-calendar] .calendar-search { flex: 1 1 55%; min-width: 0; }
+.calendar-workspace[data-phone-calendar] .calendar-search input { width: 100%; min-width: 0; height: 36px; }
+.calendar-workspace[data-phone-calendar] .calendar-refresh-status { font-size: .65rem; }
+.calendar-workspace[data-phone-calendar] .calendar-toolbar-button,
+.calendar-workspace[data-phone-calendar] .calendar-needs-attention-toggle { min-height: 36px; }
+.calendar-workspace[data-phone-calendar] .calendar-needs-attention-toolbar,
+.calendar-workspace[data-phone-calendar] .calendar-needs-attention-toolbar[data-empty="true"] { width: auto; max-width: none; flex: 1 1 auto; min-width: 0; grid-template-columns: auto auto; padding: 0; }
+.calendar-workspace[data-phone-calendar] .calendar-needs-attention-dropdown { position: fixed; inset: 7rem .5rem auto; width: auto; max-width: none; }
+.calendar-workspace[data-phone-calendar] .calendar-layers-menu { position: fixed; top: 6rem; left: .5rem; right: .5rem; width: auto; max-height: 70dvh; overflow: auto; }
+.calendar-workspace[data-phone-calendar] .calendar-search-results { position: fixed; inset: 6rem .5rem auto; max-height: 60dvh; overflow: auto; }
+.phone-calendar { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; overflow: hidden; font-size: 12px; }
+.phone-calendar-navigation { flex: none; background: var(--app-color-surface); border-bottom: 1px solid var(--app-color-border); }
+.phone-calendar button { cursor: pointer; }
+.phone-calendar button:disabled { opacity: .45; cursor: default; }
+.phone-calendar-heading { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; padding: 3px 4px; }
+.phone-calendar-heading > strong { flex: 1; font-size: 12px; white-space: nowrap; }
+.phone-calendar-heading button { min-width: 32px; height: 36px; padding: 0 5px; border: 1px solid var(--app-color-border); border-radius: 4px; }
+.phone-calendar-heading label { flex: 1 1 100%; }
+.phone-calendar-heading input { width: 100%; height: 30px; padding-inline: 6px; border: 1px solid var(--app-color-border); background: var(--app-color-surface); }
+.phone-calendar-week { display: grid; grid-template-columns: 24px repeat(7,minmax(0,1fr)) 24px; touch-action: pan-y; }
+.phone-calendar-week button { display: grid; place-content: center; min-height: 42px; line-height: 16px; border-radius: 4px; }
+.phone-calendar-week button[aria-pressed=true] { background: var(--app-color-selected); color: var(--app-color-text); box-shadow: inset 0 -3px var(--app-color-brand); }
+.phone-calendar-capacity { display: flex; align-items: center; justify-content: space-between; padding: 2px 7px; background: var(--app-color-secondary); font-size: 11px; }
+.phone-calendar-capacity button { min-height: 32px; padding: 0 8px; color: var(--app-color-primary); font-weight: 700; }
+.phone-calendar-day-info { padding: 3px 8px; font-size: 11px; }
+.phone-calendar-day-info summary { cursor: pointer; min-height: 24px; }
+.phone-calendar-schedule { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; overflow-anchor: none; touch-action: pan-y; padding: 3px; }
+.phone-calendar-row { width: 100%; min-height: 42px; display: flex; align-items: center; gap: 4px; text-align: left; border-radius: 3px; margin-bottom: 2px; padding: 3px 7px; }
+.phone-calendar-row-copy { min-width: 0; flex: 1; display: grid; }
+.phone-calendar-row-copy strong { font-size: 12px; line-height: 17px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.phone-calendar-row-copy small { font-size: 10px; line-height: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.phone-calendar-row-hours { flex: none; min-width: 38px; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 700; }
+.phone-calendar-row[data-completed] .phone-calendar-row-copy { text-decoration: line-through; opacity: .65; }
+.phone-calendar-row[data-highlighted] { outline: 2px solid var(--app-color-brand); outline-offset: -2px; }
+.phone-calendar-empty { padding: 1rem; color: var(--app-color-muted); }
+.calendar-workspace[data-phone-calendar] .calendar-detail-panel { left: 8px !important; right: 8px; top: 8px !important; width: calc(100% - 16px); max-width: none; max-height: calc(100dvh - 16px); }
+.calendar-workspace[data-phone-calendar] .calendar-detail-panel > header { cursor: default; }
+.calendar-workspace[data-phone-calendar] .calendar-note-actions { flex-wrap: wrap; }
+.calendar-workspace[data-phone-calendar] .calendar-detail-panel button,
+.calendar-workspace[data-phone-calendar] .calendar-detail-job-link { min-height: 40px; }
+.calendar-workspace[data-phone-calendar] .calendar-quick-add { width: calc(100vw - 16px); max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+.calendar-workspace[data-phone-calendar] .calendar-note-date-field .job-date-only-popover { position: relative; inset: auto; transform: none; width: 100%; max-width: none; }
+.calendar-workspace[data-phone-calendar] .job-date-only-grid button { min-height: 40px; }
+.phone-calendar-capacity[data-capacity-state="free"] { background: rgb(236 253 245); }
+.phone-calendar-capacity[data-capacity-state="full"] { background: rgb(254 249 195); }
+.phone-calendar-capacity[data-capacity-state="over"] { background: rgb(254 226 226); }
+.phone-calendar-capacity[data-capacity-state="closed"] { background: rgb(241 245 249); }
+.phone-calendar-capacity[data-capacity-state="unknown"] { background: rgb(248 250 252); }
+.calendar-workspace[data-phone-calendar] .calendar-detail-panel,
+.calendar-workspace[data-phone-calendar] .calendar-floating-backdrop { z-index: calc(var(--app-layer-shell) + 1); }
+.calendar-workspace[data-phone-calendar] .calendar-floating-backdrop { left: 0; }
+@media (max-height: 599px) {
+  .calendar-workspace[data-phone-calendar] .phone-calendar-heading label { flex: 0 1 150px; }
+}
+/* Give the daily schedule a real scroll owner on phones, including narrow portrait shells. */
+.app-shell:has(.calendar-workspace[data-phone-calendar]) { display: flex; flex-direction: column; height: 100dvh; min-height: 0; overflow: hidden; }
+.app-shell-main:has(> .calendar-workspace[data-phone-calendar]) { flex: 1; display: grid; min-height: 0; overflow: hidden; }
+@media (min-width: 768px) { .app-shell:has(.calendar-workspace[data-phone-calendar]) { flex-direction: row; } }
+
+/* MC-01 accepted header refinement: phone-only, with secondary tools on demand. */
+.phone-calendar-tools { display: flex; align-items: center; gap: 4px; flex: none; }
+.phone-calendar-tools > button, .phone-calendar-tools .calendar-toolbar-button,
+.calendar-phone-search-toggle { min-height: 40px; padding: 0 8px; border: 1px solid var(--app-color-border); border-radius: 4px; background: var(--app-color-surface); color: var(--app-color-text); font-size: 12px; font-weight: 650; }
+.phone-calendar-tools .calendar-search:not([data-phone-search-open]),
+.calendar-workspace[data-phone-calendar] .calendar-search:not([data-phone-search-open]) { display: none; }
+.phone-calendar-tools .calendar-search[data-phone-search-open],
+.calendar-workspace[data-phone-calendar] .calendar-search[data-phone-search-open] { position: fixed; inset: 62px 4px auto; display: flex; gap: 4px; padding: 6px; background: var(--app-color-surface); border: 1px solid var(--app-color-border); z-index: 55; }
+.phone-calendar-tools .calendar-search label { flex: 1; min-width: 0; }
+.phone-calendar-tools .calendar-search input { width: 100%; height: 40px; min-width: 0; font-size: 14px; }
+.phone-calendar-tools .calendar-search > button { width: 40px; min-height: 40px; color: var(--app-color-text); }
+.phone-calendar-tools .calendar-search-results { position: fixed; inset: 116px 4px auto; max-height: calc(100dvh - 130px); overflow: auto; color: var(--app-color-text); }
+.phone-calendar-tools .calendar-layers-menu { position: fixed; inset: 62px 4px auto; width: auto; max-height: calc(100dvh - 74px); overflow: auto; color: var(--app-color-text); }
+.calendar-workspace[data-phone-calendar] > .calendar-toolbar { gap: 4px; padding: 2px 4px; flex-wrap: nowrap; }
+.calendar-workspace[data-phone-calendar] .calendar-needs-attention-toolbar,
+.calendar-workspace[data-phone-calendar] .calendar-needs-attention-toolbar[data-empty="true"] { flex: 1; min-width: 0; }
+.calendar-workspace[data-phone-calendar] .calendar-needs-attention-toggle,
+.calendar-workspace[data-phone-calendar] .calendar-needs-attention-add,
+.calendar-workspace[data-phone-calendar] > .calendar-toolbar > .calendar-toolbar-button { min-height: 36px; font-size: 11px; padding-inline: 5px; }
+.phone-calendar-sync { position: relative; flex: none; color: var(--app-color-text); }
+.phone-calendar-sync > summary { display: grid; place-content: center; width: 36px; height: 36px; cursor: pointer; list-style: none; font-size: 20px; }
+.phone-calendar-sync > .calendar-refresh-status { position: absolute; right: 0; top: 100%; min-width: 190px; padding: 10px; border: 1px solid var(--app-color-border); background: var(--app-color-surface); z-index: 10; font-size: 12px; }
+.phone-calendar-heading { position: relative; flex-wrap: nowrap; gap: 4px; padding: 2px 4px; }
+.phone-calendar-heading > button { height: 40px; min-width: 36px; font-size: 12px; }
+.phone-calendar-heading > .phone-calendar-date-toggle { flex: 1; font-weight: 700; border: 0; }
+.phone-calendar-jump { position: absolute; inset: 100% 4px auto; z-index: 10; display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--app-color-border); background: var(--app-color-surface); }
+.phone-calendar-jump label { flex: 1; min-width: 0; }
+.phone-calendar-jump input { height: 40px; font-size: 16px; }
+.phone-calendar-jump > button { width: 40px; min-height: 40px; }
+.phone-calendar-capacity { position: relative; padding: 0 6px; gap: 4px; font-size: 12px; }
+.phone-calendar-capacity > .phone-calendar-day-info { flex: 1; padding: 0; min-width: 0; font-size: 12px; }
+.phone-calendar-capacity .phone-calendar-day-info > summary { display: flex; align-items: center; gap: 6px; min-height: 40px; }
+.phone-calendar-capacity > button { min-height: 40px; min-width: 58px; font-size: 12px; }
+.phone-calendar-day-popover { position: absolute; inset: 100% 0 auto; z-index: 10; padding: 12px; background: var(--app-color-surface); border: 1px solid var(--app-color-border); }
+.calendar-workspace[data-phone-calendar] > .calendar-toolbar:has(> .phone-calendar-tools) { flex-wrap: wrap; }
+@media (min-width: 768px) {
+  .app-shell:has(.calendar-workspace[data-phone-calendar]) .phone-calendar-tools { flex-direction: column; width: 100%; }
+  .app-shell:has(.calendar-workspace[data-phone-calendar]) .phone-calendar-tools > button,
+  .app-shell:has(.calendar-workspace[data-phone-calendar]) .phone-calendar-tools .calendar-toolbar-button { width: 100%; padding-inline: 4px; font-size: 11px; }
+  .app-shell:has(.calendar-workspace[data-phone-calendar]) .app-shell-nav { min-height: 0; overflow-y: auto; }
+}

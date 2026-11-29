@@ -62,6 +62,7 @@ export function normalizeProductionBoard(
         row.job_id ||
         'Untitled production booking',
       customer: linkedJob?.native_customer?.trim() || linkedJob?.customer || null,
+      siteAddress: linkedJob?.site_address ?? null,
       jobId: row.job_id,
       internalJobId: linkedJob?.internal_job_id ?? null,
       nativeSalesOrder: linkedJob?.native_sales_order ?? null,

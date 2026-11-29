@@ -9,7 +9,7 @@ assert.match(page, /initialCalendarRange\(today\)/);
 assert.match(page, /initialTargetMonday=\{requested\.startDate\}/);
 assert.match(workspace, /nextCalendarChunk\(base,direction,bounds\)/);
 assert.match(workspace, /mergeContinuousCalendarBoards\(current,result\.board\)/);
-assert.match(workspace, /useCalendarViewport\(streamRef, preferenceOwner\)/);
+assert.match(workspace, /useCalendarViewport\(streamRef, preferenceOwner, !isPhone\)/);
 assert.doesNotMatch(workspace, /preservedPrependScrollTop\(/);
 assert.match(workspace, /scrollTop<480[\s\S]*fetchChunk\(displayBoard,'prepend'\)/);
 assert.match(workspace, /clientHeight<640[\s\S]*fetchChunk\(displayBoard,'append'\)/);

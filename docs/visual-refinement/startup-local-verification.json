@@ -1,0 +1,14 @@
+{
+  "build": "local production build",
+  "backend": "isolated unreachable localhost test configuration; no session or hosted service used",
+  "streamedFallbackInInitialHTML": true,
+  "removedAfterLoginRenders": true,
+  "protectedRouteRedirectPreserved": true,
+  "manifestIconsReachable": true,
+  "widths": [
+    1440,
+    820,
+    390
+  ],
+  "authenticatedSessionRestoration": "not tested"
+}

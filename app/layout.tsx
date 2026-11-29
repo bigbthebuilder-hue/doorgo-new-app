@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -18,13 +18,15 @@ export const metadata: Metadata = {
   applicationName: "DoorGo",
   icons: {
     icon: [
-      { url: "/brand/doorgo-favicon-32.png", type: "image/png", sizes: "32x32" },
-      { url: "/brand/doorgo-mark.svg", type: "image/svg+xml", sizes: "any" },
+      { url: "/brand/v2/doorgo-app-32.png", type: "image/png", sizes: "32x32" },
+      { url: "/brand/v2/doorgo-app-16.png", type: "image/png", sizes: "16x16" },
     ],
-    apple: [{ url: "/brand/doorgo-apple-touch-180.png", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/brand/v2/doorgo-app-180.png", sizes: "180x180", type: "image/png" }],
   },
   appleWebApp: { capable: true, title: "DoorGo", statusBarStyle: "default" },
 };
+
+export const viewport: Viewport = { themeColor: "#F3EFE8" };
 
 export default function RootLayout({
   children,

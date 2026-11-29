@@ -15,7 +15,7 @@ test('DoorGo keeps its light palette and native controls under a dark preference
     });
   });
   const light = await colors();
-  expect(light.find((entry) => entry.selector === 'body')).toMatchObject({ background: 'rgb(255, 255, 255)', color: 'rgb(23, 23, 23)' });
+  expect(light.find((entry) => entry.selector === 'body')).toMatchObject({ background: 'rgb(243, 239, 232)', color: 'rgb(20, 45, 73)' });
   for (const entry of light) expect(entry.colorScheme).toBe('light only');
   for (const selector of ['#bizTrackSalesOrder', '#customer', '#door-input-pane input', '#door-input-pane select']) {
     expect(light.find((entry) => entry.selector === selector)?.background).toBe('rgb(255, 255, 255)');

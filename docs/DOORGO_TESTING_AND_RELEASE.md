@@ -45,3 +45,9 @@ Where relevant, test:
 - saved, dirty, and save-failure states
 - preview, download, print, and future Send consistency when Send is implemented
 - realistic multi-line door jobs and edge configurations
+
+## Visual refinement acceptance
+
+For the 28 November 2026 visual branch, follow the [release proposal](visual-refinement/RELEASE.md). Before production approval review actual screenshots, functional-colour/source checks, production-build results and explicitly separated baseline test failures. Use `node scripts/verify-visual-refinement.mjs`, `node scripts/verify-startup-browser.mjs`, and the startup/visual Playwright configurations. The latter use fictional component fixtures; the built-route check uses isolated localhost configuration and no hosted service.
+
+Check desktop/tablet/phone, existing/fresh PWA installations, Android/Apple mask/touch artwork, resumed sessions, mandatory password routing, network failure/retry and clean white print/PDF output. Physical installation and authenticated checks cannot be replaced by static token assertions. Keep manifest identity and URL stable, preserve storage/sessions, and do not force reload active edits to refresh branding. No database migration belongs to this release.

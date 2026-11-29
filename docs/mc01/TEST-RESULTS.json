@@ -1,7 +1,7 @@
 {
   "baseline": "fb9813ab4d0b7d4d3dd7bbb8304227b250fc1d2b",
   "branch": "feature/mc01-phone-calendar",
-  "state": "Prepared for review; uncommitted; no push or deployment",
+  "state": "Accepted and deployed; historical checkpoint results retained below",
   "phoneBrowser": {
     "passed": 13,
     "failed": 0,
@@ -146,5 +146,20 @@
     "typecheck": "passed",
     "build": "passed",
     "deployment": "Not committed, pushed or deployed"
+  },
+  "productionRelease": {
+    "commit": "4d672624e6865effc5907ccf1f240684bf4a5b64",
+    "pullRequest": 10,
+    "runtimeDeployment": "Nq85jQaXCstnXUiMvs3WGAzoixgn",
+    "observedStatus": [
+      "Ready",
+      "Production",
+      "Current"
+    ],
+    "readOnlyAuthenticatedSmoke": "Calendar, retained session, account access, saved Jobs, Door Input and Job Lines passed",
+    "productionRecordWrites": 0,
+    "physicalPhoneAndPwa": "pending user acceptance",
+    "liveAuthenticatedBookingEdits": "pending user acceptance",
+    "narrowProductionEmulation": "unavailable: browser policy disables DevTools; not bypassed"
   }
 }

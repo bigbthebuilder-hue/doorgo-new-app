@@ -1,6 +1,6 @@
 # MC-01 Dedicated Phone Calendar — implementation review
 
-**Current status:** The user accepted the implementation and final header, and authorized production publication. See [release record](../releases/mc01-mobile-calendar.md). The review/checkpoint statements below describe the pre-release evidence.
+**Current status:** The user accepted the implementation and final header. Production release 4d67262 is deployed and read-only smoke-verified; physical phone and live booking-edit acceptance remain pending. See [release record](../releases/mc01-mobile-calendar.md). The review/checkpoint statements below describe the pre-release evidence.
 
 Baseline: `fb9813ab4d0b7d4d3dd7bbb8304227b250fc1d2b`. Branch: `feature/mc01-phone-calendar`. Prepared for visual and functional acceptance; not committed, published or deployed.
 

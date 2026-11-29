@@ -1,6 +1,6 @@
 # MC-01 — Dedicated phone Calendar production release
 
-Status: visual and functional design accepted; production publication authorized. Deployment verification pending.
+Status: deployed and production-verified on 2026-11-28 (America/Vancouver). Physical phone and live booking-edit acceptance remain pending.
 
 ## Baseline and scope
 
@@ -22,4 +22,12 @@ Publish the approved branch, compare its complete Git tree with the accepted loc
 
 Physical Android/iPhone testing and live authenticated booking edits are user acceptance checks after release. They have not passed merely because browser fixture tests pass. Production smoke must remain read-only: check navigation, read-only details/search/date controls and existing job access without saving, completing, moving or deleting real customer records. Do not clear app storage, change permissions or force authentication resets.
 
-Production commit/deployment and observed smoke results will be recorded after publication.
+## Production release result
+
+PR [#10](https://github.com/bigbthebuilder-hue/doorgo-new-app/pull/10) merged as `4d672624e6865effc5907ccf1f240684bf4a5b64`. Published feature commit: `ce1be9040a4affeab4be613fbd745362923f1f35`. Complete tree `b6a0caf3fe2a0284cfba222445ee959bec71275b` matches the accepted local implementation exactly. Main remained at fb9813a until this merge; no conflicting changes were included.
+
+[Vercel runtime deployment](https://vercel.com/bigbthebuilder-hues-projects/doorgo-new-app/Nq85jQaXCstnXUiMvs3WGAzoixgn) was observed **Ready / Production / Current**, sourced from 4d67262. Build completed in 44 seconds; both GitHub checks passed. The existing [production application](https://doorgo-new-app.vercel.app) was reloaded after deployment.
+
+Read-only authenticated production smoke passed: session retained; full desktop five-column Calendar and draggable rows present; account remained active with existing access; saved Jobs, Door Input and Job Lines opened; the viewed saved revision and line counts remained intact; returning to Calendar worked. No customer bookings or job records were saved, moved, completed, deleted or sent. No authentication settings, permissions, database schema or production data were changed.
+
+Phone/tablet layout evidence remains the accepted fixture-browser screenshots and checks, not physical device evidence. Production narrow-device emulation was unavailable because browser policy disables DevTools; no policy bypass was attempted. Physical Android/iPhone, installed-PWA behaviour and live authenticated booking edits remain explicitly unverified. This documentation-only follow-up records observed runtime results and does not change application behaviour.

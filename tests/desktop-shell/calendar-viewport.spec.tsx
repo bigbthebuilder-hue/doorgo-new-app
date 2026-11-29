@@ -36,10 +36,10 @@ for(const width of [390,1600])test('real Calendar restores a future week after u
   await page.setViewportSize({width,height:900});
   await page.route('**/api/calendar/window?*',route=>route.fulfill({status:503,body:'{}'}));
   const component=await mount(<CalendarViewportReturnHarness/>);
-  await view(page,'2026-12-07',20);
+  if(width<600){await component.getByRole('button',{name:/^Choose date:/}).click();await component.getByLabel('Jump to date').fill('2026-12-07');}else await view(page,'2026-12-07',20);
   await component.getByRole('button',{name:'Leave real Calendar',exact:true}).click();
   await component.getByRole('button',{name:'Return real Calendar',exact:true}).click();
-  await expect.poll(()=>offset(page,'2026-12-07')).toBeCloseTo(-20,0);
+  if(width<600)await expect(component.locator('.phone-calendar-schedule')).toHaveAttribute('aria-label','Bookings for 2026-12-07');else await expect.poll(()=>offset(page,'2026-12-07')).toBeCloseTo(-20,0);
 });
 
 test('real Calendar browser back/forward restores each date anchor',async({mount,page})=>{

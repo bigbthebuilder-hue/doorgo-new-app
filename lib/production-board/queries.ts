@@ -146,7 +146,7 @@ export async function loadProductionBoardReadOnly(params: {
       return {
         job_id: jobId,
         customer: legacy?.customer ?? null,
-        site_address: legacy?.site_address ?? null,
+        site_address: native?.siteAddress ?? legacy?.site_address ?? null,
         salesperson: legacy?.salesperson ?? null,
         status: legacy?.status ?? null,
         active: legacy?.active ?? null,
@@ -172,6 +172,6 @@ export async function loadProductionBoardReadOnly(params: {
   });
   // Optional Job-owned projection; all Calendar loading paths use this reader.
   await enrichCalendarLinkedFulfillmentNotes(itemRows);
-  const withItems=mergeCalendarItems(productionBoard,itemRows.map((row)=>{const native=row.linked_internal_job_id?nativeLinks.byInternalJobId.get(row.linked_internal_job_id):undefined;const job=native?{internalJobId:native.internalJobId,customer:native.customer,salesOrder:native.salesOrder,salesperson:row.salesperson}:undefined;return calendarItemCard(row,job,{included:row.sales_order?[row.sales_order]:[],available:[]});}));
+  const withItems=mergeCalendarItems(productionBoard,itemRows.map((row)=>{const native=row.linked_internal_job_id?nativeLinks.byInternalJobId.get(row.linked_internal_job_id):undefined;const job=native?{internalJobId:native.internalJobId,customer:native.customer,salesOrder:native.salesOrder,salesperson:row.salesperson}:undefined;return {...calendarItemCard(row,job,{included:row.sales_order?[row.sales_order]:[],available:[]}),siteAddress:native?.siteAddress ?? null};}));
   return mergeCapacityExceptions(mergeStaffAway(withItems,staffAwayPayload),capacityExceptionPayload);
 }

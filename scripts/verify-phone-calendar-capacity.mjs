@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import Module,{createRequire} from 'node:module';
+import ts from 'typescript';
+const require=createRequire(import.meta.url), original=Module._load;
+require.extensions['.ts']=(module,file)=>module._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,file);
+let allowed=false,completed=false,kind='production',rpcError=false,reads=0,calls=[];
+let board={days:[]};
+Module._load=function(name,parent,main){
+ if(name==='server-only'||name==='next/cache')return {revalidatePath(){}};
+ if(name==='./permissions')return {canMutateCalendar:()=>allowed};
+ if(name==='@/lib/auth/current-access')return {getCurrentDoorGoAccess:async()=>({})};
+ if(name==='@/lib/supabase/server')return {createAuthenticatedSupabaseServerClient:async()=>({rpc:async(name,args)=>{calls.push([name,args]);return rpcError?{error:{message:'calendar_edit.permission_required'}}:{data:{key:args.p_key,kind,completed}};}})};
+ if(name==='@/lib/production-board/queries')return {loadProductionBoardReadOnly:async()=>board};
+ if(name==='@/lib/production-board/date-utils')return require('../lib/production-board/date-utils.ts');
+ if(name==='@/lib/calendar/continuous-range')return require('../lib/calendar/continuous-range.ts');
+ if(name==='@/lib/jobs/shop-date-capacity-queries')return {loadShopDateIndicators:async(...args)=>{reads++;return {args};}};
+ if(name.startsWith('@/'))return {};
+ return original.call(this,name,parent,main);
+};
+try{
+ const {loadCalendarDateAvailability:load}=require('../lib/calendar/calendar-item-actions.ts');
+ assert.equal(await load('2026-11','booking',2),null);assert.equal(calls.length,0);
+ allowed=true;
+ for(const [month,hours] of [['invalid',2],['2026-11',-1],['2026-11',Infinity],['2026-11',NaN]])assert.equal(await load(month,'booking',hours),null);
+ assert.equal(calls.length,0);
+ completed=true;assert.equal(await load('2026-11','booking',2),null);completed=false;
+ kind='delivery';assert.equal(await load('2026-11','booking',2),null);kind='production';
+ rpcError=true;assert.equal(await load('2026-11','booking',2),null);rpcError=false;assert.equal(reads,0);
+ assert.deepEqual(await load('2026-11','booking',2),{args:['2026-11',null,2,'booking']});
+ assert.deepEqual(await load('2026-11','booking',5),{args:['2026-11',null,5,'booking']});
+ assert.equal(reads,2);assert.ok(calls.every(([name])=>name==='calendar_item_edit_snapshot'));
+ const {loadShopDateIndicators}=require('../lib/jobs/shop-date-capacity-queries.ts');
+ const day={date:'2026-11-11',missingShopHoursCount:0,totalKnownShopHours:9,availableHours:10,capacityKnown:true,isClosed:false,cards:[{bookingId:'booking',shopHoursKnown:true,shopHours:3}]};
+ board={days:[day]};
+ assert.equal((await loadShopDateIndicators('2026-11',null,4,'booking'))[day.date],'fits');
+ assert.equal((await loadShopDateIndicators('2026-11',null,4))[day.date],'exceeds');
+ assert.equal((await loadShopDateIndicators('2026-11',null,5,'booking'))[day.date],'exceeds');
+ day.isClosed=true;assert.equal((await loadShopDateIndicators('2026-11',null,1,'booking'))[day.date],'unavailable');day.isClosed=false;
+ day.availableHours=6;assert.equal((await loadShopDateIndicators('2026-11',null,1,'booking'))[day.date],'full');
+ day.availableHours=10;day.missingShopHoursCount=1;day.cards[0].shopHoursKnown=false;day.cards[0].shopHours=null;
+ assert.equal((await loadShopDateIndicators('2026-11',null,1,'booking'))[day.date],'fits');
+ assert.equal((await loadShopDateIndicators('2026-11',null,1,'other'))[day.date],'unavailable');
+ console.log('Phone date capacity: permission, input, completed/type rejection, server snapshot exclusion and live estimate pass; mocked read RPCs only.');
+}finally{Module._load=original;}

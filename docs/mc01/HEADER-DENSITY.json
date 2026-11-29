@@ -1,0 +1,80 @@
+[
+  {
+    "name": "android",
+    "viewport": {
+      "width": 360,
+      "height": 800
+    },
+    "before": {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "scheduleTop": 332.765625,
+      "scheduleHeight": 467.234375,
+      "fullyVisibleBookings": 10
+    },
+    "after": {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "scheduleTop": 231.765625,
+      "scheduleHeight": 568.234375,
+      "fullyVisibleBookings": 12
+    },
+    "recoveredPixels": 101.0
+  },
+  {
+    "name": "iphone",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "before": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scheduleTop": 332.765625,
+      "scheduleHeight": 511.234375,
+      "fullyVisibleBookings": 11
+    },
+    "after": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scheduleTop": 231.765625,
+      "scheduleHeight": 612.234375,
+      "fullyVisibleBookings": 13
+    },
+    "recoveredPixels": 101.0
+  },
+  {
+    "name": "phone-landscape",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "before": {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "scheduleTop": 217.609375,
+      "scheduleHeight": 172.390625,
+      "fullyVisibleBookings": 3
+    },
+    "after": {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "scheduleTop": 170,
+      "scheduleHeight": 220,
+      "fullyVisibleBookings": 4
+    },
+    "recoveredPixels": 47.61
+  }
+]

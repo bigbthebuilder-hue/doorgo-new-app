@@ -335,12 +335,12 @@ test('Shared Staff Away from another location remains visible and read-only for 
 
 
 test.describe('Calendar print shortcuts and action card', () => {
-  for (const width of [390, 900, 1600]) test('centres, drags, clamps and reopens at ' + width, async ({mount,page}) => {
+  for (const width of [768, 900, 1600]) test('centres, drags, clamps and reopens at ' + width, async ({mount,page}) => {
     await page.setViewportSize({width,height:900});
     const component = await mount(<CalendarPermissionsHarness linked identity/>);
     const card = component.locator('[data-booking-id="production-test"]').first();
     await card.getByRole('button',{name:/Actions for/}).click();
-    const panel = page.getByRole('complementary',{name:'Calendar job actions'});
+    const panel = page.locator('.calendar-detail-panel');
     const initial = await panel.boundingBox(); expect(initial).not.toBeNull();
     expect(Math.abs(initial!.x + initial!.width/2 - width/2)).toBeLessThan(2);
     expect(Math.abs(initial!.y + initial!.height/2 - 450)).toBeLessThan(2);

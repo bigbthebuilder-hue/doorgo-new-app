@@ -42,6 +42,7 @@ async function main() {
     internalJobId: '22222222-2222-4222-8222-222222222222',
     salesOrder: '1234567',
     customer: null,
+    siteAddress: null,
   });
   assert.equal(calls.length, 2, 'Native-job enrichment must follow the authoritative RPC pagination');
   assert.deepEqual(calls[1]?.cursor, firstCursor);

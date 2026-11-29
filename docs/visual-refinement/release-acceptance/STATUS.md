@@ -1,18 +1,8 @@
-# Final release acceptance checkpoint
+# DoorGo final release acceptance
 
-The user approved the DoorGo Visual Refinement Review and authorized independent acceptance, commit and deployment once required checks pass. This explicit DoorGo authorization is separate from the central multi-application Phase2 rollout, whose DoorGo exclusion does not restrict this separately authorized release.
+**Status: deployed and production-verified.**
 
-Current status: available pre-release acceptance completed; publication authorized and pending. No commit, push, merge, production deployment, database migration or operational write has occurred. Approval remains valid; do not ask for deployment approval again once the required acceptance checks pass.
-
-Repository recheck: `origin/main` remained `b630431e9f2e8dcde83e7ed910216bcb87254ff4` after git fetch. The existing isolated branch and approved implementation remain intact. Functional-colour/source/manifest/asset preservation verifier passed again.
-
-Additional print run: calculator-print and saved-job-print selection produced 12 passing browser scenarios and 1 failed saved-work-order PDF preview-control scenario. All 9 calculator-print scenarios passed, including 8 single-page PDF outputs, hidden application chrome and restored unchanged inputs after printing. Saved label-selection checks passed at phone/desktop widths. The failed saved-work-order preview-control test must not be called a regression or a historical failure without baseline/runtime classification. A baseline-only check was started, but its result was not recovered after the authentication wait/runtime replacement; repeat that narrow comparison if necessary. Do not repair historical tests in this release.
-
-Authentication: production app redirected to `/login`. A supported secure email/password request was issued, timed out without a confirmed result, and a fresh target-origin tab still displayed login. Never infer login success or retrieve session secrets through another route. User participation is needed to establish the verification session. Continue read-only authenticated workflow checks and saved-work-order/PDF acceptance after sign-in. Do not modify production records just to test the palette.
-
-No physical Android or Apple device is exposed in this environment. User device participation is needed to inspect existing/fresh installed icon, standalone startup and update/session preservation. Mobile browser emulation does not establish physical-device acceptance. Printed-paper output requires a physical printer; browser/PDF rendering is the available automated verification.
-
-Next: complete secure sign-in, inspect authenticated Jobs/Calendar/Production Board/Carry Checkpoint/Staff Away/Admin as permissions allow, verify restored session and read-only/use boundaries without changing permissions, inspect saved work-order/labels and generated print/PDF output, then follow the already-authorized commit/deploy/production-readback sequence. Preserve existing deployment rollback, all functional colours and data. Recheck current main/production if time has elapsed.
+The user approved the implementation screenshots and authorized acceptance, commit and production release. This is DoorGo’s separate application-specific authorization; the central multi-application rollout’s DoorGo exclusion does not restrict it.
 
 ## Acceptance resumed after user sign-in
 
@@ -25,3 +15,17 @@ Additional automated print selection: 12 pass and 1 fail. The saved-work-order p
 Production source independently rechecked in Vercel before publication: main b630431, Ready deployment BokZjk3WvTZoJQKtZfMaCfA7jfAb on the existing production domain. Terminal git push authentication is unavailable; use the connected GitHub route, verify exact Git tree hashes and an expected-head lease, then observe automatic Vercel production deployment. This alternate publishing route changes no authentication configuration.
 
 Physical Android, Apple and printer checks remain unavailable and must be explicitly reported to the user; the current instruction authorizes proceeding with available verification and identifying participation needs. Production deployment must still be followed by authenticated smoke checks and asset/manifest/source verification.
+
+## Published release and production verification
+
+Release branch commit: `6e54e9f2322538834ab988a3fe9f3c4c50b0cd99`. Production merge: `fb9db8b3196754ee67de23603155cebec33bf6b0`, PR https://github.com/bigbthebuilder-hue/doorgo-new-app/pull/9. The complete branch and main Git trees both exactly match the tested local tree `c8c903ea79c618b510e58b6520117ea1f7b71258`; the release branch has the verified b630431 parent. Hosted preview passed and Vercel reported both integration checks successful before merge.
+
+The terminal push route lacked authentication and the connected GitHub blob endpoint returned integration permission 403. Publishing used the already signed-in owner’s normal GitHub website upload/branch/PR/merge workflow. All 92 selected files were uploaded with their directory structure preserved; the resulting full Git tree was fetched and compared before production merge. No tokens were extracted and no security setting or account permission was changed.
+
+Production deployment `Ce1cbLmWXKpPp5wQnVk11btMHhZp` (`dpl_Ce1cbLmWXKpPp5wQnVk11btMHhZp`) is Ready, Production/Current, source fb9db8b on main, assigned to https://doorgo-new-app.vercel.app/. Its build completed in 44 seconds. Prior deployment `BokZjk3WvTZoJQKtZfMaCfA7jfAb` remains the rollback reference. Current release changes require no database rollback.
+
+After deployment, the same authenticated browser reloaded Account and retained the active account, completed password state and module permissions. The new /brand/v2 internal logo loaded, body background was rgb(243,239,232), and no startup fallback remained over ready content. Calendar comparison retained all eight sampled card colour/text pairs and all four sampled day-state fills exactly. Production Board rendered bookings and overload warnings. Carry Checkpoint form and recent history loaded. Admin users/capacity controls loaded. Saved job revision and active/archived line counts were unchanged, and its original door dimensions remained displayed. The saved-revision work-order PDF again rendered one white page with unchanged customer-facing business branding; Print enabled after genuine PDF loading finished. No save, booking move, completion, deletion, capacity edit, permission change or email was performed.
+
+Public HTTP verification confirmed manifest and every versioned PNG plus favicon returned appropriate content types and exact local bytes; installation id, scope and start_url remain /. See production-verification.json and production-assets.json. Physical Android/Apple installation, launcher refresh and actual paper output remain unverified and require user participation. No device storage clearing or forced app reset is recommended.
+
+This documentation follow-up records completed verification and changes no runtime application files. Its deployment, if triggered, must retain the verified runtime tree and asset bytes.

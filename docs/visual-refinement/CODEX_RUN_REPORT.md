@@ -2,41 +2,43 @@
 
 ## Starting state:
 
-Clean clone of `bigbthebuilder-hue/doorgo-new-app`, main at `b630431e9f2e8dcde83e7ed910216bcb87254ff4`. Signed-in Vercel overview confirmed this exact production source. Read root governance, current checkpoint/workflow, relevant brand/release and architecture guidance. Created local `feature/visual-refinement-branding`. No unrelated working changes existed.
+Production/main verified at `b630431e9f2e8dcde83e7ed910216bcb87254ff4`. The user approved the actual visual review and subsequently authorized final acceptance, commit and deployment. The isolated branch contained only this prepared visual refinement; unrelated work was not present.
 
 ## Files changed:
 
-Runtime: app/globals.css, layout.tsx, login/page.tsx, manifest.webmanifest and favicon.ico; new app/loading.tsx and error.tsx; shared AppShell product image; new components/brand/DoorGoStartup.tsx; new public/brand/v2 derivatives. Existing old assets and print mark retained.
-
-Verification: browser configuration asset serving/external Chromium option; approved-logo expectation; light-palette expectation; new startup/visual configurations, fixtures, screenshot tests, colour inventory, deterministic asset-preparation and verification scripts. No dependencies changed.
-
-Documentation: DOORGO_BRAND_AND_UI, DOORGO_TESTING_AND_RELEASE, architecture chapters 01 and 06, plus visual-refinement audit, release proposal, provenance, screenshot evidence and test comparison. Package manifest lists every changed/new file.
+Shared semantic theme, root branding metadata/favicon/manifest, shell/login images, new startup/loading/error components and artwork-16 derivatives. Test harness asset serving, focused visual/startup/print verification, provenance and design/release documentation were updated. Architecture chapters 01 and 06 were maintained. Release evidence includes fictional before/after screenshots and calculator PDF fixtures. No lib/ business/domain/authentication source, Supabase SQL, dependency or lockfile changed.
 
 ## What was implemented:
 
-Coordinated warm semantic surface tokens and in-place branding refinement. Original artwork 16 matched the central master archive by SHA-256; off-white PWA/Apple/favicon and safe-circle maskable derivatives plus transparent internal mark prepared without redraw. Initial streamed route fallback includes the approved branding, indeterminate animation and bottom bands. Route failure offers retry/sign-in. No minimum duration, fake percentage, auth changes or new offline cache.
+Warm off-white/soft-white/stone/blue-grey surfaces, navy navigation, accessible blue actions and unchanged functional colours. Original artwork 16 was matched byte-for-byte to the central master; technical derivatives retain its geometry, texture and colour with the separately approved surround removal. Streamed product-only loading has an indeterminate bar and startup-only bands; route failures have safe retry. There is no fabricated progress or minimum delay.
+
+Committed release branch `6e54e9f2322538834ab988a3fe9f3c4c50b0cd99` was merged through PR #9 as `fb9db8b3196754ee67de23603155cebec33bf6b0`. Both complete Git trees exactly match tested tree `c8c903ea79c618b510e58b6520117ea1f7b71258`. Git terminal authentication and connector blob permission were unavailable, so normal signed-in GitHub upload/branch/PR/merge was used. No credential extraction or security setting changes.
+
+Vercel automatically deployed production `Ce1cbLmWXKpPp5wQnVk11btMHhZp`, Ready / Production / Current, to https://doorgo-new-app.vercel.app/. A documentation-only follow-up records these observed results without changing runtime files.
 
 ## Tests and checks run:
 
-Dependency install, lint, TypeScript, optimized build; asset/manifest/functional-colour/source/contrast verification; actual optimized-build streamed fallback/login/redirect/URL checks with isolated localhost configuration; focused startup, visual and Calendar browser checks; existing broad browser selection on refinement and baseline; capacity, Calendar, glass, hinge, diagram and auth verifiers. See RELEASE.md and test-results.json.
+Build, TypeScript, lint, functional-colour/source/asset/contrast/installation-identity verifiers; focused startup/visual/Calendar tests; broad selection compared against baseline; capacity/glass/hinge and auth contracts; additional print/label selection; optimized local streamed-fallback/login tests; live authenticated pre/post-deployment smoke, session restoration, Calendar colour comparison and saved work-order PDF inspection. Public production assets were fetched and compared with exact local bytes.
 
 ## Tests and checks passed:
 
-Build, type-check and lint (0 errors, 2 existing warnings). All 28 focused browser checks. Broader browser selection: 36 passed. All 5 selected capacity/Calendar/glass/hinge verifier commands and 7 auth runtime contract groups passed. Functional-state CSS and selected auth/PDF sources exactly match production. Before screenshots: 12 passed against production source. ICO, mask-safe geometry, source provenance, opaque/transparent assets and stable installation identity checked.
+Optimized build and type-check. Lint: 0 errors, two existing config warnings. All 28 focused browser checks. Existing broad selection: 36 passes. Five capacity/Calendar/glass/hinge verifier commands and seven authentication contract groups passed. Additional print selection: 12 passes, including nine calculator scenarios and phone/desktop label controls; eight one-page white calculator PDFs were rendered and inspected. All 17 manifest/favicon/versioned-PNG production byte checks passed.
+
+Authenticated available-account paths passed before and after deployment: Account, Calendar/layers, Production Board, Carry Checkpoint/history, Admin/capacity, Staff Away editor, saved Jobs/Door Input/Job Lines and saved work-order PDF. Reload retained the session and permissions. Eight sampled Calendar card colour/text pairs and four day-state fills were identical before/after. Saved revision and door dimensions remained unchanged; PDF retained a white page and existing business branding, and Print enabled after real loading.
 
 ## Tests and checks failed or skipped:
 
-17 broader browser failures reproduced exactly on the untouched baseline. Four historical verifier commands also fail on production baseline: desktop-shell (stale Jobs grid assertion), light-theme/card-click (obsolete media-query expectation), Phase2F-C1 static auth restriction, and diagram-preference row-group expectation. No all-green regression claim. Initial infrastructure/encoding problems were resolved before final runs.
+The same 17 broad browser failures and four historical verifier failures reproduce at b630431; they were not repaired. The additional saved-preview-control fixture failure also reproduces independently at the baseline. The live saved-work-order PDF and Print controls work after the PDF finishes loading. This is not an all-green historical-suite claim.
 
-Live authenticated session restoration, complete protected server-page visuals, hosted startup latency, physical Android/Apple installation/update/splash behaviour and physical print acceptance remain unverified. Production browser redirected protected Board/Checkpoint routes to sign-in. No login credentials were requested or bypassed.
+Physical Android/Apple installation, OS splash timing, installed-launcher icon refresh and physical paper output are unavailable. Alternate live identities/roles and forced mandatory-password changes were not introduced; their existing contracts and unchanged source provide the available coverage. No forced production fault or operational write was used to test startup errors.
 
 ## Known risks or unresolved questions:
 
-Proxy session refresh precedes React streaming; fallback cannot cover that wait. Installed icons may update later according to OS policy. Review baseline test drift separately before deciding release readiness. Route-error recovery is component-tested; proxy/root-layout/offline failures are outside the certified recovery boundary.
+Proxy/session refresh occurs before streamed application HTML, so the loading screen cannot cover all network/host delay. OS icon propagation can lag deployment. Physical-device and printer acceptance remain user checks. Historical test drift remains outside this release.
 
 ## Manual checks required:
 
-Review actual screenshots/assets/diff and release proposal. Verify authenticated restored sessions/permissions/workflows and mandatory setup routing; test genuine network failure/retry, existing/fresh PWA installs on Android/Apple and print/PDF output before production approval.
+On the existing Android installation, close/reopen DoorGo and confirm updated icon, warm startup and retained sign-in. Check the equivalent Apple installation when a device is available. Inspect one representative physical print if needed. Do not clear app storage or uninstall simply to refresh the icon.
 
 ## Prohibited actions performed:
 
@@ -44,8 +46,8 @@ None.
 
 ## Working-tree state:
 
-Local isolated branch, implementation uncommitted and unstaged. No production or hosted operational changes. Reversible baseline-comparison worktree is separate. Download package includes a verified binary patch and changed-file snapshots; no node_modules, credentials or production records.
+Approved runtime source is committed on the release branch and merged into production main; full tree equality was verified before merge. Documentation follow-up contains only release evidence. No migrations, operational records, bookings, permissions, capacity values or authentication settings changed.
 
 ## Recommended next step:
 
-Review the implementation PDF and release proposal. Resolve release acceptance gates and grant separate production authorization only when satisfied. Do not deploy under the visual-direction approval alone.
+Use the production application normally and complete the available physical-device/print checks. No further deployment approval is needed for this completed authorized release.

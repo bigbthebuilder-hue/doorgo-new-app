@@ -1,6 +1,6 @@
 # DoorGo visual refinement - release proposal
 
-**Status: implementation review approved; available final acceptance completed; publication authorized and pending.**
+**Status: approved, committed, deployed and production-verified. Physical-device checks remain explicitly unverified.**
 
 Baseline: production `b630431e9f2e8dcde83e7ed910216bcb87254ff4`; local branch `feature/visual-refinement-branding`; no commit, push, merge, deployment, migration or hosted operational write performed. Vercel production project/domain/branch are recorded in [AUDIT.md](AUDIT.md). Prepared asset revision: `doorgo-v2-offwhite-2026-11-28`.
 
@@ -57,3 +57,5 @@ Do not deploy merely because the visual direction was approved. Implementation s
 The user approved the implementation review and authorized commit/deployment once required checks pass, with no unrelated historical-test repairs. See [current acceptance checkpoint](release-acceptance/STATUS.md). Deployment approval no longer needs to be requested again; authenticated acceptance is presently blocked on secure sign-in, and physical-device checks require user participation.
 
 Authenticated and print acceptance has now resumed and passed for the available account and rendered outputs; see the latest acceptance checkpoint. Remaining physical-device checks are explicitly unavailable rather than silently treated as passed. Historical failures are retained unchanged under the user’s release instruction.
+
+Published through PR #9 at production merge `fb9db8b3196754ee67de23603155cebec33bf6b0`. Vercel production deployment `Ce1cbLmWXKpPp5wQnVk11btMHhZp` is Ready and assigned to the existing domain. Available authenticated/session/colour/PDF checks passed after deployment. See [completed release evidence](release-acceptance/STATUS.md). Historical baseline failures remain unchanged.

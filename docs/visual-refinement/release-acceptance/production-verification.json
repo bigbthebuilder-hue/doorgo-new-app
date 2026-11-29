@@ -1,0 +1,37 @@
+{
+  "productionURL": "https://doorgo-new-app.vercel.app/",
+  "baseline": "b630431e9f2e8dcde83e7ed910216bcb87254ff4",
+  "releaseCommit": "6e54e9f2322538834ab988a3fe9f3c4c50b0cd99",
+  "mergeCommit": "fb9db8b3196754ee67de23603155cebec33bf6b0",
+  "gitTree": "c8c903ea79c618b510e58b6520117ea1f7b71258",
+  "exactTestedTreeMatch": true,
+  "deployment": "Ce1cbLmWXKpPp5wQnVk11btMHhZp",
+  "vercelStatus": "Ready / Production / Current",
+  "authenticatedReadPaths": [
+    "Account",
+    "Calendar",
+    "Production Board",
+    "Carry Checkpoint",
+    "Admin",
+    "Capacity",
+    "Staff Away editor",
+    "Saved Jobs",
+    "Door Input",
+    "Job Lines",
+    "Saved work-order PDF"
+  ],
+  "sessionRestoredAfterDeployment": true,
+  "cardColourPairsCompared": 8,
+  "dayStateFillsCompared": 4,
+  "functionalColoursIdentical": true,
+  "savedRevisionUnchanged": true,
+  "renderedPdfWhiteAndBusinessBrandingPreserved": true,
+  "operationalWritesPerformed": false,
+  "migrationsPerformed": false,
+  "deviceVerification": {
+    "physicalAndroid": "unavailable",
+    "physicalApple": "unavailable",
+    "physicalPrinter": "unavailable"
+  },
+  "assetChecks": 17
+}

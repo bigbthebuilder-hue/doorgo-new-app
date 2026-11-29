@@ -57,7 +57,7 @@ for (const token of ['--app-color-background', '--app-color-surface', '--app-col
 }
 for (const token of ['--app-control-height', '--app-dense-row-height', '--app-panel-padding', '--app-compact-gap', '--app-section-gap', '--app-meta-font-size', '--app-workspace-padding']) assert.ok(css.includes(token), `Missing density token ${token}`);
 
-assert.match(shell, /src="\/brand\/doorgo-mark\.svg"/, 'Shell must use the approved DoorGo mark');
+assert.match(shell, /src="\/brand\/v2\/doorgo-internal-256\.png"/, 'Shell must use the approved DoorGo mark');
 assert.match(shell, /topBar\?: ReactNode/, 'Shell must expose the contextual top-bar slot');
 assert.match(css, /\.app-shell-main\s*\{[^}]*min-width:\s*0/, 'Workspace must not introduce shell-level horizontal overflow');
 assert.doesNotMatch(css, /\.app-shell-main\s*\{[^}]*overflow-x:\s*(?:hidden|clip)/, 'Horizontal overflow must not be hidden as a sizing workaround');
@@ -157,7 +157,7 @@ assert.doesNotMatch(productionDay, /CheckpointMetric|formatCheckpointTime/, 'Pro
 assert.match(home, /requireDoorGoProtectedAccess/);
 assert.ok(!home.includes('Choose a workspace.'));
 assert.ok(home.includes('protectedLandingDestination(access)'), 'Root uses permission-aware startup');
-assert.match(login, /\/brand\/doorgo-mark\.svg/);
+assert.match(login, /\/brand\/v2\/doorgo-internal-256\.png/);
 assert.doesNotMatch(login, /<AppShell/, 'Unauthenticated login must not render the authenticated rail');
 
 console.log('Desktop shell static verification passed.');

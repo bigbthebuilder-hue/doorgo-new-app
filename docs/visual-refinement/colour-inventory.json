@@ -1,0 +1,4156 @@
+[
+  {
+    "file": "app/account/change-password/page.tsx",
+    "line": 24,
+    "colours": [
+      "text-slate-600"
+    ]
+  },
+  {
+    "file": "app/account/change-password/page.tsx",
+    "line": 29,
+    "colours": [
+      "border-amber-200",
+      "bg-amber-50",
+      "text-amber-900"
+    ]
+  },
+  {
+    "file": "app/account/change-password/page.tsx",
+    "line": 40,
+    "colours": [
+      "text-sky-700"
+    ]
+  },
+  {
+    "file": "app/account/change-password/password-form.tsx",
+    "line": 18,
+    "colours": [
+      "border-slate-300"
+    ]
+  },
+  {
+    "file": "app/account/change-password/password-form.tsx",
+    "line": 30,
+    "colours": [
+      "border-slate-300"
+    ]
+  },
+  {
+    "file": "app/account/change-password/password-form.tsx",
+    "line": 40,
+    "colours": [
+      "bg-slate-900",
+      "text-white"
+    ]
+  },
+  {
+    "file": "app/account/change-password/password-form.tsx",
+    "line": 47,
+    "colours": [
+      "text-amber-800"
+    ]
+  },
+  {
+    "file": "app/account/page.tsx",
+    "line": 29,
+    "colours": [
+      "border-amber-200",
+      "bg-amber-50",
+      "text-amber-900"
+    ]
+  },
+  {
+    "file": "app/account/page.tsx",
+    "line": 35,
+    "colours": [
+      "border-amber-200",
+      "bg-amber-50",
+      "text-amber-900"
+    ]
+  },
+  {
+    "file": "app/documents/page.tsx",
+    "line": 16,
+    "colours": [
+      "text-slate-600",
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/documents/page.tsx",
+    "line": 17,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 8,
+    "colours": [
+      "#F3EFE8"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 9,
+    "colours": [
+      "#142D49"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 13,
+    "colours": [
+      "#F3EFE8"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 14,
+    "colours": [
+      "#FAF9F7"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 15,
+    "colours": [
+      "#B6B8B8"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 16,
+    "colours": [
+      "#142D49"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 17,
+    "colours": [
+      "#526174"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 18,
+    "colours": [
+      "#0878DF"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 19,
+    "colours": [
+      "#0560B8"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 20,
+    "colours": [
+      "#142D49"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 21,
+    "colours": [
+      "#23486B"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 22,
+    "colours": [
+      "#1C3A59"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 23,
+    "colours": [
+      "#E8E1D7"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 24,
+    "colours": [
+      "#E8E1D7"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 25,
+    "colours": [
+      "#DCE4EA"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 26,
+    "colours": [
+      "#B9D4E6"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 27,
+    "colours": [
+      "#FFFFFF"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 28,
+    "colours": [
+      "#E6EBED"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 29,
+    "colours": [
+      "#B6B8B8"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 30,
+    "colours": [
+      "#718398"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 31,
+    "colours": [
+      "#0878DF"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 32,
+    "colours": [
+      "#0369A1"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 56,
+    "colours": [
+      "rgb(15 23 42)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 57,
+    "colours": [
+      "rgb(241 245 249)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 58,
+    "colours": [
+      "rgb(254 243 199)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 59,
+    "colours": [
+      "rgb(186 230 253)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 60,
+    "colours": [
+      "rgb(214 211 209)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 61,
+    "colours": [
+      "rgb(71 85 105)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 62,
+    "colours": [
+      "rgb(15 23 42)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 74,
+    "colours": [
+      "rgb(241 245 249)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 76,
+    "colours": [
+      "rgb(254 243 199)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 78,
+    "colours": [
+      "rgb(186 230 253)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 80,
+    "colours": [
+      "rgb(214 211 209)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 83,
+    "colours": [
+      "rgb(71 85 105)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 91,
+    "colours": [
+      "rgb(0 0 0 / .18)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 117,
+    "colours": [
+      "rgb(203 213 225)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 119,
+    "colours": [
+      "rgb(71 85 105)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 122,
+    "colours": [
+      "rgb(203 213 225)",
+      "rgb(30 41 59)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 125,
+    "colours": [
+      "rgb(190 18 60)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 126,
+    "colours": [
+      "rgb(226 232 240)",
+      "rgb(15 23 42 / .04)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 127,
+    "colours": [
+      "rgb(203 213 225)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 149,
+    "colours": [
+      "#0284c7",
+      "#075985",
+      "rgb(15 23 42 / .2)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 160,
+    "colours": [
+      "#8290a3"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 163,
+    "colours": [
+      "#cbd5e1",
+      "rgb(15 23 42 / .18)",
+      "#0f172a"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 167,
+    "colours": [
+      "#64748b"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 169,
+    "colours": [
+      "#94a3b8"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 170,
+    "colours": [
+      "#0284c7",
+      "#0369a1"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 171,
+    "colours": [
+      "#0f172a"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 172,
+    "colours": [
+      "#38bdf8",
+      "#0f172a"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 173,
+    "colours": [
+      "#94a3b8"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 174,
+    "colours": [
+      "#16a34a"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 175,
+    "colours": [
+      "#ea580c"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 176,
+    "colours": [
+      "#dc2626"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 179,
+    "colours": [
+      "#334155"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 194,
+    "colours": [
+      "#047857"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 195,
+    "colours": [
+      "rgb(15 23 42 / .58)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 197,
+    "colours": [
+      "rgb(15 23 42 / .28)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 210,
+    "colours": [
+      "rgb(11 29 58 / .08)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 218,
+    "colours": [
+      "#be123c"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 219,
+    "colours": [
+      "#be123c"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 364,
+    "colours": [
+      "rgb(226 232 240)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 365,
+    "colours": [
+      "rgb(30 41 59)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 366,
+    "colours": [
+      "rgb(120 53 15)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 367,
+    "colours": [
+      "rgb(7 89 133)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 368,
+    "colours": [
+      "rgb(68 64 60)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 369,
+    "colours": [
+      "rgb(148 163 184)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 370,
+    "colours": [
+      "rgb(226 232 240)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 382,
+    "colours": [
+      "#0b1d3a"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 386,
+    "colours": [
+      "#475569"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 395,
+    "colours": [
+      "rgb(254 243 199)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 397,
+    "colours": [
+      "rgb(224 242 254)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 398,
+    "colours": [
+      "rgb(231 229 228)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 401,
+    "colours": [
+      "rgb(100 116 139)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 427,
+    "colours": [
+      "rgb(148 163 184)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 431,
+    "colours": [
+      "rgb(15 23 42 / .14)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 433,
+    "colours": [
+      "rgb(241 245 249)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 434,
+    "colours": [
+      "rgb(224 242 254)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 439,
+    "colours": [
+      "rgb(15 23 42 / .14)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 446,
+    "colours": [
+      "rgb(100 116 139)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 447,
+    "colours": [
+      "rgb(100 116 139)",
+      "rgb(15 23 42 / .2)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 449,
+    "colours": [
+      "rgb(15 23 42)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 450,
+    "colours": [
+      "rgb(2 132 199)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 458,
+    "colours": [
+      "rgb(248 250 252)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 459,
+    "colours": [
+      "rgb(14 165 233)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 460,
+    "colours": [
+      "rgb(236 253 245)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 461,
+    "colours": [
+      "rgb(254 249 195)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 462,
+    "colours": [
+      "rgb(254 226 226)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 463,
+    "colours": [
+      "rgb(241 245 249)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 464,
+    "colours": [
+      "rgb(248 250 252)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 465,
+    "colours": [
+      "rgb(0 0 0)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 466,
+    "colours": [
+      "rgb(124 58 237)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 467,
+    "colours": [
+      "rgb(240 249 255)",
+      "rgb(56 189 248)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 468,
+    "colours": [
+      "rgb(14 165 233)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 469,
+    "colours": [
+      "rgb(226 232 240)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 473,
+    "colours": [
+      "rgb(154 52 18)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 474,
+    "colours": [
+      "rgb(3 105 161)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 480,
+    "colours": [
+      "rgb(2 132 199)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 481,
+    "colours": [
+      "rgb(2 132 199)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 483,
+    "colours": [
+      "rgb(2 132 199)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 486,
+    "colours": [
+      "rgb(14 165 233 / .28)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 492,
+    "colours": [
+      "rgb(2 132 199)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 493,
+    "colours": [
+      "rgb(255 255 255 / .72)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 496,
+    "colours": [
+      "rgb(100 116 139)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 505,
+    "colours": [
+      "rgb(30 41 59)",
+      "rgb(0 0 0 / .15)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 506,
+    "colours": [
+      "rgb(203 213 225)",
+      "rgb(2 132 199)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 509,
+    "colours": [
+      "rgb(15 23 42 / .22)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 514,
+    "colours": [
+      "rgb(185 28 28)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 520,
+    "colours": [
+      "rgb(3 105 161)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 521,
+    "colours": [
+      "rgb(15 23 42 / .12)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 522,
+    "colours": [
+      "rgb(15 23 42 / .22)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 523,
+    "colours": [
+      "rgb(241 245 249)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 530,
+    "colours": [
+      "rgb(190 24 93)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 533,
+    "colours": [
+      "rgb(3 105 161)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 536,
+    "colours": [
+      "rgb(15 23 42)",
+      "rgb(15 23 42 / .2)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 537,
+    "colours": [
+      "rgb(125 211 252)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 538,
+    "colours": [
+      "rgb(3 105 161)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 541,
+    "colours": [
+      "rgb(14 165 233)",
+      "rgb(224 242 254)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 543,
+    "colours": [
+      "rgb(3 105 161)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 545,
+    "colours": [
+      "rgb(148 163 184)",
+      "rgb(15 23 42 / .2)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 562,
+    "colours": [
+      "rgb(190 24 93)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 567,
+    "colours": [
+      "rgb(15 23 42 / .15)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 568,
+    "colours": [
+      "rgb(241 245 249)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 606,
+    "colours": [
+      "rgb(226 232 240)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 607,
+    "colours": [
+      "rgb(30 41 59)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 609,
+    "colours": [
+      "rgb(3 105 161)",
+      "rgb(15 23 42 / .14)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 610,
+    "colours": [
+      "rgb(15 23 42)",
+      "rgb(125 211 252)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 662,
+    "colours": [
+      "#e7edf3"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 663,
+    "colours": [
+      "#f6f8fb"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 664,
+    "colours": [
+      "#f0f4f8"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 665,
+    "colours": [
+      "#ffffff"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 666,
+    "colours": [
+      "#e9eef4"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 667,
+    "colours": [
+      "#aebdcb"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 668,
+    "colours": [
+      "#94a3b8"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 669,
+    "colours": [
+      "#718398"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 670,
+    "colours": [
+      "#1e6bff"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 671,
+    "colours": [
+      "#edf2f7"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 764,
+    "colours": [
+      "#86a7a0",
+      "#e7f5f0",
+      "#075e54"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 787,
+    "colours": [
+      "rgb(3 105 161)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 794,
+    "colours": [
+      "#1e6bff",
+      "#e0edff",
+      "#172554",
+      "#93baff"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 795,
+    "colours": [
+      "#b49ad6",
+      "#f3edfb",
+      "#493264"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 796,
+    "colours": [
+      "#6a9de0",
+      "#e0edff",
+      "#172554"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 797,
+    "colours": [
+      "#1e6bff",
+      "#cfe3ff",
+      "#172554",
+      "rgb(30 107 255 / 16%)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 882,
+    "colours": [
+      "#0f172a"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 883,
+    "colours": [
+      "#b49ad6",
+      "#f3edfb",
+      "#493264"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 918,
+    "colours": [
+      "rgb(255 255 255 / .45)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 921,
+    "colours": [
+      "rgb(154 52 18)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 970,
+    "colours": [
+      "#cbd5e1"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 971,
+    "colours": [
+      "#cbd5e1"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 990,
+    "colours": [
+      "#86b596",
+      "#e9f7ec",
+      "#174d2b"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 991,
+    "colours": [
+      "#216336"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 992,
+    "colours": [
+      "#5aab70",
+      "#edf8ef"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 993,
+    "colours": [
+      "#183124"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 996,
+    "colours": [
+      "#94a3b8"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 997,
+    "colours": [
+      "#087ba9"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 1018,
+    "colours": [
+      "#cbd5e1"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 1019,
+    "colours": [
+      "#075985"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 1032,
+    "colours": [
+      "#a9dfb7"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 1034,
+    "colours": [
+      "#cbd5e1",
+      "#0f172a"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 1035,
+    "colours": [
+      "rgb(0 0 0 / .5)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 1037,
+    "colours": [
+      "#cbd5e1",
+      "rgb(0 0 0 / .15)"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 1056,
+    "colours": [
+      "#52647a"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 1061,
+    "colours": [
+      "bg-white"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 1062,
+    "colours": [
+      "bg-slate-50",
+      "bg-gray-50"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 1063,
+    "colours": [
+      "border-slate-200",
+      "border-slate-300",
+      "border-gray-200",
+      "border-gray-300"
+    ]
+  },
+  {
+    "file": "app/globals.css",
+    "line": 1085,
+    "colours": [
+      "#fff",
+      "#000"
+    ]
+  },
+  {
+    "file": "app/jobs/[internalJobId]/edit/page.tsx",
+    "line": 32,
+    "colours": [
+      "bg-amber-50",
+      "text-amber-900"
+    ]
+  },
+  {
+    "file": "app/jobs/[internalJobId]/work-order/page.tsx",
+    "line": 26,
+    "colours": [
+      "bg-slate-50",
+      "text-slate-900",
+      "bg-slate-950",
+      "text-slate-100",
+      "border-amber-200",
+      "bg-white",
+      "border-amber-900",
+      "bg-slate-900",
+      "bg-amber-50",
+      "text-amber-900",
+      "bg-amber-950",
+      "text-amber-100"
+    ]
+  },
+  {
+    "file": "app/jobs/page.tsx",
+    "line": 26,
+    "colours": [
+      "border-amber-200"
+    ]
+  },
+  {
+    "file": "app/jobs/page.tsx",
+    "line": 27,
+    "colours": [
+      "bg-amber-50",
+      "text-amber-900"
+    ]
+  },
+  {
+    "file": "app/layout.tsx",
+    "line": 29,
+    "colours": [
+      "#F3EFE8"
+    ]
+  },
+  {
+    "file": "app/login/login-form.tsx",
+    "line": 18,
+    "colours": [
+      "border-slate-300"
+    ]
+  },
+  {
+    "file": "app/login/login-form.tsx",
+    "line": 29,
+    "colours": [
+      "border-slate-300"
+    ]
+  },
+  {
+    "file": "app/login/login-form.tsx",
+    "line": 44,
+    "colours": [
+      "text-rose-700"
+    ]
+  },
+  {
+    "file": "app/login/page.tsx",
+    "line": 13,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/login/page.tsx",
+    "line": 14,
+    "colours": [
+      "text-slate-600"
+    ]
+  },
+  {
+    "file": "app/login/page.tsx",
+    "line": 18,
+    "colours": [
+      "text-sky-700"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/checkpoint-operation-forms.tsx",
+    "line": 12,
+    "colours": [
+      "border-slate-300",
+      "border-sky-600",
+      "ring-sky-200"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/checkpoint-operation-forms.tsx",
+    "line": 62,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/checkpoint-operation-forms.tsx",
+    "line": 63,
+    "colours": [
+      "border-slate-300",
+      "border-sky-600",
+      "ring-sky-200"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/checkpoint-operation-forms.tsx",
+    "line": 64,
+    "colours": [
+      "bg-sky-700",
+      "text-white"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/checkpoint-operation-forms.tsx",
+    "line": 65,
+    "colours": [
+      "text-rose-700"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/checkpoint-operation-forms.tsx",
+    "line": 69,
+    "colours": [
+      "border-emerald-200",
+      "bg-emerald-50",
+      "text-emerald-900"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/checkpoint-operation-forms.tsx",
+    "line": 72,
+    "colours": [
+      "border-rose-300",
+      "text-rose-900",
+      "text-slate-600",
+      "border-slate-300",
+      "border-rose-600",
+      "ring-rose-200",
+      "bg-rose-50",
+      "bg-rose-700",
+      "text-white",
+      "text-rose-700"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 25,
+    "colours": [
+      "bg-sky-100",
+      "text-sky-800"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 28,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 29,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 30,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 31,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 34,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 51,
+    "colours": [
+      "bg-amber-50",
+      "text-amber-900"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 68,
+    "colours": [
+      "border-slate-300",
+      "border-sky-600",
+      "ring-sky-200",
+      "bg-slate-900",
+      "text-white"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 69,
+    "colours": [
+      "bg-amber-50",
+      "text-amber-900"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 73,
+    "colours": [
+      "text-slate-500",
+      "bg-rose-100",
+      "text-rose-800",
+      "bg-emerald-100",
+      "text-emerald-800",
+      "bg-slate-100",
+      "text-slate-700"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 74,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 76,
+    "colours": [
+      "bg-slate-50",
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 77,
+    "colours": [
+      "bg-slate-50",
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 78,
+    "colours": [
+      "bg-slate-50",
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 81,
+    "colours": [
+      "bg-rose-50",
+      "text-rose-900"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 82,
+    "colours": [
+      "text-slate-500",
+      "text-slate-600"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 87,
+    "colours": [
+      "border-slate-300",
+      "bg-white",
+      "text-slate-600"
+    ]
+  },
+  {
+    "file": "app/production-checkpoints/page.tsx",
+    "line": 89,
+    "colours": [
+      "border-slate-300",
+      "bg-white",
+      "text-slate-600"
+    ]
+  },
+  {
+    "file": "app/production-recovery/page.tsx",
+    "line": 61,
+    "colours": [
+      "border-slate-200",
+      "bg-white"
+    ]
+  },
+  {
+    "file": "app/production-recovery/page.tsx",
+    "line": 63,
+    "colours": [
+      "text-slate-500",
+      "text-rose-700"
+    ]
+  },
+  {
+    "file": "app/production-recovery/page.tsx",
+    "line": 64,
+    "colours": [
+      "bg-rose-100",
+      "text-rose-800",
+      "bg-amber-100",
+      "text-amber-900"
+    ]
+  },
+  {
+    "file": "app/production-recovery/page.tsx",
+    "line": 67,
+    "colours": [
+      "border-slate-200",
+      "bg-white"
+    ]
+  },
+  {
+    "file": "app/production-recovery/page.tsx",
+    "line": 74,
+    "colours": [
+      "text-slate-500",
+      "text-sky-700"
+    ]
+  },
+  {
+    "file": "app/production-recovery/page.tsx",
+    "line": 77,
+    "colours": [
+      "border-amber-200",
+      "bg-amber-50",
+      "text-amber-900"
+    ]
+  },
+  {
+    "file": "app/production-recovery/page.tsx",
+    "line": 78,
+    "colours": [
+      "border-amber-200",
+      "bg-amber-50",
+      "text-amber-900"
+    ]
+  },
+  {
+    "file": "app/production-recovery/page.tsx",
+    "line": 80,
+    "colours": [
+      "border-sky-200",
+      "bg-sky-50",
+      "text-sky-900"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 85,
+    "colours": [
+      "text-slate-600"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 86,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 89,
+    "colours": [
+      "border-emerald-200",
+      "bg-emerald-50",
+      "text-emerald-900",
+      "border-rose-200",
+      "bg-rose-50",
+      "text-rose-900"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 91,
+    "colours": [
+      "border-slate-200",
+      "bg-white"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 104,
+    "colours": [
+      "text-slate-600"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 106,
+    "colours": [
+      "text-slate-700"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 107,
+    "colours": [
+      "bg-sky-700",
+      "text-white"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 111,
+    "colours": [
+      "border-sky-200",
+      "bg-sky-50"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 114,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 115,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 116,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 117,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 119,
+    "colours": [
+      "bg-rose-100",
+      "text-rose-900",
+      "bg-amber-100",
+      "text-amber-950",
+      "bg-white",
+      "text-slate-700"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 120,
+    "colours": [
+      "bg-white",
+      "text-slate-700"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 121,
+    "colours": [
+      "border-slate-300",
+      "bg-white"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 123,
+    "colours": [
+      "border-slate-300",
+      "bg-white"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 124,
+    "colours": [
+      "bg-sky-700",
+      "text-white"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 126,
+    "colours": [
+      "text-rose-800"
+    ]
+  },
+  {
+    "file": "app/production-recovery/production-recovery-list.tsx",
+    "line": 131,
+    "colours": [
+      "border-slate-300",
+      "bg-white",
+      "text-slate-600"
+    ]
+  },
+  {
+    "file": "components/AppConfirmationToast.tsx",
+    "line": 36,
+    "colours": [
+      "border-emerald-300",
+      "bg-emerald-700",
+      "text-white"
+    ]
+  },
+  {
+    "file": "components/AppConfirmationToast.tsx",
+    "line": 37,
+    "colours": [
+      "border-rose-300",
+      "bg-rose-700",
+      "text-white"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 72,
+    "colours": [
+      "bg-slate-200/80"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 74,
+    "colours": [
+      "bg-sky-50",
+      "ring-sky-400"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 75,
+    "colours": [
+      "bg-white"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 77,
+    "colours": [
+      "bg-slate-100"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 79,
+    "colours": [
+      "bg-sky-100/80"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 80,
+    "colours": [
+      "bg-white/80"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 92,
+    "colours": [
+      "border-rose-400",
+      "bg-rose-50/30"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 96,
+    "colours": [
+      "border-amber-300",
+      "bg-amber-50/20"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 97,
+    "colours": [
+      "border-emerald-300"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 99,
+    "colours": [
+      "border-sky-600",
+      "ring-sky-400"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 102,
+    "colours": [
+      "border-slate-300"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 104,
+    "colours": [
+      "text-slate-900"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 112,
+    "colours": [
+      "bg-sky-700",
+      "text-white"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 113,
+    "colours": [
+      "bg-slate-700",
+      "text-white"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 121,
+    "colours": [
+      "bg-rose-100",
+      "text-rose-700"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 125,
+    "colours": [
+      "bg-amber-100",
+      "text-amber-800"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 126,
+    "colours": [
+      "bg-emerald-100",
+      "text-emerald-700"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 135,
+    "colours": [
+      "bg-slate-200",
+      "text-slate-700"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 137,
+    "colours": [
+      "bg-violet-100",
+      "text-violet-700"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 138,
+    "colours": [
+      "bg-amber-100",
+      "text-amber-800"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 147,
+    "colours": [
+      "text-slate-600"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 154,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 157,
+    "colours": [
+      "bg-sky-50",
+      "text-sky-900"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 164,
+    "colours": [
+      "bg-amber-100",
+      "text-amber-800"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 170,
+    "colours": [
+      "text-amber-800"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 178,
+    "colours": [
+      "text-rose-700"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 180,
+    "colours": [
+      "text-amber-800"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 181,
+    "colours": [
+      "text-emerald-700"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 187,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 195,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 210,
+    "colours": [
+      "border-slate-300",
+      "bg-white",
+      "text-sky-800"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardDay.tsx",
+    "line": 213,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardSummary.tsx",
+    "line": 33,
+    "colours": [
+      "border-slate-200",
+      "bg-white"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardSummary.tsx",
+    "line": 34,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardSummary.tsx",
+    "line": 35,
+    "colours": [
+      "text-slate-900"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardView.tsx",
+    "line": 35,
+    "colours": [
+      "border-emerald-200",
+      "bg-emerald-50",
+      "text-emerald-700"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardView.tsx",
+    "line": 43,
+    "colours": [
+      "text-slate-900"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardView.tsx",
+    "line": 44,
+    "colours": [
+      "text-slate-600"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardView.tsx",
+    "line": 49,
+    "colours": [
+      "text-slate-600"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 31,
+    "colours": [
+      "bg-white"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 33,
+    "colours": [
+      "border-rose-300"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 37,
+    "colours": [
+      "border-amber-300"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 38,
+    "colours": [
+      "border-emerald-300"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 41,
+    "colours": [
+      "border-slate-200"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 44,
+    "colours": [
+      "text-slate-900"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 50,
+    "colours": [
+      "bg-rose-100",
+      "text-rose-700"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 54,
+    "colours": [
+      "bg-amber-100",
+      "text-amber-800"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 55,
+    "colours": [
+      "bg-emerald-100",
+      "text-emerald-700"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 62,
+    "colours": [
+      "text-slate-600"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 66,
+    "colours": [
+      "text-slate-700"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 67,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 70,
+    "colours": [
+      "text-amber-700"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 78,
+    "colours": [
+      "text-sky-800"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 150,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 158,
+    "colours": [
+      "border-amber-200",
+      "bg-amber-50",
+      "text-amber-800"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 165,
+    "colours": [
+      "border-amber-200",
+      "bg-amber-50",
+      "text-amber-800"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 172,
+    "colours": [
+      "border-amber-200",
+      "bg-amber-50",
+      "text-amber-800"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 176,
+    "colours": [
+      "text-amber-800"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 179,
+    "colours": [
+      "border-sky-200",
+      "bg-sky-50",
+      "text-sky-800"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 186,
+    "colours": [
+      "border-amber-300",
+      "bg-amber-50"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 187,
+    "colours": [
+      "text-amber-900"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 195,
+    "colours": [
+      "border-amber-200",
+      "bg-white"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 197,
+    "colours": [
+      "text-amber-900"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 222,
+    "colours": [
+      "border-slate-300",
+      "bg-slate-50",
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 254,
+    "colours": [
+      "border-rose-400"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 256,
+    "colours": [
+      "border-amber-400"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 257,
+    "colours": [
+      "border-slate-300"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 260,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 266,
+    "colours": [
+      "text-rose-700"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 268,
+    "colours": [
+      "text-amber-800"
+    ]
+  },
+  {
+    "file": "components/ProductionBoardWeekSection.tsx",
+    "line": 269,
+    "colours": [
+      "text-slate-900"
+    ]
+  },
+  {
+    "file": "components/ProductionBookingCard.tsx",
+    "line": 42,
+    "colours": [
+      "border-slate-200",
+      "bg-slate-200",
+      "text-slate-700",
+      "bg-white",
+      "bg-sky-50"
+    ]
+  },
+  {
+    "file": "components/ProductionBookingCard.tsx",
+    "line": 43,
+    "colours": [
+      "ring-sky-300"
+    ]
+  },
+  {
+    "file": "components/ProductionBookingCard.tsx",
+    "line": 48,
+    "colours": [
+      "text-slate-900"
+    ]
+  },
+  {
+    "file": "components/ProductionBookingCard.tsx",
+    "line": 54,
+    "colours": [
+      "bg-slate-700",
+      "text-white",
+      "bg-emerald-100",
+      "text-emerald-800"
+    ]
+  },
+  {
+    "file": "components/ProductionBookingCard.tsx",
+    "line": 60,
+    "colours": [
+      "text-slate-700",
+      "text-amber-700"
+    ]
+  },
+  {
+    "file": "components/ProductionBookingCard.tsx",
+    "line": 67,
+    "colours": [
+      "text-slate-600"
+    ]
+  },
+  {
+    "file": "components/ProductionBookingCard.tsx",
+    "line": 83,
+    "colours": [
+      "border-sky-300",
+      "bg-white",
+      "text-sky-800",
+      "border-slate-200",
+      "text-slate-400"
+    ]
+  },
+  {
+    "file": "components/ProductionBookingCard.tsx",
+    "line": 94,
+    "colours": [
+      "border-slate-200",
+      "text-slate-400"
+    ]
+  },
+  {
+    "file": "components/ProductionBookingCard.tsx",
+    "line": 96,
+    "colours": [
+      "border-amber-300",
+      "bg-amber-50",
+      "text-amber-900"
+    ]
+  },
+  {
+    "file": "components/ProductionBookingCard.tsx",
+    "line": 97,
+    "colours": [
+      "border-emerald-300",
+      "bg-emerald-50",
+      "text-emerald-900"
+    ]
+  },
+  {
+    "file": "components/ProductionBookingCard.tsx",
+    "line": 105,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/ProductionBookingCard.tsx",
+    "line": 106,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/ProductionBookingCard.tsx",
+    "line": 109,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 569,
+    "colours": [
+      "border-slate-300",
+      "bg-white",
+      "text-slate-900",
+      "bg-slate-950/45"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 573,
+    "colours": [
+      "text-slate-800"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 574,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 585,
+    "colours": [
+      "border-slate-300"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 589,
+    "colours": [
+      "bg-sky-50",
+      "text-sky-800"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 593,
+    "colours": [
+      "border-sky-200",
+      "bg-sky-50",
+      "text-sky-900"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 599,
+    "colours": [
+      "border-slate-200",
+      "bg-slate-50"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 610,
+    "colours": [
+      "border-amber-300",
+      "bg-amber-50",
+      "text-amber-900"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 613,
+    "colours": [
+      "border-sky-200",
+      "bg-sky-50",
+      "text-sky-900"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 617,
+    "colours": [
+      "border-slate-200"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 639,
+    "colours": [
+      "border-slate-300"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 641,
+    "colours": [
+      "text-rose-700"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 646,
+    "colours": [
+      "border-amber-300",
+      "bg-amber-50",
+      "text-amber-950"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 658,
+    "colours": [
+      "border-rose-200",
+      "bg-rose-50",
+      "text-rose-800"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 661,
+    "colours": [
+      "border-rose-300",
+      "bg-white"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 669,
+    "colours": [
+      "border-slate-300"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 670,
+    "colours": [
+      "bg-sky-700",
+      "text-white",
+      "bg-slate-300"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 722,
+    "colours": [
+      "border-slate-300",
+      "bg-white",
+      "text-slate-900",
+      "bg-slate-950/45"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 728,
+    "colours": [
+      "text-slate-800"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 729,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 735,
+    "colours": [
+      "border-slate-200",
+      "bg-slate-50",
+      "text-slate-700"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 764,
+    "colours": [
+      "border-slate-300",
+      "bg-slate-100"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 766,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 775,
+    "colours": [
+      "border-rose-200",
+      "bg-rose-50",
+      "text-rose-800"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 787,
+    "colours": [
+      "border-slate-300"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 795,
+    "colours": [
+      "text-white",
+      "bg-slate-300"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 796,
+    "colours": [
+      "bg-amber-700",
+      "bg-emerald-700"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 811,
+    "colours": [
+      "bg-white"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleInteractiveBoard.tsx",
+    "line": 812,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleNavigation.tsx",
+    "line": 41,
+    "colours": [
+      "border-slate-300",
+      "bg-white",
+      "text-slate-900"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleNavigation.tsx",
+    "line": 42,
+    "colours": [
+      "bg-sky-700",
+      "text-white",
+      "bg-slate-300"
+    ]
+  },
+  {
+    "file": "components/ProductionScheduleNavigation.tsx",
+    "line": 49,
+    "colours": [
+      "border-slate-300",
+      "bg-white",
+      "text-slate-700",
+      "bg-sky-50",
+      "text-sky-800"
+    ]
+  },
+  {
+    "file": "components/jobs/DimensionInput.tsx",
+    "line": 24,
+    "colours": [
+      "border-slate-300",
+      "bg-white",
+      "border-slate-600",
+      "bg-slate-950"
+    ]
+  },
+  {
+    "file": "components/jobs/DimensionInput.tsx",
+    "line": 28,
+    "colours": [
+      "text-rose-700",
+      "text-rose-300",
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLabelDialog.tsx",
+    "line": 35,
+    "colours": [
+      "bg-white",
+      "text-slate-900",
+      "bg-black/50"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLabelDialog.tsx",
+    "line": 49,
+    "colours": [
+      "border-slate-300"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLabelDialog.tsx",
+    "line": 70,
+    "colours": [
+      "border-slate-300"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 39,
+    "colours": [
+      "border-slate-300",
+      "bg-white",
+      "border-slate-600",
+      "bg-slate-950"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 40,
+    "colours": [
+      "border-slate-300",
+      "border-slate-600"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 81,
+    "colours": [
+      "bg-rose-100",
+      "text-rose-900",
+      "bg-rose-950",
+      "text-rose-100"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 82,
+    "colours": [
+      "bg-amber-100",
+      "text-amber-950",
+      "bg-amber-950",
+      "text-amber-100"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 83,
+    "colours": [
+      "bg-violet-100",
+      "text-violet-950",
+      "bg-violet-950",
+      "text-violet-100"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 84,
+    "colours": [
+      "bg-emerald-100",
+      "text-emerald-950",
+      "bg-emerald-950",
+      "text-emerald-100"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 95,
+    "colours": [
+      "border-rose-400",
+      "bg-rose-50",
+      "text-rose-950",
+      "bg-rose-950",
+      "text-rose-100",
+      "border-amber-400",
+      "bg-amber-50",
+      "text-amber-950",
+      "bg-amber-950",
+      "text-amber-100"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 537,
+    "colours": [
+      "border-slate-200",
+      "bg-white",
+      "border-slate-700",
+      "bg-slate-900"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 539,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 540,
+    "colours": [
+      "border-slate-300",
+      "border-slate-600",
+      "bg-sky-700",
+      "text-white",
+      "bg-slate-100",
+      "bg-slate-800"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 543,
+    "colours": [
+      "bg-sky-50",
+      "text-sky-900",
+      "bg-sky-950",
+      "text-sky-100"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 544,
+    "colours": [
+      "text-amber-800",
+      "text-amber-200"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 555,
+    "colours": [
+      "#8230"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 556,
+    "colours": [
+      "#8230"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 567,
+    "colours": [
+      "border-slate-200"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 574,
+    "colours": [
+      "border-sky-700",
+      "bg-sky-700",
+      "text-white"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 580,
+    "colours": [
+      "text-amber-800"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 590,
+    "colours": [
+      "border-violet-300",
+      "bg-violet-50"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 614,
+    "colours": [
+      "border-amber-600",
+      "border-sky-700",
+      "bg-sky-700",
+      "text-white"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 618,
+    "colours": [
+      "bg-rose-50",
+      "text-rose-900",
+      "bg-rose-950",
+      "text-rose-100",
+      "bg-emerald-50",
+      "text-emerald-900",
+      "bg-emerald-950",
+      "text-emerald-100"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 622,
+    "colours": [
+      "border-slate-200",
+      "bg-white",
+      "border-slate-700",
+      "bg-slate-900"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 623,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 624,
+    "colours": [
+      "bg-slate-100",
+      "bg-slate-800"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 625,
+    "colours": [
+      "border-slate-200",
+      "border-slate-700",
+      "text-slate-600",
+      "text-slate-300"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 629,
+    "colours": [
+      "text-amber-800",
+      "text-amber-200"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 641,
+    "colours": [
+      "border-rose-400",
+      "text-rose-800",
+      "text-rose-200",
+      "border-slate-300",
+      "text-slate-600",
+      "border-slate-700",
+      "text-slate-300"
+    ]
+  },
+  {
+    "file": "components/jobs/DoorLineWorkspace.tsx",
+    "line": 643,
+    "colours": [
+      "border-slate-200",
+      "border-slate-700",
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitBuilder.tsx",
+    "line": 24,
+    "colours": [
+      "border-slate-300",
+      "bg-white",
+      "border-slate-600",
+      "bg-slate-950"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitBuilder.tsx",
+    "line": 25,
+    "colours": [
+      "border-slate-300",
+      "border-slate-600"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitBuilder.tsx",
+    "line": 364,
+    "colours": [
+      "bg-slate-950/70"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitBuilder.tsx",
+    "line": 365,
+    "colours": [
+      "bg-white",
+      "bg-slate-900",
+      "border-slate-200"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitBuilder.tsx",
+    "line": 366,
+    "colours": [
+      "border-slate-200",
+      "bg-white",
+      "border-slate-700",
+      "bg-slate-900",
+      "text-sky-700",
+      "text-sky-300"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitBuilder.tsx",
+    "line": 378,
+    "colours": [
+      "text-slate-600",
+      "text-slate-300"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitBuilder.tsx",
+    "line": 389,
+    "colours": [
+      "border-slate-300",
+      "border-slate-600"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitBuilder.tsx",
+    "line": 390,
+    "colours": [
+      "border-slate-300"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitBuilder.tsx",
+    "line": 391,
+    "colours": [
+      "border-slate-200",
+      "border-slate-700"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitBuilder.tsx",
+    "line": 392,
+    "colours": [
+      "border-slate-200",
+      "border-slate-700"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitBuilder.tsx",
+    "line": 393,
+    "colours": [
+      "bg-rose-100",
+      "text-rose-950",
+      "bg-amber-100",
+      "text-amber-950"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitBuilder.tsx",
+    "line": 394,
+    "colours": [
+      "bg-violet-100",
+      "text-violet-950"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitBuilder.tsx",
+    "line": 397,
+    "colours": [
+      "border-slate-200",
+      "bg-white",
+      "border-slate-700",
+      "bg-slate-900",
+      "bg-amber-600",
+      "text-white",
+      "bg-sky-700"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitBuilder.tsx",
+    "line": 398,
+    "colours": [
+      "bg-slate-900",
+      "text-white"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitDiagram.tsx",
+    "line": 7,
+    "colours": [
+      "rgb(254 243 199)"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitDiagram.tsx",
+    "line": 8,
+    "colours": [
+      "rgb(186 230 253)"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitDiagram.tsx",
+    "line": 9,
+    "colours": [
+      "rgb(214 211 209)"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitDiagram.tsx",
+    "line": 10,
+    "colours": [
+      "rgb(71 85 105)"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitDiagram.tsx",
+    "line": 11,
+    "colours": [
+      "rgb(71 85 105)"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitDiagram.tsx",
+    "line": 12,
+    "colours": [
+      "rgb(71 85 105)"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitDiagram.tsx",
+    "line": 27,
+    "colours": [
+      "rgb(241 245 249)"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitDiagram.tsx",
+    "line": 28,
+    "colours": [
+      "rgb(15 23 42)"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitDiagram.tsx",
+    "line": 31,
+    "colours": [
+      "rgb(15 23 42)"
+    ]
+  },
+  {
+    "file": "components/jobs/GlassUnitDiagram.tsx",
+    "line": 32,
+    "colours": [
+      "rgb(15 23 42)"
+    ]
+  },
+  {
+    "file": "components/jobs/JobArchiveControl.tsx",
+    "line": 71,
+    "colours": [
+      "border-slate-200",
+      "border-slate-700"
+    ]
+  },
+  {
+    "file": "components/jobs/JobArchiveControl.tsx",
+    "line": 72,
+    "colours": [
+      "border-rose-500",
+      "text-rose-700",
+      "bg-rose-50",
+      "border-rose-700",
+      "text-rose-300",
+      "bg-rose-950"
+    ]
+  },
+  {
+    "file": "components/jobs/JobArchiveControl.tsx",
+    "line": 74,
+    "colours": [
+      "bg-slate-950/60"
+    ]
+  },
+  {
+    "file": "components/jobs/JobArchiveControl.tsx",
+    "line": 75,
+    "colours": [
+      "bg-white",
+      "text-slate-950",
+      "bg-slate-900",
+      "text-white"
+    ]
+  },
+  {
+    "file": "components/jobs/JobArchiveControl.tsx",
+    "line": 78,
+    "colours": [
+      "bg-amber-50",
+      "text-amber-950",
+      "bg-amber-950",
+      "text-amber-100"
+    ]
+  },
+  {
+    "file": "components/jobs/JobArchiveControl.tsx",
+    "line": 80,
+    "colours": [
+      "border-slate-300",
+      "bg-white",
+      "text-slate-950",
+      "border-slate-600",
+      "bg-slate-950",
+      "text-white"
+    ]
+  },
+  {
+    "file": "components/jobs/JobArchiveControl.tsx",
+    "line": 81,
+    "colours": [
+      "bg-rose-50",
+      "text-rose-900",
+      "bg-rose-950",
+      "text-rose-100"
+    ]
+  },
+  {
+    "file": "components/jobs/JobArchiveControl.tsx",
+    "line": 83,
+    "colours": [
+      "border-slate-300",
+      "border-slate-600"
+    ]
+  },
+  {
+    "file": "components/jobs/JobArchiveControl.tsx",
+    "line": 84,
+    "colours": [
+      "bg-rose-800",
+      "text-white"
+    ]
+  },
+  {
+    "file": "components/jobs/JobDeleteControl.tsx",
+    "line": 36,
+    "colours": [
+      "border-rose-200",
+      "border-rose-900",
+      "border-rose-300",
+      "text-rose-800",
+      "bg-rose-50",
+      "border-rose-800",
+      "text-rose-300",
+      "bg-rose-950"
+    ]
+  },
+  {
+    "file": "components/jobs/JobDeleteControl.tsx",
+    "line": 37,
+    "colours": [
+      "bg-slate-950/60"
+    ]
+  },
+  {
+    "file": "components/jobs/JobDeleteControl.tsx",
+    "line": 38,
+    "colours": [
+      "bg-white",
+      "text-slate-950",
+      "bg-slate-900",
+      "text-white"
+    ]
+  },
+  {
+    "file": "components/jobs/JobDeleteControl.tsx",
+    "line": 41,
+    "colours": [
+      "bg-amber-50",
+      "text-amber-950",
+      "bg-amber-950",
+      "text-amber-100"
+    ]
+  },
+  {
+    "file": "components/jobs/JobDeleteControl.tsx",
+    "line": 42,
+    "colours": [
+      "bg-rose-50",
+      "text-rose-900",
+      "bg-rose-950",
+      "text-rose-100"
+    ]
+  },
+  {
+    "file": "components/jobs/JobDeleteControl.tsx",
+    "line": 43,
+    "colours": [
+      "border-slate-300",
+      "border-slate-600",
+      "bg-rose-800",
+      "text-white"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 51,
+    "colours": [
+      "border-slate-200",
+      "bg-white",
+      "border-slate-700",
+      "bg-slate-900"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 92,
+    "colours": [
+      "border-slate-300",
+      "bg-white",
+      "border-sky-600",
+      "ring-sky-200",
+      "border-slate-600",
+      "bg-slate-950"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 97,
+    "colours": [
+      "border-rose-500"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 98,
+    "colours": [
+      "text-slate-500",
+      "text-slate-400"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 101,
+    "colours": [
+      "text-rose-700",
+      "text-rose-300"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 377,
+    "colours": [
+      "border-slate-200",
+      "bg-white",
+      "border-slate-700",
+      "bg-slate-900",
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 394,
+    "colours": [
+      "border-slate-200",
+      "bg-white",
+      "border-slate-700",
+      "bg-slate-900",
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 421,
+    "colours": [
+      "border-slate-200",
+      "border-slate-700"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 423,
+    "colours": [
+      "text-slate-500",
+      "text-slate-400"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 425,
+    "colours": [
+      "text-slate-600",
+      "text-slate-300"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 429,
+    "colours": [
+      "bg-amber-100",
+      "text-amber-900",
+      "bg-amber-950",
+      "text-amber-100"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 435,
+    "colours": [
+      "bg-sky-50",
+      "text-sky-900",
+      "bg-sky-950",
+      "text-sky-100"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 436,
+    "colours": [
+      "border-sky-200",
+      "bg-sky-50",
+      "text-sky-950",
+      "border-sky-900",
+      "bg-sky-950",
+      "text-sky-100"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 444,
+    "colours": [
+      "bg-slate-100",
+      "text-slate-700",
+      "bg-slate-800",
+      "text-slate-200",
+      "text-sky-700"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 446,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 449,
+    "colours": [
+      "border-slate-200"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 451,
+    "colours": [
+      "text-rose-700"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 452,
+    "colours": [
+      "text-rose-700"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 453,
+    "colours": [
+      "text-rose-700"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 454,
+    "colours": [
+      "text-rose-700"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 457,
+    "colours": [
+      "border-slate-200",
+      "border-slate-700"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 467,
+    "colours": [
+      "bg-emerald-50",
+      "text-emerald-900",
+      "bg-emerald-950",
+      "text-emerald-100",
+      "bg-rose-50",
+      "text-rose-900",
+      "bg-rose-950",
+      "text-rose-100"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 468,
+    "colours": [
+      "border-slate-200"
+    ]
+  },
+  {
+    "file": "components/jobs/JobHeaderForm.tsx",
+    "line": 477,
+    "colours": [
+      "text-rose-700"
+    ]
+  },
+  {
+    "file": "components/jobs/JobsList.tsx",
+    "line": 29,
+    "colours": [
+      "border-slate-300"
+    ]
+  },
+  {
+    "file": "components/jobs/JobsList.tsx",
+    "line": 31,
+    "colours": [
+      "border-slate-200"
+    ]
+  },
+  {
+    "file": "components/jobs/JobsList.tsx",
+    "line": 35,
+    "colours": [
+      "text-slate-600"
+    ]
+  },
+  {
+    "file": "components/jobs/JobsList.tsx",
+    "line": 36,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/jobs/JobsList.tsx",
+    "line": 37,
+    "colours": [
+      "bg-amber-100",
+      "text-amber-900",
+      "bg-amber-950",
+      "text-amber-100"
+    ]
+  },
+  {
+    "file": "components/jobs/JobsList.tsx",
+    "line": 38,
+    "colours": [
+      "text-slate-600"
+    ]
+  },
+  {
+    "file": "components/jobs/JobsList.tsx",
+    "line": 44,
+    "colours": [
+      "border-slate-300",
+      "text-slate-600",
+      "border-slate-700",
+      "text-slate-300"
+    ]
+  },
+  {
+    "file": "components/jobs/LegacyJobImportReview.tsx",
+    "line": 45,
+    "colours": [
+      "border-slate-200",
+      "bg-white",
+      "border-slate-700",
+      "bg-slate-900"
+    ]
+  },
+  {
+    "file": "components/jobs/LegacyJobImportReview.tsx",
+    "line": 46,
+    "colours": [
+      "text-slate-600",
+      "text-slate-300"
+    ]
+  },
+  {
+    "file": "components/jobs/LegacyJobImportReview.tsx",
+    "line": 48,
+    "colours": [
+      "border-slate-300",
+      "border-slate-600"
+    ]
+  },
+  {
+    "file": "components/jobs/LegacyJobImportReview.tsx",
+    "line": 51,
+    "colours": [
+      "bg-rose-50",
+      "text-rose-900",
+      "bg-rose-950",
+      "text-rose-100"
+    ]
+  },
+  {
+    "file": "components/jobs/LegacyJobImportReview.tsx",
+    "line": 52,
+    "colours": [
+      "text-rose-800",
+      "text-rose-200"
+    ]
+  },
+  {
+    "file": "components/jobs/LegacyJobImportReview.tsx",
+    "line": 53,
+    "colours": [
+      "text-slate-500"
+    ]
+  },
+  {
+    "file": "components/jobs/LegacyTransferEvidenceSummary.tsx",
+    "line": 14,
+    "colours": [
+      "text-rose-800",
+      "text-rose-200"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 106,
+    "colours": [
+      "bg-slate-100",
+      "text-slate-900",
+      "bg-slate-950",
+      "text-slate-100"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 108,
+    "colours": [
+      "border-slate-200",
+      "bg-white",
+      "border-slate-700",
+      "bg-slate-900"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 110,
+    "colours": [
+      "text-slate-500",
+      "text-slate-400",
+      "text-slate-600",
+      "text-slate-300"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 112,
+    "colours": [
+      "border-slate-300",
+      "border-slate-600"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 113,
+    "colours": [
+      "border-slate-300",
+      "border-slate-600"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 114,
+    "colours": [
+      "bg-sky-700",
+      "text-white"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 115,
+    "colours": [
+      "bg-slate-900",
+      "text-white",
+      "bg-slate-100",
+      "text-slate-900"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 116,
+    "colours": [
+      "border-sky-700",
+      "text-sky-800",
+      "text-sky-200"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 119,
+    "colours": [
+      "bg-sky-50",
+      "text-sky-900",
+      "bg-sky-950",
+      "text-sky-100"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 120,
+    "colours": [
+      "border-rose-700",
+      "bg-rose-50",
+      "text-rose-950",
+      "bg-rose-950",
+      "text-rose-100",
+      "border-amber-700",
+      "bg-amber-50",
+      "text-amber-950",
+      "bg-amber-950",
+      "text-amber-100",
+      "bg-amber-800",
+      "text-white"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 121,
+    "colours": [
+      "border-slate-300",
+      "bg-slate-50",
+      "border-slate-600",
+      "bg-slate-950"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 122,
+    "colours": [
+      "text-slate-600",
+      "text-slate-300"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 123,
+    "colours": [
+      "border-slate-300",
+      "bg-white",
+      "border-slate-600",
+      "bg-slate-900",
+      "text-slate-600",
+      "text-slate-300"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 124,
+    "colours": [
+      "bg-amber-50",
+      "text-amber-950",
+      "bg-amber-950",
+      "text-amber-100"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 125,
+    "colours": [
+      "bg-white",
+      "bg-slate-900"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 126,
+    "colours": [
+      "bg-rose-50",
+      "text-rose-900",
+      "bg-rose-950",
+      "text-rose-100"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 127,
+    "colours": [
+      "bg-sky-700",
+      "text-white"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderPreview.tsx",
+    "line": 131,
+    "colours": [
+      "border-slate-300",
+      "bg-white",
+      "border-slate-700",
+      "bg-slate-900"
+    ]
+  },
+  {
+    "file": "components/jobs/WorkOrderSendEntryButton.tsx",
+    "line": 6,
+    "colours": [
+      "border-sky-700",
+      "text-sky-800",
+      "text-sky-200"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 27,
+    "colours": [
+      "#bae6fd",
+      "#0c4a6e"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 28,
+    "colours": [
+      "#bfdbfe",
+      "#1e3a8a"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 29,
+    "colours": [
+      "#c7d2fe",
+      "#172554"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 30,
+    "colours": [
+      "#99f6e4",
+      "#134e4a"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 31,
+    "colours": [
+      "#a5f3fc",
+      "#164e63"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 32,
+    "colours": [
+      "#bbf7d0",
+      "#14532d"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 33,
+    "colours": [
+      "#a7f3d0",
+      "#064e3b"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 34,
+    "colours": [
+      "#d9f99d",
+      "#365314"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 35,
+    "colours": [
+      "#fde68a",
+      "#713f12"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 36,
+    "colours": [
+      "#fed7aa",
+      "#7c2d12"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 37,
+    "colours": [
+      "#fdba74",
+      "#7c2d12"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 38,
+    "colours": [
+      "#fca5a5",
+      "#7f1d1d"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 39,
+    "colours": [
+      "#fecdd3",
+      "#881337"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 40,
+    "colours": [
+      "#f9a8d4",
+      "#831843"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 41,
+    "colours": [
+      "#f0abfc",
+      "#701a75"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 42,
+    "colours": [
+      "#d8b4fe",
+      "#581c87"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 43,
+    "colours": [
+      "#c4b5fd",
+      "#4c1d95"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 44,
+    "colours": [
+      "#a5b4fc",
+      "#312e81"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 45,
+    "colours": [
+      "#d6b896",
+      "#422006"
+    ]
+  },
+  {
+    "file": "lib/calendar/presentation.ts",
+    "line": 46,
+    "colours": [
+      "#cbd5e1",
+      "#334155"
+    ]
+  },
+  {
+    "file": "lib/jobs/door-label-contract.ts",
+    "line": 217,
+    "colours": [
+      "#ddd",
+      "#000"
+    ]
+  },
+  {
+    "file": "lib/jobs/door-label-contract.ts",
+    "line": 218,
+    "colours": [
+      "#fff"
+    ]
+  },
+  {
+    "file": "lib/jobs/door-label-contract.ts",
+    "line": 220,
+    "colours": [
+      "#000"
+    ]
+  },
+  {
+    "file": "lib/jobs/door-label-contract.ts",
+    "line": 221,
+    "colours": [
+      "#000"
+    ]
+  },
+  {
+    "file": "lib/jobs/door-label-contract.ts",
+    "line": 229,
+    "colours": [
+      "#000"
+    ]
+  },
+  {
+    "file": "lib/jobs/work-order-pdf-contract.ts",
+    "line": 12,
+    "colours": [
+      "rgb(0.08, 0.11, 0.16)"
+    ]
+  },
+  {
+    "file": "lib/jobs/work-order-pdf-contract.ts",
+    "line": 30,
+    "colours": [
+      "rgb(0.05, 0.05, 0.05)"
+    ]
+  },
+  {
+    "file": "lib/jobs/work-order-pdf-contract.ts",
+    "line": 31,
+    "colours": [
+      "rgb(0.05, 0.05, 0.05)"
+    ]
+  },
+  {
+    "file": "lib/jobs/work-order-pdf-contract.ts",
+    "line": 56,
+    "colours": [
+      "rgb(0.9, 0.9, 0.9)",
+      "rgb(0.05, 0.05, 0.05)"
+    ]
+  },
+  {
+    "file": "lib/jobs/work-order-pdf-contract.ts",
+    "line": 59,
+    "colours": [
+      "rgb(0.05, 0.05, 0.05)"
+    ]
+  },
+  {
+    "file": "lib/jobs/work-order-pdf-contract.ts",
+    "line": 84,
+    "colours": [
+      "rgb(0.2, 0.2, 0.2)",
+      "rgb(0.84, 0.84, 0.84)",
+      "rgb(0.97, 0.97, 0.97)"
+    ]
+  },
+  {
+    "file": "lib/jobs/work-order-pdf-contract.ts",
+    "line": 85,
+    "colours": [
+      "rgb(0.05, 0.05, 0.05)"
+    ]
+  },
+  {
+    "file": "lib/jobs/work-order-pdf-contract.ts",
+    "line": 93,
+    "colours": [
+      "rgb(0.05, 0.05, 0.05)"
+    ]
+  },
+  {
+    "file": "lib/jobs/work-order-pdf-contract.ts",
+    "line": 96,
+    "colours": [
+      "rgb(0.1, 0.1, 0.1)"
+    ]
+  },
+  {
+    "file": "lib/jobs/work-order-pdf-contract.ts",
+    "line": 108,
+    "colours": [
+      "rgb(0.05, 0.05, 0.05)"
+    ]
+  },
+  {
+    "file": "lib/jobs/work-order-pdf-contract.ts",
+    "line": 113,
+    "colours": [
+      "rgb(0.7, 0.72, 0.76)"
+    ]
+  },
+  {
+    "file": "lib/jobs/work-order-pdf-contract.ts",
+    "line": 130,
+    "colours": [
+      "rgb(1, 1, 1)"
+    ]
+  }
+]

@@ -19,7 +19,7 @@ export function AppShell({ children, navigation, topBar, bottomBar, scrollOwner,
     <UnsavedChangesProvider><div className="app-shell">
       <aside className="app-shell-sidebar">
         <div className="app-shell-brand" title="DoorGo · Door Shop Operations">
-          <Image className="app-shell-brand-mark" src="/brand/doorgo-mark.svg" alt="DoorGo" width={44} height={44} priority />
+          <Image className="app-shell-brand-mark" src="/brand/v2/doorgo-internal-256.png" alt="DoorGo" width={44} height={44} unoptimized priority />
         </div>
         <DesktopNav items={navigation}/>
       </aside>

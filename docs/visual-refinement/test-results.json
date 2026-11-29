@@ -1,0 +1,23 @@
+{
+  "baseline": "b630431e9f2e8dcde83e7ed910216bcb87254ff4",
+  "branch": "feature/visual-refinement-branding",
+  "productionDeployed": false,
+  "focusedBrowser": {
+    "startup": 4,
+    "visual": 12,
+    "calendarStability": 12
+  },
+  "broadBrowser": {
+    "passed": 36,
+    "failed": 17,
+    "sameFailuresAtBaseline": true
+  },
+  "unitVerifierCommandsPassed": 5,
+  "authRuntimeContractsPassed": 7,
+  "build": "passed",
+  "typecheck": "passed",
+  "lint": "passed with 2 existing warnings",
+  "functionalColourAndAssetContract": "passed",
+  "liveAuthenticatedChecks": "pending",
+  "physicalPwaChecks": "pending"
+}

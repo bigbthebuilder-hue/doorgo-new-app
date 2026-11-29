@@ -36,3 +36,13 @@ Approved concise descriptors:
 - Prefer one brief instructional line.
 - Avoid sales language such as “unlock efficiency,” “transform,” or “streamline success.”
 - Avoid unexplained software jargon.
+
+## Approved visual refinement — 28 November 2026
+
+The approved warm surface palette and artwork-16 DoorGo exception were reviewed and approved on `feature/visual-refinement-branding`. The user subsequently authorized publication after available final acceptance; see [release acceptance](visual-refinement/release-acceptance/STATUS.md). Use the semantic `--app-color-*` tokens in app/globals.css for backgrounds, surfaces, panels, inputs, read-only content, selection, borders, text and actions. Do not add parallel per-screen palettes. See [audit and palette](visual-refinement/AUDIT.md).
+
+Keep off-white #F3EFE8 around soft-white working surfaces, with restrained stone/blue-grey separation, navy navigation and established DoorGo blue. Text/action blue may deepen for readable contrast. White editable controls remain distinct. Functional salesperson, fulfillment, absence, capacity, closure, completion, comparison and permission colours retain their existing meaning.
+
+Brand revision `doorgo-v2-offwhite-2026-11-28` pins approved original artwork 16; [provenance](visual-refinement/asset-provenance.json) records original identity/hash and derivative hashes. The user authorized removing the dark surround for DoorGo and transparent internal derivatives; preserve geometry, texture and colour. The untouched original stays in the central master library. Existing flat mark remains the print exception. Old image URLs remain available; new runtime assets live under public/brand/v2/.
+
+The server-rendered startup fallback uses the icon, DoorGo name, Door Shop Operations descriptor, indeterminate loading bar and Starting DoorGo… status. Decorative bottom bands are restricted to startup. React pending/error boundaries own its lifecycle; never add a minimum duration or display it during background refresh. Respect reduced motion. Preserve the current light-only theme policy; do not infer an approved dark theme from dormant utility classes.

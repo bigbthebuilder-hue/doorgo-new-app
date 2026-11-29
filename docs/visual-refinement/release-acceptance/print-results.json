@@ -1,0 +1,58 @@
+[
+  {
+    "fixture": "glass-calculator-print-Fit-b8a42-lculation-without-a-diagram",
+    "file": "calculator-1.pdf",
+    "pages": 1,
+    "whitePageCorner": true,
+    "textLength": 456
+  },
+  {
+    "fixture": "glass-calculator-print-Cus-92a2c-lculation-without-a-diagram",
+    "file": "calculator-2.pdf",
+    "pages": 1,
+    "whitePageCorner": true,
+    "textLength": 499
+  },
+  {
+    "fixture": "glass-calculator-print-Cus-88e4a-lculation-without-a-diagram",
+    "file": "calculator-3.pdf",
+    "pages": 1,
+    "whitePageCorner": true,
+    "textLength": 377
+  },
+  {
+    "fixture": "glass-calculator-print-Pat-75fc0-lculation-without-a-diagram",
+    "file": "calculator-4.pdf",
+    "pages": 1,
+    "whitePageCorner": true,
+    "textLength": 511
+  },
+  {
+    "fixture": "glass-calculator-print-Int-d3301-lculation-without-a-diagram",
+    "file": "calculator-5.pdf",
+    "pages": 1,
+    "whitePageCorner": true,
+    "textLength": 336
+  },
+  {
+    "fixture": "glass-calculator-print-DD--b0dbc-lculation-without-a-diagram",
+    "file": "calculator-6.pdf",
+    "pages": 1,
+    "whitePageCorner": true,
+    "textLength": 492
+  },
+  {
+    "fixture": "glass-calculator-print-D-p-d9df3-lculation-without-a-diagram",
+    "file": "calculator-7.pdf",
+    "pages": 1,
+    "whitePageCorner": true,
+    "textLength": 355
+  },
+  {
+    "fixture": "glass-calculator-print-sta-19ec4-eet-and-restores-the-screen",
+    "file": "calculator-8.pdf",
+    "pages": 1,
+    "whitePageCorner": true,
+    "textLength": 485
+  }
+]

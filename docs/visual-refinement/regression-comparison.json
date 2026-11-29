@@ -1,0 +1,49 @@
+{
+  "refinement": {
+    "passed": 36,
+    "failed": 17,
+    "failureTests": [
+      "tests/desktop-shell/desktop-shell.spec.tsx:165:5 \u203a read-only Production Board navigation changes only the viewed week in the sticky top bar ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:194:5 \u203a dense Jobs rows keep many records visible at desktop and laptop widths ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:228:5 \u203a routine native door choices share one compact desktop workspace ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:270:5 \u203a compact job workspace provides one vertical scroll path to every Door Input action ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:333:5 \u203a RIP jamb is mapped through Jamb Width without a standalone checkbox ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:477:5 \u203a shared glass builder stacks before laptop controls become compressed ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:490:5 \u203a new and saved jobs preserve lifecycle, hinge color, and lossless compact PO presentation ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:569:5 \u203a Account body uses a flat responsive details grid and permissions table ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:604:5 \u203a standalone Glass shell explicitly bounds its workspace while the builder retains internal scrolling ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:677:5 \u203a Documents uses explicit main scrolling with a neutral fluid workspace and independent card surfaces ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:744:5 \u203a actual native job editor keeps its three-level header, door workbench, and save actions in one laptop viewport ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:821:5 \u203a standalone Glass Calculator uses the shared live builder result and a purpose-built print document ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:893:5 \u203a shared Glass Unit Builder keeps left and right topology independent of swing ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:927:5 \u203a T/DD exposes 1.5 and preserves 2.25 through calculation and print output ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:952:5 \u203a T/DDS selected T-bar recalculates shared transom height and print output ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:977:5 \u203a flexible exterior topology exposes structural Shop Hours in Job Lines ",
+      "tests/desktop-shell/shop-date-capacity.spec.tsx:25:5 \u203a new job can select a full day at zero hours and fulfillment has no indicators "
+    ]
+  },
+  "productionBaseline": {
+    "passed": 36,
+    "failed": 17,
+    "failureTests": [
+      "tests/desktop-shell/desktop-shell.spec.tsx:165:5 \u203a read-only Production Board navigation changes only the viewed week in the sticky top bar ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:194:5 \u203a dense Jobs rows keep many records visible at desktop and laptop widths ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:228:5 \u203a routine native door choices share one compact desktop workspace ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:270:5 \u203a compact job workspace provides one vertical scroll path to every Door Input action ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:333:5 \u203a RIP jamb is mapped through Jamb Width without a standalone checkbox ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:477:5 \u203a shared glass builder stacks before laptop controls become compressed ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:490:5 \u203a new and saved jobs preserve lifecycle, hinge color, and lossless compact PO presentation ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:569:5 \u203a Account body uses a flat responsive details grid and permissions table ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:604:5 \u203a standalone Glass shell explicitly bounds its workspace while the builder retains internal scrolling ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:677:5 \u203a Documents uses explicit main scrolling with a neutral fluid workspace and independent card surfaces ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:744:5 \u203a actual native job editor keeps its three-level header, door workbench, and save actions in one laptop viewport ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:821:5 \u203a standalone Glass Calculator uses the shared live builder result and a purpose-built print document ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:893:5 \u203a shared Glass Unit Builder keeps left and right topology independent of swing ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:927:5 \u203a T/DD exposes 1.5 and preserves 2.25 through calculation and print output ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:952:5 \u203a T/DDS selected T-bar recalculates shared transom height and print output ",
+      "tests/desktop-shell/desktop-shell.spec.tsx:977:5 \u203a flexible exterior topology exposes structural Shop Hours in Job Lines ",
+      "tests/desktop-shell/shop-date-capacity.spec.tsx:25:5 \u203a new job can select a full day at zero hours and fulfillment has no indicators "
+    ]
+  },
+  "sameFailures": true
+}

@@ -8,7 +8,7 @@ export default defineConfig({
   testDir: './tests/desktop-shell',
   outputDir: path.join(artifactRoot, 'results'),
   reporter: [['list']],
-  use: { ...devices['Desktop Chrome'], ctPort: 3120, ctCacheDir: path.join(artifactRoot, 'cache-fixed-workbench'), screenshot: 'only-on-failure', trace: 'retain-on-failure', ctViteConfig: { resolve: { alias: [
+  use: { ...devices['Desktop Chrome'], launchOptions: process.env.DOORGO_CHROMIUM_PATH ? { executablePath: process.env.DOORGO_CHROMIUM_PATH } : undefined, ctPort: 3120, ctCacheDir: path.join(artifactRoot, 'cache-fixed-workbench'), screenshot: 'only-on-failure', trace: 'retain-on-failure', ctViteConfig: { publicDir: path.resolve('public'), resolve: { alias: [
     { find: '@/lib/calendar/calendar-item-actions', replacement: path.resolve('tests/desktop-shell/calendar-note-actions-shim.ts') },
     { find: '@/lib/jobs/saved-job-print-actions', replacement: path.resolve('tests/desktop-shell/saved-job-print-actions-shim.ts') },
     { find: '@/lib/jobs/work-order-send-actions', replacement: path.resolve('tests/desktop-shell/saved-job-print-actions-shim.ts') },

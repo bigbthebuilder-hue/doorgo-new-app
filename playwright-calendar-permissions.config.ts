@@ -11,7 +11,7 @@ const config = {
   use: {
     ...base.use,
     ctCacheDir: path.join(os.tmpdir(), 'doorgo-calendar-permissions-tests', 'cache'),
-    ctViteConfig: { resolve: { alias: [
+    ctViteConfig: { ...vite, resolve: { alias: [
       { find: /^@\/lib\/(?:calendar\/(?:calendar-item-actions|staff-away-actions|fulfillment-actions)|production-bookings\/calendar-production-actions)$/, replacement: path.resolve('tests/desktop-shell/calendar-permissions-actions-shim.ts') },
       ...aliases,
     ] } },

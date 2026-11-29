@@ -1,0 +1,77 @@
+{
+  "revision": "doorgo-v2-offwhite-2026-11-28",
+  "approvedArtwork": 16,
+  "originalFilename": "DoorGo Embossed App Icon.png",
+  "libraryFileId": "libfile_6123f21dbdf48191b49a774eff699660",
+  "masterLibraryFileId": "libfile_288944dc111c81918ba4d05f1f1e54b2",
+  "masterArchivePath": "Application-Branding-Phase1/apps/doorgo/original/DoorGo Embossed App Icon.png",
+  "masterOriginalHashVerified": true,
+  "sourceSha256": "625ea56adeb3e674fcbd26e3697a84263699dec9ae651951e56cba441f24c122",
+  "sourceDimensions": [
+    1254,
+    1254
+  ],
+  "treatment": "User-authorized DoorGo exception: remove outer dark surround; retain original pixel colours and relief; transparent internal three-block extraction. Masks recorded in scripts/branding/prepare-doorgo.mjs. Original remains unchanged in master Library.",
+  "derivatives": [
+    {
+      "name": "doorgo-app-1024.png",
+      "sha256": "55360ffe96852da61c6c104014a8bad87e0f7efcadfa766c10504bc72eafde22"
+    },
+    {
+      "name": "doorgo-app-128.png",
+      "sha256": "14280da21c02060d7d673b5f50d0841f53f2870699ffdedfb73d9edc5bb0a096"
+    },
+    {
+      "name": "doorgo-app-152.png",
+      "sha256": "729e0cbca41af3f3d3a1c61c638b2a96f9791d128e03437e68acb852dd4bf006"
+    },
+    {
+      "name": "doorgo-app-16.png",
+      "sha256": "0d3df2d0bb236599930d64b1dbb0024407dd3776fe8430a4b9ea7fc7329cd6d7"
+    },
+    {
+      "name": "doorgo-app-167.png",
+      "sha256": "f2742a88e18ee45e3e6bee77943e1c7d5cc32d7879227a5b726de77cf575f63d"
+    },
+    {
+      "name": "doorgo-app-180.png",
+      "sha256": "582601f50dab3d81c49e221d6dc22f87a61840a1b714c284104cb478d7ec4db3"
+    },
+    {
+      "name": "doorgo-app-192.png",
+      "sha256": "f62bda0010cc7ec39fe71bc63ff423e7922c00ee0ce4bedc9d7b49a0678e412f"
+    },
+    {
+      "name": "doorgo-app-256.png",
+      "sha256": "a8a98d1d3dd8c5cf0cc53cb34264d951ed21a0228c59263a0ed0bf86acd45ea1"
+    },
+    {
+      "name": "doorgo-app-32.png",
+      "sha256": "26b3056089143be6d3e6fb4a7f54f9bfb9a7e40f0e177cce6ada41c5f279d299"
+    },
+    {
+      "name": "doorgo-app-48.png",
+      "sha256": "edc208a4792e2a0a290fd2c94d46d56b2f523944172563b15a71c586469f001a"
+    },
+    {
+      "name": "doorgo-app-512.png",
+      "sha256": "47467278a02a6206cba073af0ca29bc8cb0a2dccc59384335d0b78638361176d"
+    },
+    {
+      "name": "doorgo-app-64.png",
+      "sha256": "7479267ebab88a6acdca76d86b2ea23be7df22269446b9e1b92b652f505a63a6"
+    },
+    {
+      "name": "doorgo-internal-256.png",
+      "sha256": "58a8df1747722bde8afccbae4b6b272d04eb3a78ac1db2544c706bbe5460cb6d"
+    },
+    {
+      "name": "doorgo-maskable-192.png",
+      "sha256": "470f69ca18049d32729f9f4548af0a7942f6aff6c8d087367feda9aa4c65d9cf"
+    },
+    {
+      "name": "doorgo-maskable-512.png",
+      "sha256": "3209cf6ec920beefcc2752827a4c2e0c7fb7ac12483d0044f28c083a00f052a8"
+    }
+  ]
+}

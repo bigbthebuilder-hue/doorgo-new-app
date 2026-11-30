@@ -270,3 +270,51 @@ async function verifyTBarControlRoundTrip() {
   console.log('T-bar automatic/manual provenance survives fresh hosted-adapter save/reopen (synthetic RPC).');
 }
 verifyTBarControlRoundTrip().catch(error=>{console.error(error);process.exitCode=1;});
+
+async function verifyConsolidatedCopiesRoundTrip() {
+  const { defaultDoorLine } = await import('./door-line-contract');
+  const { addOrConsolidateDoor, changeDoorCopy } = await import('./door-entry-consolidation');
+  let stored: Record<string, unknown>[] = [];
+  const client: NativeJobRpcClient = { rpc: async (name, args) => {
+    if (name === 'dg_update_native_job') stored = structuredClone(args.p_lines as Record<string, unknown>[]);
+    return { data: { job, lines: stored }, error: null };
+  } };
+  const base = { ...defaultDoorLine('Interior'), lineId: line.line_id, lineIndex: 1, doorType: 'Molded', doorId: 'Bedroom 1', productCode: 'PRODUCT-A', doorSlabSku: 'SLAB-A' };
+  const merged = addOrConsolidateDoor([base], { ...base, lineId: '44444444-4444-4444-8444-444444444444', doorId: 'Bedroom 3' });
+  const repo = createHostedJobIntakeRepository({ client });
+  await repo.update({ actorUserId: job.created_by_user_id, internalJobId: job.internal_job_id, expectedRevision: 1, input: { customer: 'Fixture', lifecycleStage: 'Draft' }, lines: merged.lines });
+  const reopened = await createHostedJobIntakeRepository({ client }).findById(job.internal_job_id);
+  assert.ok(reopened); assert.equal(reopened.lines[0].qty, 2);
+  assert.deepEqual(reopened.lines[0].individualDoorIds, ['Bedroom 1','Bedroom 3']);
+  assert.equal(reopened.lines[0].productCode,'PRODUCT-A'); assert.equal(reopened.lines[0].doorSlabSku,'SLAB-A');
+  const split = changeDoorCopy(reopened.lines[0], 'split', 1, '', '44444444-4444-4444-8444-444444444444');
+  assert.ok(split.separated);
+  await repo.update({ actorUserId: job.created_by_user_id, internalJobId: job.internal_job_id, expectedRevision: 1, input: { customer: 'Fixture', lifecycleStage: 'Draft' }, lines: [split.line, { ...split.separated, lineIndex: 2, doorType: 'Corrected style' }] });
+  const separated = await createHostedJobIntakeRepository({ client }).findById(job.internal_job_id);
+  assert.ok(separated); assert.equal(separated.lines[1].doorId,'Bedroom 3');
+  assert.equal(separated.lines[1].productCode,'PRODUCT-A'); assert.equal(separated.lines[0].qty,1);
+  console.log('Consolidated and separated per-copy identities and product barcodes survive full save/fresh adapter reopen (synthetic RPC).');
+}
+verifyConsolidatedCopiesRoundTrip().catch(error => { console.error(error); process.exitCode = 1; });
+
+async function verifyAtomicLabelRpcSelection() {
+  const calls: { name: string; args: Record<string, unknown> }[] = [];
+  const client: NativeJobRpcClient = { rpc: async (name,args) => {
+    calls.push({name,args});
+    return { data: {job,lines:[line]}, error: null };
+  } };
+  const repo = createHostedJobIntakeRepository({client});
+  const command = {actorUserId:job.created_by_user_id,internalJobId:job.internal_job_id,expectedRevision:1,input:{customer:'Fixture'},lines:[{...(await import('./door-line-contract')).defaultDoorLine('Interior'),lineId:line.line_id,lineIndex:1}]};
+  const labelChanges = [{lineId:line.line_id,changes:{individualDoorIds:{expected:[],value:['Door A']}}}];
+  await repo.update({...command,labelChanges});
+  assert.equal(calls[0].name,'dg_update_native_job_with_labels');
+  assert.deepEqual(calls[0].args.p_label_changes,labelChanges);
+  assert.equal(calls.length,1,'Combined quantity/ID change uses a single RPC');
+  await repo.update(command);
+  assert.equal(calls[1].name,'dg_update_native_job','Existing callers remain compatible');
+  assert.ok(!('p_label_changes' in calls[1].args));
+  const failed = createHostedJobIntakeRepository({client:{rpc:async(name) => { assert.equal(name,'dg_update_native_job_with_labels'); return {data:null,error:{message:'native_job.stale_labels'}}; }}});
+  await assert.rejects(()=>failed.update({...command,labelChanges}));
+  console.log('Atomic RPC routing, one-call save, unchanged old callers and fail-closed conflicts passed.');
+}
+verifyAtomicLabelRpcSelection().catch(error=>{console.error(error);process.exitCode=1;});

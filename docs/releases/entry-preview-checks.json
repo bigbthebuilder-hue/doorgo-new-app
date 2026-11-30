@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-29",
+  "productionBaseline": "abd9ed1e0e1eb7695a91af53c676b01e89046719",
+  "branch": "feature/mobile-door-entry-consolidation",
+  "status": "Local implementation ready for browser verification; hosted preview held for isolated backend",
+  "localPassed": [
+    "Disposable PostgreSQL wrapper and rollback migration",
+    "Rollback after aggregate update and after an earlier successful label update",
+    "Stale job revision and concurrent label-only compare-and-set conflict",
+    "Jobs View/business eligibility/anonymous/service-role protections",
+    "Lost acknowledgement retry cannot repeat an old revision",
+    "Existing delegated RPC definitions unchanged after migration and rollback",
+    "Manufacturing/product equivalence and retained individual IDs",
+    "Quantity increase, selected copy removal and separation",
+    "Single/double preparation defaults including glass cores",
+    "Actual label and work-order output quantities, identifiers and product barcodes",
+    "Existing prep, interior/exterior sizing and production-print regressions",
+    "Hosted-adapter synthetic persistence and atomic RPC routing",
+    "TypeScript, production build and lint (two pre-existing warnings)"
+  ],
+  "hostedReadOnly": {
+    "predecessorRpcContractsPresent": true,
+    "newWrapperPresent": false,
+    "developmentBranches": 0
+  },
+  "notVerified": [
+    "Browser regression suite and generated phone screenshots",
+    "Two truly concurrent independent PostgreSQL sessions (PGlite tests interleave edits)",
+    "Authenticated isolated-backend preview",
+    "Physical Android/iPhone keyboard, portrait/PWA and tablet acceptance"
+  ],
+  "productionChanges": false,
+  "hostedMigrationsApplied": false,
+  "previewUrl": null
+}

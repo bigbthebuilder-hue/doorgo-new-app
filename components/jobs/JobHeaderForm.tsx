@@ -269,9 +269,10 @@ export function JobHeaderForm({
     let savedJob = job;
     const specificationsChanged = jobSpecificationSnapshot(snapshot(values, lines)) !== jobSpecificationSnapshot(baseline);
     if ((!job || specificationsChanged) && !validateAggregateBeforeSave(lines)) return null;
+    const atomicLabels = savedJob && specificationsChanged ? pendingDoorLabelSaves(savedJob, lines).map(({ lineId, changes }) => ({ lineId, changes })) : [];
     let savedLabelLines = 0;
     if (savedJob) {
-      for (const request of pendingDoorLabelSaves(savedJob, lines)) {
+      for (const request of specificationsChanged ? [] : pendingDoorLabelSaves(savedJob, lines)) {
         const result = await saveDoorLineLabelsAction(request);
         if (!result.ok) {
           setMessage({ kind: 'error', text: savedLabelLines ? `Earlier door label changes were saved. ${result.message}` : result.message });
@@ -294,7 +295,7 @@ export function JobHeaderForm({
     }
     setMessage(null); setFieldErrors({}); commandId.current ??= globalThis.crypto.randomUUID();
     const result = job
-      ? await updateDraftJobAction({ internalJobId: job.internalJobId, expectedRevision: job.revision, input: withEffectiveShopHours(input, lines), lines })
+      ? await updateDraftJobAction({ internalJobId: job.internalJobId, expectedRevision: job.revision, input: withEffectiveShopHours(input, lines), lines, ...(atomicLabels.length ? { labelChanges: atomicLabels } : {}) })
       : transferReview
         ? await createTransferredJobAction({ commandId: commandId.current as string, rawPayload: transferReview.rawPayload, input: withEffectiveShopHours(input, lines), lines })
         : await createDraftJobAction({ commandId: commandId.current as string, input: withEffectiveShopHours(input, lines), lines });
@@ -399,8 +400,9 @@ export function JobHeaderForm({
     {labelJob ? <DoorLabelDialog job={labelJob} onClose={() => setLabelJob(null)}/> : null}
     {inAppShell ? <ContextTopBar
       title={visibleIdentifier}
+      phoneTitle={`${visibleIdentifier} · ${values.customer || 'New customer'}`}
       secondary={<div className="mobile-job-summary"><strong>{values.customer || 'New customer'}</strong><span>{lines.filter(line => line.lineStatus !== 'Archived' && line.lineStatus !== 'Merged').reduce((count, line) => count + (Number(line.qty) || 0), 0)} doors</span><button type="button" aria-expanded={jobDetailsOpen} onClick={() => setJobDetailsOpen(open => !open)}>Job details {jobDetailsOpen ? '▴' : '▾'}</button></div>}
-      status={<span className="job-shell-identity-status"><select aria-label="Job lifecycle" disabled={!canEdit || intakeSaving} onChange={(event) => setLifecycleStage(event.target.value as JobLifecycleStage)} value={lifecycleStage}><option value="Draft">Draft</option><option disabled={lifecycleStage !== 'Confirmed Job' && !hasValidActiveDoorLine(lines)} value="Confirmed Job">Confirmed</option></select><span>{job ? `Rev ${job.revision}` : 'New'}{!canEdit ? ' · Read only' : ''}</span></span>}
+      status={<span className="job-shell-identity-status"><select aria-label="Job lifecycle" disabled={!canEdit || intakeSaving} onChange={(event) => setLifecycleStage(event.target.value as JobLifecycleStage)} value={lifecycleStage}><option value="Draft">Draft</option><option disabled={lifecycleStage !== 'Confirmed Job' && !hasValidActiveDoorLine(lines)} value="Confirmed Job">Confirmed</option></select><span data-mobile-expanded={jobDetailsOpen}>{job ? `Rev ${job.revision}` : 'New'}{!canEdit ? ' · Read only' : ''}</span></span>}
       controls={<div data-mobile-expanded={jobDetailsOpen} className="app-job-context-fields app-job-shell-fields">
         <label className="app-job-context-field job-shell-customer" htmlFor="customer"><span>Customer</span><input aria-invalid={fieldErrors.customer ? true : undefined} disabled={!canEdit || intakeSaving} id="customer" onChange={(event) => update('customer', event.target.value)} placeholder="Not entered" title={fieldErrors.customer || undefined} value={values.customer}/></label>
         <label className="app-job-context-field job-shell-site" htmlFor="siteAddress"><span>Site / Address</span><input aria-invalid={fieldErrors.siteAddress ? true : undefined} disabled={!canEdit || intakeSaving} id="siteAddress" onChange={(event) => update('siteAddress', event.target.value)} placeholder="Not entered" title={fieldErrors.siteAddress || undefined} value={values.siteAddress}/></label>

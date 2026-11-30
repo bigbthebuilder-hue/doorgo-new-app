@@ -5,6 +5,11 @@ import { usesInteriorBottomGap } from '@/lib/jobs/interior-ro-sizing';
 import { changeSupplyType, isSlabOnly, preparationDisplay } from '../../lib/jobs/slab-only-contract';
 import { intakeDraftReady, intakeChangeText, type IntakeChange, type IntakeMutation } from '@/lib/jobs/mobile-intake';
 import { MobileIntakeSection, usePhoneIntake } from './MobileIntakeSection';
+import { AppConfirmationToast, type AppConfirmationToastMessage } from '@/components/AppConfirmationToast';
+import { DoorCopiesDialog } from './DoorCopiesDialog';
+import { addOrConsolidateDoor, changeDoorCopy } from '@/lib/jobs/door-entry-consolidation';
+import { activeDoorIds } from '@/lib/jobs/individual-door-ids';
+import { preparationForConfiguration } from '@/lib/jobs/door-line-editor-state';
 import { showsMagCatch } from '@/lib/jobs/interior-dd-presentation';
 import { customSlabAxis, hasCustomSlabAxis, selectSlabAxis, type SlabAxis } from '@/lib/jobs/slab-sizing-contract';
 import { statusLabel, hasVisibleStatus } from '@/lib/jobs/status-presentation';
@@ -14,7 +19,7 @@ import { DimensionInput } from './DimensionInput';
 import {
   DOOR_HEIGHTS, EXTERIOR_WIDTHS, INTERIOR_WIDTHS, J2A_CONFIGS,
   CONFIRMED_JOB_LINE_MESSAGE, calculateJ2AShopHours, defaultDoorLine,
-  doorLineEquivalenceKey, jambWidthChoices, normalizeDoorLineInput, prepAfterHeightChange, prepChoices,
+  mergeEquivalentActiveLines, jambWidthChoices, normalizeDoorLineInput, prepAfterHeightChange, prepChoices, parseDoorInches,
 } from '@/lib/jobs/door-line-contract';
 import {
   calculateGlassGeometry, geometryChanged, glassConfigurationTopology, glassLineNeedsAttention,
@@ -173,6 +178,9 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
   const { handlers: fieldTracking, clearRecentEdit } = useEditedField(editingLineId);
   const [workspacePane, setWorkspacePane] = useState<'input' | 'lines'>('input');
   const [ripMode, setRipMode] = useState(false);
+  const [copyAction, setCopyAction] = useState<{ line: DoorLineInput; action: 'add' | 'remove' | 'split' } | null>(null);
+  const [entryToast, setEntryToast] = useState<AppConfirmationToastMessage | null>(null);
+  const entryToastId = useRef(0);
   const [message, setMessage] = useState<{ error: boolean; text: string; lifecycleStage: JobLifecycleStage } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [overrideReason, setOverrideReason] = useState('');
@@ -196,7 +204,7 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
   const customSizing = editor.doubleDoorSizing?.kind === 'custom-slabs' ? editor.doubleDoorSizing : null;
   const slabOnly = isSlabOnly(editor);
   const noJamb = slabOnly || mode === 'Interior' && (config === 'PKT' || config === 'B.P.');
-  const widths = mode === 'Interior' ? INTERIOR_WIDTHS : EXTERIOR_WIDTHS;
+  const widths = [...(mode === 'Interior' ? INTERIOR_WIDTHS : EXTERIOR_WIDTHS)].sort((a, b) => parseDoorInches(a) - parseDoorInches(b));
   const visibleMessage = message?.lifecycleStage === lifecycleStage ? message : null;
   const glassPresentation = isGlass ? withDerivedGlassGeometry(editor) : editor;
 
@@ -321,7 +329,7 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
       ? retainCompatibleGlassFields(editor, nextConfig, isGlassConfiguration(nextConfig) && glassConfigurationTopology(nextConfig).sidelightPositions.length ? (normalizeSidelightType(editor.sidelightType) ?? 'Glass') : null)
       : { ...editor, config: nextConfig };
     next.includeDiagramOnWorkOrder = nextApplicable ? (previouslyApplicable ? editor.includeDiagramOnWorkOrder !== false : true) : false;
-    next.prep = isSlabOnly(editor) ? editor.prep : prepAfterHeightChange(mode, nextConfig, editor.prepSource === 'automatic' ? '' : editor.prep, editor.height, editor.prepSource);
+    Object.assign(next, preparationForConfiguration(editor, nextConfig));
     if (!slabOnly && mode === 'Interior' && (nextConfig === 'PKT' || nextConfig === 'B.P.')) {
       next = { ...next, sill: null, construction: 'standard', hand: '', jambWidth: '', jambType: '', hingeType: '', ripJamb: '', customSlab: 'No', customSlabWidth: '', customSlabHeight: '' };
       setRipMode(false);
@@ -385,7 +393,10 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
     const saved = { ...candidate, ...normalized.value };
     clearRecentEdit();
     setPriorHingeColor(hingeColor);
-    const nextLines = editingLineId !== null ? replaceDoorLineById(lines, editingLineId, saved) : [...lines, saved];
+    const addition = editingLineId === null ? addOrConsolidateDoor(lines, saved) : null;
+    const nextLines = addition ? addition.lines : replaceDoorLineById(lines, editingLineId as string, saved);
+    const changed = addition?.line ?? saved;
+    const mutation: IntakeMutation = { lineId: String(changed.lineId), kind: editingLineId ? 'updated' : addition?.merged ? 'quantity' : 'added', before: addition?.before ?? (editingLineId ? Number(lines.find(line => line.lineId === editingLineId)?.qty) : null), quantity: Number(changed.qty) };
     const finish = () => {
       if (persist) lastCompletedSubmission.current = JSON.stringify(submittedEditor);
       draftLineId.current = null;
@@ -393,14 +404,18 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
       setNewDoorSession(nextSession);
       const nextEditor = newIntakeDoor(nextSession, nextLines); setEditor(nextEditor); setEditorBaseline(JSON.stringify(nextEditor)); setEditingLineId(null); setRipMode(false); setFieldErrors({}); setOverrideReason(''); setCalculationStatus(null); setExplicitGlassDetailNeeded(false);
       focusPhoneDoor();
+      if (addition) {
+            const label = String(submittedEditor.doorId ?? '').trim();
+        setEntryToast({ id: ++entryToastId.current, tone: addition.merged ? 'info' : 'success', icon: addition.merged ? '↗' : '✓', durationMs: 3000, text: addition.merged ? `${label || 'Existing line'} · Qty ${addition.before} → ${changed.qty}` : `${label ? label + ' · ' : ''}New door added` });
+      }
     };
     if (persist && onPersistLines) {
-      persistMobile(nextLines, { lineId: String(saved.lineId), kind: editingLineId ? 'updated' : 'added', before: editingLineId ? Number(lines.find(line => line.lineId === editingLineId)?.qty) : null, quantity: Number(saved.qty) }, finish);
+      persistMobile(nextLines, mutation, finish);
       return false;
     }
-    onLineMutation?.({ lineId: String(saved.lineId), kind: editingLineId ? 'updated' : 'added', before: editingLineId ? Number(lines.find(line => line.lineId === editingLineId)?.qty) : null, quantity: Number(saved.qty) });
+    onLineMutation?.(mutation);
     onChange(nextLines);
-    showTransientMessage({ error: false, text: editingLineId !== null ? 'Door line updated. Save the job to persist it.' : 'Door line added. Save the job to persist it.' });
+    if (editingLineId !== null) showTransientMessage({ error: false, text: 'Door line updated. Save the job to persist it.' });
     finish();
     return true;
   }
@@ -444,7 +459,7 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
   function persistMobile(nextLines: DoorLineInput[], mutation: IntakeMutation, after?: () => void) {
     if (!onPersistLines || mutationLock.current || busy) return;
     mutationLock.current = true; setMobilePending(true); clearWorkspaceMessage();
-    void onPersistLines(nextLines, mutation).then(ok => { if (ok) after?.(); })
+    void onPersistLines(nextLines, mutation).then(ok => { if (ok) { mutationLock.current = false; setMobilePending(false); after?.(); } })
       .catch(() => { setMessage({ error: true, text: 'Save was interrupted. Input is retained; reopen the job to check before retrying.', lifecycleStage }); })
       .finally(() => { mutationLock.current = false; setMobilePending(false); });
   }
@@ -470,6 +485,7 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
   function adjust(lineId: unknown, delta: number) {
     if (!canChangeAnotherLine()) return;
     const line = lines.find((item) => item.lineId === lineId); if (!line) return;
+    if ((activeDoorIds(line).some(Boolean) || line.individualDoorIds?.some(Boolean)) && (delta > 0 || Number(line.qty) > 1)) { setCopyAction({ line, action: delta > 0 ? 'add' : 'remove' }); return; }
     const nextQuantity = Number(line.qty) + delta;
     if (lifecycleStage === 'Confirmed Job' && nextQuantity <= 0 && active.length === 1) { showTransientMessage({ error: true, text: CONFIRMED_JOB_LINE_MESSAGE }); return; }
     const quantity = Math.max(1, nextQuantity);
@@ -478,6 +494,23 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
     if (phone && onPersistLines) { persistMobile(nextLines, { lineId: String(lineId), kind: 'quantity', before: Number(line.qty), quantity }); return; }
     onLineMutation?.({ lineId: String(lineId), kind: 'quantity', before: Number(line.qty), quantity });
     onChange(nextLines);
+  }
+
+  function applyCopyAction(index: number, label: string) {
+    if (!copyAction || busy || mutationLock.current) return;
+    const original = lines.find(line => line.lineId === copyAction.line.lineId);
+    if (!original) return;
+    try {
+      const change = changeDoorCopy(original, copyAction.action, index, label, globalThis.crypto.randomUUID());
+      const separated = change.separated ? { ...change.separated, lineIndex: lines.length + 1 } : null;
+      const next = lines.map(line => line === original ? change.line : line);
+      if (separated) next.push(separated);
+      const changed = separated ?? change.line;
+      const mutation: IntakeMutation = { lineId: String(changed.lineId), kind: separated ? 'added' : 'quantity', before: separated ? null : Number(original.qty), quantity: Number(changed.qty) };
+      const finish = () => { setCopyAction(null); if (separated) { edit(separated); setWorkspacePane('input'); } };
+      if (phone && onPersistLines) persistMobile(next, mutation, finish);
+      else { onLineMutation?.(mutation); onChange(next); finish(); }
+    } catch (error) { showTransientMessage({ error: true, text: error instanceof Error ? error.message : 'Review the selected door.' }); }
   }
 
   function move(lineId: unknown, delta: number) {
@@ -498,12 +531,9 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
   function restore(lineId: unknown) { onChange(lines.map((line) => line.lineId === lineId ? { ...line, lineStatus: 'Active' as const } : line)); clearWorkspaceMessage(); }
 
   function merge() {
-    const keepers = new Map<string, DoorLineInput>(); const next = lines.map((line) => ({ ...line })); let count = 0;
-    for (const line of next.filter((item) => (item.lineStatus ?? 'Active') === 'Active')) {
-      const key = doorLineEquivalenceKey(line); const keeper = keepers.get(key);
-      if (!keeper) keepers.set(key, line); else { keeper.qty = Number(keeper.qty) + Number(line.qty); keeper.includeDiagramOnWorkOrder = keeper.includeDiagramOnWorkOrder !== false || line.includeDiagramOnWorkOrder !== false; line.lineStatus = 'Merged'; count += 1; }
-    }
-    onChange(next); showTransientMessage({ error: false, text: count ? `Merged ${count} equivalent line${count === 1 ? '' : 's'} into the remaining active line.` : 'No equivalent active lines were found.' });
+    if (!canChangeAnotherLine()) return;
+    const { lines: next, mergedCount: count } = mergeEquivalentActiveLines(lines);
+    onChange(next); showTransientMessage({ error: false, text: count ? `Merged ${count} equivalent line${count === 1 ? '' : 's'} into the remaining active line. Save the job to persist it.` : 'No equivalent active lines were found.' });
   }
 
   function applyOverride() {
@@ -528,13 +558,21 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
     });
   }
 
-  return <section className="door-line-workbench grid min-w-0 gap-2 xl:grid-cols-[minmax(0,1.25fr)_minmax(320px,.75fr)]" aria-labelledby={calculationOnly ? undefined : "door-lines-heading"} aria-label={calculationOnly ? "Calculator door editor" : undefined} data-server-intake={Boolean(onPersistLines) || undefined} data-calculation-only={calculationOnly || undefined} data-workspace-pane={workspacePane}>
+  return <section className="door-line-workbench grid min-w-0 gap-2 xl:grid-cols-[minmax(0,1.25fr)_minmax(320px,.75fr)]" aria-labelledby={calculationOnly ? undefined : "door-lines-heading"} aria-label={calculationOnly ? "Calculator door editor" : undefined} data-door-mode={mode} data-glass={isGlass || undefined} data-server-intake={Boolean(onPersistLines) || undefined} data-calculation-only={calculationOnly || undefined} data-workspace-pane={workspacePane}>
+    {copyAction ? <DoorCopiesDialog line={copyAction.line} action={copyAction.action} busy={busy} onClose={() => setCopyAction(null)} onApply={applyCopyAction}/> : null}
+    {entryToast ? <AppConfirmationToast message={entryToast} onDismiss={() => setEntryToast(null)}/> : null}
     {lastSavedChange ? <div className="mobile-last-saved" role="status"><strong>Last saved</strong> · {intakeChangeText(lastSavedChange)}</div> : null}
     {!calculationOnly ? <div aria-label="Door workspace view" className="door-workspace-switcher" role="group">
       <button aria-controls="door-input-pane" aria-pressed={workspacePane === 'input'} onClick={() => setWorkspacePane('input')} type="button">Door Input</button>
       <button aria-controls="job-lines-pane" aria-pressed={workspacePane === 'lines'} onClick={() => setWorkspacePane('lines')} type="button">Job Lines ({active.length})</button>
     </div> : null}
-    <div {...fieldTracking} data-editing-fields className="door-input-pane min-w-0 rounded-lg border border-slate-200 bg-white p-2.5 shadow-sm dark:border-slate-700 dark:bg-slate-900" id="door-input-pane" ref={inputPane}>
+    <div {...fieldTracking} onKeyDown={event => {
+      const input = event.target;
+      if (phone && event.key === 'Enter' && !event.nativeEvent.isComposing && input instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit'].includes(input.type)) {
+        event.preventDefault(); input.blur();
+        requestAnimationFrame(() => input.scrollIntoView({ block: 'nearest' }));
+      }
+    }} data-editing-fields className="door-input-pane min-w-0 rounded-lg border border-slate-200 bg-white p-2.5 shadow-sm dark:border-slate-700 dark:bg-slate-900" id="door-input-pane" ref={inputPane}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div><p className="text-[10px] font-bold uppercase leading-3 tracking-wide text-slate-500">Door editor</p><h2 className="text-base font-semibold leading-6">{calculationOnly ? 'Door Setup' : editingLineId !== null ? 'Edit Door Line' : 'Add Door Line'}</h2></div>
         {canEdit ? <div className="inline-flex w-fit shrink-0 rounded-md border border-slate-300 p-0.5 dark:border-slate-600" aria-label="Door mode" role="group">{(['Exterior', 'Interior'] as const).map((value) => <button aria-pressed={modeSelected && mode === value} className={`${button} min-h-12 px-5 text-base border-transparent ${modeSelected && mode === value ? 'bg-sky-700 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`} key={value} onClick={() => chooseMode(value)} type="button">{value}</button>)}</div> : null}
@@ -542,30 +580,30 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
       <fieldset disabled={busy} className="door-editor-controls contents"><legend className="sr-only">Door specifications</legend>
       {!canEdit ? <p className="mt-4 rounded-xl bg-sky-50 p-3 text-sm text-sky-900 dark:bg-sky-950 dark:text-sky-100">Door lines and geometry are read-only with jobs = view.</p> : <>
         {!modeSelected ? <p id="door-mode-required" className="mt-2 text-sm font-semibold text-amber-800 dark:text-amber-200" role="status">Choose Exterior or Interior before adding a door.</p> : <>
-        <label className="mt-2 grid gap-1 text-sm font-semibold">Supply<select className={control} value={slabOnly ? 'slab-only' : 'prehung'} onChange={event => { setEditor(current => changeSupplyType(current, event.target.value as 'prehung' | 'slab-only')); setFieldErrors({}); clearWorkspaceMessage(); }}><option value="prehung">Prehung / Complete Door</option><option value="slab-only">Slab Only</option></select></label>
+        <label className="door-supply-control mt-2 flex items-center gap-2 text-sm font-semibold">Supply<select className={control} value={slabOnly ? 'slab-only' : 'prehung'} onChange={event => { setEditor(current => changeSupplyType(current, event.target.value as 'prehung' | 'slab-only')); setFieldErrors({}); clearWorkspaceMessage(); }}><option value="prehung">Prehung / Complete Door</option><option value="slab-only">Slab Only</option></select></label>
         {slabOnly ? <p className="text-xs">Frame specifications are retained but do not apply. Swing and preparation are optional. Enter reviewed Shop Hours for slab work.</p> : null}
         {phone && onPersistLines && !calculationOnly ? doorLabelFields.filter(field => field.name === 'doorId').map(labelInput) : null}
         <div className="door-primary-grid mt-2 grid gap-2 sm:grid-cols-3 2xl:grid-cols-4">
-          <label className="door-field-type grid gap-1 text-sm font-semibold">Door Type<input data-comparison-different={differs('doorType') || undefined} className={control} onChange={(event) => set('doorType', event.target.value)} value={String(editor.doorType ?? '')}/></label>
+          <label className="door-field-type grid gap-1 text-sm font-semibold">Door Style<input aria-label="Door Type" enterKeyHint="done" data-comparison-different={differs('doorType') || undefined} className={control} onChange={(event) => set('doorType', event.target.value)} value={String(editor.doorType ?? '')}/></label>
           {mode === 'Exterior'
-            ? <label className="grid gap-1 text-sm font-semibold">Configuration<span className="flex min-w-0 gap-1"><select className={control} onChange={(event) => chooseStaffConfiguration(event.target.value)} data-comparison-different={differs('config') || undefined} value={staffConfiguration}><option value="D">D</option><option value="DD">DD</option>{!slabOnly ? <option value="With Glass">With Glass</option> : isGlass ? <option value="With Glass" disabled>Choose D or DD</option> : null}</select></span></label>
-            : <label className="grid gap-1 text-sm font-semibold">Configuration<select className={control} onChange={(event) => chooseConfig(event.target.value)} data-comparison-different={differs('config') || undefined} value={config}>{J2A_CONFIGS[mode].map((value) => <option key={value}>{value}</option>)}</select></label>}
+            ? <label className="door-field-config grid gap-1 text-sm font-semibold">Configuration<span className="flex min-w-0 gap-1"><select className={control} onChange={(event) => chooseStaffConfiguration(event.target.value)} data-comparison-different={differs('config') || undefined} value={staffConfiguration}><option value="D">D</option><option value="DD">DD</option>{!slabOnly ? <option value="With Glass">With Glass</option> : isGlass ? <option value="With Glass" disabled>Choose D or DD</option> : null}</select></span></label>
+            : <label className="door-field-config grid gap-1 text-sm font-semibold">Configuration<select className={control} onChange={(event) => chooseConfig(event.target.value)} data-comparison-different={differs('config') || undefined} value={config}>{J2A_CONFIGS[mode].map((value) => <option key={value}>{value}</option>)}</select></label>}
           {!slabOnly && patioSizingAvailable(editor) ? <label className="grid gap-1 text-sm font-semibold">DD Sizing<select className={control} onChange={(event) => choosePatio(event.target.value === "standard" ? null : event.target.value as "5" | "6")} value={patio ?? "standard"}><option value="standard">Standard DD</option><option value="5">Patio Door Replacement / 5&apos;</option><option value="6">Patio Door Replacement / 6&apos;</option></select></label> : null}
           {patio ? <p className="text-sm">Factory slabs: 2 @ {formatShopDimension(PATIO_DOOR_PRESETS[patio].activeWidth)} x {formatShopDimension(PATIO_DOOR_PRESETS[patio].height)}. Reference opening: {PATIO_DOOR_PRESETS[patio].referenceWidth}&quot; x 80&quot;.</p> : <>
           <label className="door-field-width grid gap-1 text-sm font-semibold">Width<select data-comparison-different={differs('width') || (comparisonValues !== null && customSlabAxis(editor, 'width') !== customSlabAxis(comparisonValues, 'width')) || undefined} className={control} onChange={(event) => setSizeAxis('width', event.target.value)} value={!hasDoubleDoorCore(config) && customSlabAxis(editor, 'width') ? 'Custom' : String(editor.width)}>{widths.map((value) => <option key={value}>{value}</option>)}{(!noJamb || slabOnly) && !hasDoubleDoorCore(config) && editor.material === 'wood' ? <option value="Custom">Custom&#8230;</option> : null}</select></label>
-          <label className="door-field-height grid gap-1 text-sm font-semibold">Height<select data-comparison-different={differs('height') || (comparisonValues !== null && customSlabAxis(editor, 'height') !== customSlabAxis(comparisonValues, 'height')) || undefined} className={control} onChange={(event) => setSizeAxis('height', event.target.value)} value={!hasDoubleDoorCore(config) && customSlabAxis(editor, 'height') ? 'Custom' : String(editor.height)}>{DOOR_HEIGHTS.map((value) => <option key={value}>{value}</option>)}{(!noJamb || slabOnly) && !hasDoubleDoorCore(config) && editor.material === 'wood' ? <option value="Custom">Custom&#8230;</option> : null}</select></label>
+          <label className="door-field-height grid gap-1 text-sm font-semibold">Height<select data-comparison-different={differs('height') || (comparisonValues !== null && customSlabAxis(editor, 'height') !== customSlabAxis(comparisonValues, 'height')) || undefined} className={control} onChange={(event) => setSizeAxis('height', event.target.value)} value={!hasDoubleDoorCore(config) && customSlabAxis(editor, 'height') ? 'Custom' : String(editor.height)}>{[...DOOR_HEIGHTS].sort((a, b) => parseDoorInches(a) - parseDoorInches(b)).map((value) => <option key={value}>{value}</option>)}{(!noJamb || slabOnly) && !hasDoubleDoorCore(config) && editor.material === 'wood' ? <option value="Custom">Custom&#8230;</option> : null}</select></label>
           {!hasDoubleDoorCore(config) && customSlabAxis(editor, 'width') ? <DimensionInput different={differs('customSlabWidth')} error={fieldErrors.customSlabWidth} label="Actual slab width" onValue={(value) => setDimension('customSlabWidth', value)} required value={String(editor.customSlabWidth ?? '')}/> : null}
           {!hasDoubleDoorCore(config) && customSlabAxis(editor, 'height') ? <DimensionInput different={differs('customSlabHeight')} error={fieldErrors.customSlabHeight} label="Actual slab height" onValue={(value) => setDimension('customSlabHeight', value)} required value={String(editor.customSlabHeight ?? '')}/> : null}
           </>}
           {!noJamb || slabOnly ? <label className="door-field-swing grid gap-1 text-sm font-semibold">Swing<select data-comparison-different={differs('hand') || undefined} className={control} onChange={(event) => setSwing(event.target.value)} value={String(editor.hand ?? '')}>{slabOnly ? <option value="">Not specified</option> : mode === 'Interior' && config === 'DD' ? <option value="">No handing</option> : null}<option>LH</option><option>RH</option>{mode === 'Exterior' || normalizeConstruction(editor.construction) === 'low-profile-quarter-sill' ? <><option>LHOUT</option><option>RHOUT</option></> : null}</select></label> : null}
           {!slabOnly && mode === 'Exterior' && config === 'DD' ? <label className="grid gap-1 text-sm font-semibold">Astragal<select className={control} onChange={(event) => set('doubleDoorAstragal', event.target.value as DoubleDoorAstragalType)} value={String(editor.doubleDoorAstragal ?? DEFAULT_DOUBLE_DOOR_ASTRAGAL)}>{Object.entries(DOUBLE_DOOR_ASTRAGALS).map(([value, option]) => <option key={value} value={value}>{option.label}</option>)}</select></label> : null}
-          <label className="door-field-prep grid gap-1 text-sm font-semibold">Prep<select data-comparison-different={differs('prep') || undefined} className={control} onChange={(event) => set('prep', event.target.value)} value={String(editor.prep ?? '')}>{!slabOnly && !prepChoices(mode, config).includes(String(editor.prep ?? '')) ? <option value={String(editor.prep ?? '')} disabled>Choose preparation</option> : null}{slabOnly ? <><option value="">Not specified</option><option value="MTM">MTM — Machine to Match</option></> : null}{prepChoices(mode, config).map((value) => <option key={value} value={value}>{mode === 'Exterior' ? ({ STD: 'Double Drill', SINGLE: 'Single Drill', MULTI: 'Multipoint' }[value] ?? value) : value}</option>)}</select></label>
+          <label className="door-field-prep grid gap-1 text-sm font-semibold">Prep<select data-comparison-different={differs('prep') || undefined} className={control} onChange={(event) => set('prep', event.target.value)} value={String(editor.prep ?? '')}>{!slabOnly && !prepChoices(mode, config).includes(String(editor.prep ?? '')) ? <option value={String(editor.prep ?? '')} disabled>Choose preparation</option> : null}{slabOnly ? <><option value="">Not specified</option><option value="MTM">MTM — Machine to Match</option></> : null}{prepChoices(mode, config).map((value) => <option key={value} value={value}>{mode === 'Exterior' ? ({ NO: 'No Prep', STD: 'Double Drill', SINGLE: 'Single Drill', MULTI: 'Multipoint' }[value] ?? value) : value === 'NO' ? 'No Prep' : value}</option>)}</select></label>
           {slabOnly && editor.prep === 'MTM' ? <label className="grid gap-1 text-sm font-semibold">Drilling (Optional)<select className={control} value={String(editor.slabDrilling ?? '')} onChange={event => set('slabDrilling', event.target.value)}><option value="">Not specified</option>{prepChoices(mode, config).map(value => <option key={value} value={value}>{preparationDisplay({ prep: value })}</option>)}</select></label> : null}
           <label className="door-field-quantity grid gap-1 text-sm font-semibold">Quantity<input data-comparison-different={differs('qty') || undefined} className={control} min="1" onChange={(event) => set('qty', event.target.value)} step="1" type="number" value={String(editor.qty ?? 1)}/></label>
         </div>
 
         <div className="door-production-grid mt-2 grid gap-2 border-t border-slate-200 pt-2 sm:grid-cols-3 2xl:grid-cols-4" aria-label="Door production configuration">
-          {!noJamb ? <><MobileIntakeSection enabled={Boolean(onPersistLines)} title="Jamb" summary={String(editor.jambWidth ?? '')} invalid={Boolean(fieldErrors.jambWidth)}><label className="grid gap-1 text-sm font-semibold">Jamb Width<select aria-label="Jamb Width" className={control} onChange={(event) => { const rip = event.target.value === 'RIP'; setRipMode(rip); set('ripJamb', rip ? 'Yes' : ''); set('jambWidth', rip ? '' : event.target.value); }} data-comparison-different={differs('jambWidth') || undefined} value={ripMode ? 'RIP' : String(editor.jambWidth ?? '')}>{jambWidthChoices(mode).map((value) => <option key={value} value={value}>{value}</option>)}<option value="RIP">RIP jamb</option></select>{ripMode ? <><span className="text-xs font-semibold">Rip to</span><input data-comparison-different={differs('jambWidth') || undefined} aria-label="Rip to" className={control} onChange={(event) => set('jambWidth', event.target.value)} placeholder="Completed RIP size" value={String(editor.jambWidth === 'RIP' ? '' : editor.jambWidth ?? '')}/></> : null}</label><label className="grid gap-1 text-sm font-semibold">Jamb Type<select data-comparison-different={differs('jambType') || undefined} className={control} onChange={(event) => set('jambType', event.target.value)} value={String(editor.jambType ?? 'Primed')}><option>Primed</option><option>Fir</option>{mode === 'Exterior' ? <><option>Smooth Composite</option><option>Textured Composite</option></> : null}</select></label></MobileIntakeSection><MobileIntakeSection enabled={Boolean(onPersistLines)} title="Hinges" invalid={Boolean(fieldErrors.hingeType)} summary={String(editor.hingeType ?? '')}><label className="grid gap-1 text-sm font-semibold">Hinge Type<select data-comparison-different={differs('hingeType') || undefined} className={control} onChange={(event) => set('hingeType', event.target.value)} value={String(editor.hingeType ?? 'REG')}>{hingeTypeOptions(mode).map((value) => <option key={value} value={value}>{value}</option>)}</select></label><label className="grid gap-1 text-sm font-semibold">Hinge Color<select className={control} disabled={!canEdit || !onHingeColorChange} onChange={(event) => onHingeColorChange?.(event.target.value)} data-comparison-different={differs('hingeColor') || undefined} value={hingeColor}>{!normalizeHingeColor(hingeColor).ok ? <option disabled value={hingeColor}>Invalid saved value — choose a valid finish</option> : null}{HINGE_COLOR_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label></MobileIntakeSection></> : null}
+          {!noJamb ? <><MobileIntakeSection enabled={Boolean(onPersistLines)} title="Jamb" summary={String(editor.jambWidth ?? '')} invalid={Boolean(fieldErrors.jambWidth)}><label className="grid gap-1 text-sm font-semibold">Jamb Width<select aria-label="Jamb Width" className={control} onChange={(event) => { const rip = event.target.value === 'RIP'; setRipMode(rip); set('ripJamb', rip ? 'Yes' : ''); set('jambWidth', rip ? '' : event.target.value); }} data-comparison-different={differs('jambWidth') || undefined} value={ripMode ? 'RIP' : String(editor.jambWidth ?? '')}>{jambWidthChoices(mode).map((value) => <option key={value} value={value}>{value}</option>)}<option value="RIP">RIP jamb</option></select>{ripMode ? <><span className="text-xs font-semibold">Rip to</span><input enterKeyHint="done" data-comparison-different={differs('jambWidth') || undefined} aria-label="Rip to" className={control} onChange={(event) => set('jambWidth', event.target.value)} placeholder="Completed RIP size" value={String(editor.jambWidth === 'RIP' ? '' : editor.jambWidth ?? '')}/></> : null}</label><label className="grid gap-1 text-sm font-semibold">Jamb Type<select data-comparison-different={differs('jambType') || undefined} className={control} onChange={(event) => set('jambType', event.target.value)} value={String(editor.jambType ?? 'Primed')}><option>Primed</option><option>Fir</option>{mode === 'Exterior' ? <><option>Smooth Composite</option><option>Textured Composite</option></> : null}</select></label></MobileIntakeSection><MobileIntakeSection enabled={Boolean(onPersistLines)} title="Hinges" invalid={Boolean(fieldErrors.hingeType)} summary={String(editor.hingeType ?? '')}><label className="grid gap-1 text-sm font-semibold">Hinge Type<select data-comparison-different={differs('hingeType') || undefined} className={control} onChange={(event) => set('hingeType', event.target.value)} value={String(editor.hingeType ?? 'REG')}>{hingeTypeOptions(mode).map((value) => <option key={value} value={value}>{value}</option>)}</select></label><label className="grid gap-1 text-sm font-semibold">Hinge Color<select className={control} disabled={!canEdit || !onHingeColorChange} onChange={(event) => onHingeColorChange?.(event.target.value)} data-comparison-different={differs('hingeColor') || undefined} value={hingeColor}>{!normalizeHingeColor(hingeColor).ok ? <option disabled value={hingeColor}>Invalid saved value — choose a valid finish</option> : null}{HINGE_COLOR_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label></MobileIntakeSection></> : null}
           {mode === 'Exterior' ? <MobileIntakeSection enabled={Boolean(onPersistLines)} title={slabOnly ? 'Material' : 'Material & weatherstrip'} invalid={Boolean(fieldErrors.material)} summary={String(editor.material ?? '')}><label className="grid gap-1 text-sm font-semibold">Material<select data-comparison-different={differs('material') || undefined} className={control} onChange={(event) => set('material', event.target.value)} value={String(editor.material)}><option value="fiberglass">Fiberglass</option><option value="wood">Wood</option></select></label>{!slabOnly ? <label className="grid gap-1 text-sm font-semibold">Weatherstrip<input data-comparison-different={differs('weatherstrip') || undefined} className={control} onChange={(event) => set('weatherstrip', event.target.value)} value={String(editor.weatherstrip ?? '')}/></label> : null}</MobileIntakeSection> : null}
           {!noJamb ? <MobileIntakeSection enabled={Boolean(onPersistLines)} title="Sill" invalid={Boolean(fieldErrors.construction)} summary={sillChoice(editor)}><label className="grid gap-1 text-sm font-semibold">Sill<select data-comparison-different={differs('sill') || undefined} className={control} onChange={(event) => set('sill', event.target.value)} value={sillChoice(editor)}>{SILL_CHOICES.map((value) => <option key={value} value={value}>{value}</option>)}</select></label></MobileIntakeSection> : null}
           <MobileIntakeSection enabled={Boolean(onPersistLines)} title="Sizing adjustments & thickness" summary={String(editor.customSlab ?? 'No')} invalid={Boolean(fieldErrors.roWidth || fieldErrors.roHeight || fieldErrors.gapUnderDoor || fieldErrors.doubleDoorSizing)}>
@@ -632,7 +670,7 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
           <label className="mt-1 grid gap-1 text-xs font-semibold" key={name} data-label-field={name}>{label}<input className={control}
             onChange={(event) => changeDoorLabelField(line.lineId, name, event.target.value)} value={line[name] ?? ''}/></label>
         ) : line[name] ? <p className="mt-1 text-xs" key={name}>{label}: {line[name]}</p> : null)}
-        <details className="mt-1 text-sm"><summary>Individual Door IDs</summary>
+        <details className="mt-1 text-sm"><summary>Individual Door IDs</summary>{canEdit ? <div className="flex gap-2 flex-wrap"><button className={button} type="button" onClick={() => { if (canChangeAnotherLine()) setCopyAction({ line, action: 'add' }); }}>Add identified door</button><button className={button} type="button" disabled={Number(line.qty) < 2} onClick={() => { if (canChangeAnotherLine()) setCopyAction({ line, action: 'split' }); }}>Edit individual door</button></div> : null}
           <p>Blank uses the shared Door ID. IDs beyond the current quantity are retained for later reuse.</p>
           {Array.from({ length: Math.min(500, Math.max(Number(line.qty) || 1, line.individualDoorIds?.length ?? 0)) }, (_, copy) => <label className="flex gap-2" key={copy}>
             Copy {copy + 1}{copy >= Number(line.qty) ? ' (retained)' : ''}<input aria-label={`Copy ${copy + 1} Door ID`} className="min-w-0 rounded border px-1" disabled={!canEdit} onChange={(event) => changeIndividualDoorId(line.lineId, copy, event.target.value)} placeholder={line.doorId || undefined} value={line.individualDoorIds?.[copy] ?? ''}/>

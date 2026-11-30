@@ -12,6 +12,7 @@ import {
   totalSidelightCount, isFrameGlassBuilderComposition, type GlassUnitComposition,
 } from '@/lib/jobs/glass-unit-composition-contract';
 import { calculateGlassCompositionSchematic } from '@/lib/jobs/glass-diagram-contract';
+import { preparationForConfiguration } from '@/lib/jobs/door-line-editor-state';
 import { nextGlassBuilderDraft, reconcileGlassTopology } from '@/lib/jobs/glass-editor-contract';
 import { isGlassConfiguration, automaticSidelightTBar, calculateGlassGeometry, normalizeGlassTypeCode, normalizeSidelightType, normalizeTBarSize, numericDimension } from '@/lib/jobs/glass-geometry-contract';
 import { canonicalSidelightSpecifications, reconcileGlassDimensionCommit, reconcileGlassDoorSetupChange, type GlassDimensionAuthority } from '@/lib/jobs/glass-dimension-reconciliation-contract';
@@ -184,6 +185,7 @@ export function GlassUnitBuilder({ line, comparisonBaseline = null, onCancel, on
       'config',
       config,
       ), current);
+      Object.assign(retained, preparationForConfiguration(current, config));
       const unitTBar = normalizeTBarSize(retained.transomTBarSize)
         ?? normalizeTBarSize(retained.sidelightSpecifications?.[0]?.tBarSize) ?? unitTBarControl(retained).size;
       const nextDraft = {

@@ -322,3 +322,11 @@ Slab Only metadata uses existing per-line `glass_calc` keys `slabSupply`, `slabD
 Interior bottom clearance is optional per-line `gapUnderDoor` text. Missing/blank means 1". The hosted adapter normalizes it and stores only nonstandard values as `glass_calc.interiorBottomGap`, stripping this metadata before exposing geometry. A reset to 1" removes that metadata on full save. Existing RPCs, grants, business/Jobs authorization, line IDs, revision checks and quick-label JSON preservation are unchanged; no migration or historical rewrite is required. The optional setting survives duplication and sizing/supply changes, but is consumed only by standard interior prehung Fit to RO.
 
 Unit T-bar control uses existing per-line `glass_calc.tBarControl` JSON metadata (serialized source/size), mapped to `unitTBarControl` in application contracts. No columns, RPC changes, grants or migration are required. Legacy saved selections, including resolved sizes in old calculation metadata, are protected as manual; there is no bulk conversion.
+
+## Proposed atomic door-copy save (not hosted)
+
+The optional `dg_update_native_job_with_labels` wrapper combines the existing aggregate save and label compare-and-set in a single PostgreSQL transaction, then returns the fresh authorized aggregate. Existing functions, tables, grants and callers remain intact. Combined spec/quantity plus existing-ID changes route through this wrapper; label-only edits retain their API. The migration has compatibility preflight guards and grants only authenticated execution; all existing delegated authorization/revision/CAS checks remain. Missing extension fails closed, without retrying sequential writes. See [proposal, tests, preview dependency and rollback](../releases/atomic-native-job-save.md). No hosted application is recorded. A writable preview requires an isolated backend; the Commercial apps project currently has no development branch.
+
+## Isolated development preparation
+
+See [test environment setup](../test-environment-setup.md). Branch-local automatic deployment hold and early deployment/database identity checks protect reconstruction. No hosted changes are implied.

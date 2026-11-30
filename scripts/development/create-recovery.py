@@ -18,7 +18,7 @@ for name in filter(None,files):
         # Synthetic fixture keys are deliberately invalid, short markers. Actual secrets are never accepted.
         assert not re.search(r'\b(?:sb_secret_|sb_publishable_)[A-Za-z0-9_-]{30,}',s), 'Possible key in '+name
         assert not re.search(r'\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{40,}\.[A-Za-z0-9_-]{20,}',s), 'Possible JWT in '+name
-        assert '-----BEGIN PRIVATE KEY-----' not in s, 'Private key in '+name
+        assert ('-----BEGIN '+'PRIVATE KEY-----') not in s, 'Private key in '+name
     payload[name]=b
 local=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root).decode().strip()
 tree=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],cwd=root).decode().strip()

@@ -9,3 +9,5 @@ This register links release-specific evidence; source and deployment records est
 | Mobile door entry and line consolidation | abd9ed1; development branch `feature/mobile-door-entry-consolidation` | Local implementation/testing; preview blocked on isolated backend; no production authorization. [Decisions](mobile-door-entry-consolidation.md), [atomic save proposal](atomic-native-job-save.md) |
 
 Earlier release evidence remains in the existing release documents; this register does not retroactively certify unverified historical deployments.
+
+- 2026-11-30 — Isolated DoorGo Test preparation reconstructed from 720423e; [recovery/setup](../development-environment-recovery.md). Development branch only, automatic deployment held; no Production release or hosted database change. Vercel access and authenticated/device acceptance remain pending.

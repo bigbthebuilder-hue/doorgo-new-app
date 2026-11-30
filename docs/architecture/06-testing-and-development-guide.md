@@ -313,3 +313,5 @@ Mobile entry/consolidation preview: `node scripts/verify-door-entry-consolidatio
 ## Isolated development preparation
 
 See [test environment setup](../test-environment-setup.md). Branch-local automatic deployment hold and early deployment/database identity checks protect reconstruction. No hosted changes are implied.
+
+The [complete reconstruction runbook](../development-environment-recovery.md) covers schema-only catalog compilation, scoped synthetic enrollment, shared-project constraints, independent deployment identity, guarded clients, Test PWA/banner, email denial and restrictive rollback. Verification runs disposable PostgreSQL only; hosted Auth/concurrent sessions remain pending. The original mobile/atomic history is bundled and preserved remotely. Never replay historical migrations or reset either shared project.

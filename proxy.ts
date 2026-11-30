@@ -1,7 +1,9 @@
+import { requestHost } from './lib/environment/contract.mjs';
 import type { NextRequest } from 'next/server';
 import { refreshSupabaseSession } from '@/lib/supabase/proxy';
 
 export async function proxy(request: NextRequest) {
+  requestHost(process.env,request.nextUrl.hostname);
   return refreshSupabaseSession(request);
 }
 

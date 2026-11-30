@@ -1,3 +1,5 @@
+import { externalSending } from '../environment/contract.mjs';
+import { serverEnvironment } from '../environment/server';
 import 'server-only';
 
 import { Resend } from 'resend';
@@ -8,6 +10,7 @@ export type WorkOrderEmailProvider = {
 };
 
 export function createResendWorkOrderEmailProvider(environment: NodeJS.ProcessEnv = process.env): WorkOrderEmailProvider {
+  externalSending(serverEnvironment());
   return createConfiguredWorkOrderEmailProvider(environment, (apiKey) => {
     const resend = new Resend(apiKey);
     return { send: async (input) => {

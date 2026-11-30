@@ -1,0 +1,1 @@
+{"name":"doorgo-disposable-database-verification","private":true,"version":"1.0.0","dependencies":{"@electric-sql/pglite":"0.3.14"}}

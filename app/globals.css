@@ -1274,3 +1274,6 @@ body {
 @media screen and (orientation: landscape) and (max-height: 500px) and (max-width: 950px) and (pointer: coarse) {
   .phone-portrait-guidance { display: block; margin: 0; padding: 3px 8px; font-size: 11px; background: var(--app-color-toolbar); }
 }
+
+.doorgo-test-banner { position: sticky; top: 0; z-index: 100000; background: #F6C453; color: #142D49; font-weight: 800; text-align: center; padding: 4px; font-size: 12px; pointer-events: none; }
+@media print { .doorgo-test-banner { position: static; } }

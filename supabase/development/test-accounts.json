@@ -1,0 +1,38 @@
+[
+  {
+    "id": "d0600000-0000-4000-8000-000000000001",
+    "email": "doorgo-test-admin@example.invalid",
+    "role": "admin",
+    "app_metadata": {
+      "doorgo_test": true
+    },
+    "email_confirm": true
+  },
+  {
+    "id": "d0600000-0000-4000-8000-000000000002",
+    "email": "doorgo-test-editor-a@example.invalid",
+    "role": "editor",
+    "app_metadata": {
+      "doorgo_test": true
+    },
+    "email_confirm": true
+  },
+  {
+    "id": "d0600000-0000-4000-8000-000000000003",
+    "email": "doorgo-test-editor-b@example.invalid",
+    "role": "editor",
+    "app_metadata": {
+      "doorgo_test": true
+    },
+    "email_confirm": true
+  },
+  {
+    "id": "d0600000-0000-4000-8000-000000000004",
+    "email": "doorgo-test-viewer@example.invalid",
+    "role": "viewer",
+    "app_metadata": {
+      "doorgo_test": true
+    },
+    "email_confirm": true
+  }
+]

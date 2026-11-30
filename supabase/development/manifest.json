@@ -1,0 +1,24 @@
+{
+  "baseline": "720423ea335c6ad04d09056b2230ba4aad47caf1",
+  "source": "lwhrhnfnuutpisfpkadb",
+  "target": "pxklvpkngpyglrgiwmwy",
+  "counts": {
+    "grants": 760,
+    "tables": 41,
+    "indexes": 72,
+    "policies": 40,
+    "triggers": 21,
+    "functions": 139,
+    "sequences": 1,
+    "constraints": 260,
+    "function_grants": 324
+  },
+  "files": {
+    "source-catalog.json": "bbb18a710db0f9874139649168da58d6f07709d449b5a8a6244028d03e4dd347",
+    "baseline.sql": "1c804f9dbf7df6a2fd3219e1b5f19bd69a49cc8dc8a99aa49007ffeb884a162c",
+    "rollback.sql": "3978adca8051b322262138c5c19c8c0d525244a398507a5166aa7c8d42df26a1",
+    "preflight.sql": "f0dcc5c0f35889aef56b7dd39426d2447ea19306238245722f4dc88d53552161",
+    "test-accounts.json": "3eefebcfbd76067d2dc9ab18918e8ce8020f38a6b261a27c234b527662bed1d9",
+    "fixtures.sql": "94888ea5f14649badd38aacd73b90d635f47882a8d027b90f8e1e58cf55060e1"
+  }
+}

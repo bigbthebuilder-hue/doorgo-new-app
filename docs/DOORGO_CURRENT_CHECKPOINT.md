@@ -1,5 +1,10 @@
 # DoorGo Current Checkpoint
 
+## Current approved development — 2026-11-30
+
+`development/doorgo-test-environment` preserves 720423e mobile/consolidation/atomic work and reconstructs isolated Test preparation. See [recovery runbook](development-environment-recovery.md) and [verification results](releases/test-environment-verification.json). GitHub checkpoints are published incrementally with branch auto-deployment disabled. Production/main and hosted data remain unchanged. The historical checkpoint below is retained for context, not current deployment authority.
+
+
 ## Development state
 - Branch: `feature/native-job-intake-glass-unit-builder`
 - Previous governance checkpoint: `e06f2fcc6658a8d643ae4c73bda3a43574079d5f`

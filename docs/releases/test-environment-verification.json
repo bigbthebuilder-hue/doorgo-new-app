@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-30",
+  "baseline": "720423ea335c6ad04d09056b2230ba4aad47caf1",
+  "mainUnchanged": "abd9ed1e0e1eb7695a91af53c676b01e89046719",
+  "remoteCheckpoints": [
+    "445ffc26b21513bb816c50dd3cb1c4da83abe1d3",
+    "f4e133c89567259d02adff6f05bcf58d69291065"
+  ],
+  "passed": [
+    "Scoped 41-table/139-routine PostgreSQL baseline and complete routine dependency closure",
+    "Baseline target/collision guards; fixture missing-account transaction rollback",
+    "RLS/ACL anonymous denial, Jobs View denial, unapproved account enrollment rejection",
+    "Atomic quantity/identifier save, stale revision and label CAS rejection with unchanged records",
+    "Shared default privileges and unrelated sentinel preserved",
+    "Rollback unexpected dependency abort; clean rollback retains Auth and unrelated objects",
+    "Deployment mode, project/branch/host, missing/mixed settings, key role/project tests",
+    "Real unsafe Next build rejected before compilation",
+    "Real Test email provider rejects before Resend construction",
+    "Original door consolidation, actual work-order/label product barcode and identifier checks",
+    "Original atomic rollback/increase/removal/separation/edit/lost-acknowledgement regressions",
+    "MC-01 phone capacity and Google retirement static guards",
+    "npx tsc --noEmit",
+    "npm run lint: zero errors; two pre-existing warnings",
+    "npm run build: optimized local Test build, synthetic invalid keys only",
+    "Actual built HTTP login title/banner and separate PWA manifest",
+    "git diff --check",
+    "Fresh clone source-tree equality and preserved original history bundle"
+  ],
+  "blocked": [
+    {
+      "check": "9 entry-phone-preview Playwright browser cases",
+      "reason": "Chromium headless executable absent; system chromium binary also absent. Failed at launch, not application assertions."
+    },
+    {
+      "check": "Protected Preview/authenticated concurrent sessions",
+      "reason": "Vercel project access unresolved and no hosted Test schema/accounts provisioned."
+    }
+  ],
+  "limitations": [
+    "PGlite uses minimal local Auth shim, not hosted GoTrue",
+    "Concurrent edits are interleaved on one connection, not parallel database sessions",
+    "Modern opaque key ownership requires hosted endpoint preflight",
+    "Physical Android/iPhone keyboard/orientation/PWA/tablet and phone screenshots pending"
+  ],
+  "lintWarnings": [
+    "legacy-transfer-validation.ts unused _reviewEvidence",
+    "playwright-calendar-stability.config.ts anonymous default export"
+  ],
+  "hostedDatabaseWrites": false,
+  "hostedAuthWrites": false,
+  "vercelConfigurationWrites": false,
+  "productionDeployment": false,
+  "previewUrl": null
+}

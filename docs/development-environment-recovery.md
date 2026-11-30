@@ -54,6 +54,7 @@ Install with `npm ci` and `npm ci --prefix tools/development-validation --ignore
 
 - `node scripts/development/generate-package.mjs`
 - `node scripts/development/verify-gate.mjs`
+- `node scripts/development/verify-provider.mjs`
 - `node scripts/development/verify-database.mjs`
 - `node scripts/verify-atomic-native-job-labels-local.mjs <absolute-repo>/tools/development-validation/node_modules/@electric-sql/pglite/dist/index.js`
 - `node scripts/verify-door-entry-consolidation.mjs`
@@ -63,3 +64,7 @@ Install with `npm ci` and `npm ci --prefix tools/development-validation --ignore
 - Local Test production build: set DOORGO_LOCAL_TEST=1, both URLs to the fixed Personal URL, public key `sb_publishable_local_fixture`, server key `sb_secret_local_fixture`; run `npm run build`. These deliberately invalid synthetic key strings permit public-shell checks only, never real authentication. Then `node scripts/development/verify-http.mjs`.
 
 PGlite tests run only disposable in-memory PostgreSQL, with minimal Auth schema/functions. They validate full DDL compilation, fixture rollback on missing accounts, transaction/CAS/revision conflicts, access denial, shared-default preservation and dependent-object rollback refusal. They do not prove hosted Auth, Realtime, multi-session locking or physical browser behavior. Concurrent edits are interleaved, not genuinely parallel. Two existing lint warnings remain unrelated. Browser verification and phone screenshots must not be represented as completed without a working browser and isolated authenticated backend.
+
+## Reconstruction verification record
+
+The optimized local Test build, TypeScript, lint, actual HTTP banner/PWA checks and database/gate/provider regressions passed. Nine browser cases were attempted but could not launch because the Playwright Chromium executable is absent; the system Chromium wrapper also points to a missing binary. No passing browser or physical-device result is claimed. See [machine-readable results](releases/test-environment-verification.json). A fresh remote clone matched checkpoint f4e133c and tree c985837e6592492ac173c4bb3273fb9a862adf42 before final verification additions.

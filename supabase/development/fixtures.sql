@@ -7,7 +7,7 @@ INSERT INTO public.dg_user_profiles(user_id,display_name,active,is_manager,compa
 INSERT INTO public.dg_user_profiles(user_id,display_name,active,is_manager,company_location,must_change_password,password_changed_at) VALUES ('d0600000-0000-4000-8000-000000000002','TEST Editor A',true,false,'DoorGo TEST',false,now());
 INSERT INTO public.dg_user_profiles(user_id,display_name,active,is_manager,company_location,must_change_password,password_changed_at) VALUES ('d0600000-0000-4000-8000-000000000003','TEST Editor B',true,false,'DoorGo TEST',false,now());
 INSERT INTO public.dg_user_profiles(user_id,display_name,active,is_manager,company_location,must_change_password,password_changed_at) VALUES ('d0600000-0000-4000-8000-000000000004','TEST Viewer',true,false,'DoorGo TEST',false,now());
-INSERT INTO public.dg_permission_assignments VALUES ('d0600000-0000-4000-8000-000000000001','{"jobs": "use", "calendar": "use", "administration": "use", "users": "use", "production_board": "use", "production_checkpoints": "use"}'::jsonb);
+INSERT INTO public.dg_permission_assignments VALUES ('d0600000-0000-4000-8000-000000000001','{"jobs": "use", "calendar": "use", "administration": "use", "production": "use", "production_checkpoints": "use"}'::jsonb);
 INSERT INTO public.dg_permission_assignments VALUES ('d0600000-0000-4000-8000-000000000002','{"jobs": "use", "calendar": "use"}'::jsonb);
 INSERT INTO public.dg_permission_assignments VALUES ('d0600000-0000-4000-8000-000000000003','{"jobs": "use", "calendar": "use"}'::jsonb);
 INSERT INTO public.dg_permission_assignments VALUES ('d0600000-0000-4000-8000-000000000004','{"jobs": "view", "calendar": "view"}'::jsonb);

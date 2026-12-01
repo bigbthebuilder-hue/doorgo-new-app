@@ -1,0 +1,43 @@
+{
+  "phase": "preflight_complete_schema_not_applied",
+  "projectRef": "pxklvpkngpyglrgiwmwy",
+  "projectName": "Personal app files",
+  "applicationCheckpoint": "e0a250d44d69c2c9882374f2a4629443c48cc729",
+  "recoveryCheckpoint": "087289628a1fc2d6cc37acf0bbc737bd4726a620",
+  "vercelReadOnlyEvidence": {
+    "source": "Owner-supplied local CLI results",
+    "projectId": "prj_SQaNq0iIXyiBrnoX5HFgbDNGZCqR",
+    "teamId": "team_EiLSrOlgkflbOxSYjQzSqWZk",
+    "productionCommit": "abd9ed1e0e1eb7695a91af53c676b01e89046719",
+    "productionBranch": "main",
+    "productionState": "READY",
+    "systemVariables": true,
+    "protection": "all_except_custom_domains",
+    "branchOverrides": 0
+  },
+  "preflight": {
+    "relationCollisions": 0,
+    "typeCollisions": 0,
+    "routineCollisions": 0,
+    "reservedAccountCollisions": 0,
+    "customAuthTriggers": 0,
+    "authAccounts": 8,
+    "protectedRelations": 272,
+    "protectedRoutines": 67
+  },
+  "baselineSha256": "1c804f9dbf7df6a2fd3219e1b5f19bd69a49cc8dc8a99aa49007ffeb884a162c",
+  "hostedSchemaApplied": false,
+  "hostedAccountsCreated": false,
+  "syntheticFixturesApplied": false,
+  "atomicExtensionApplied": false,
+  "vercelChanged": false,
+  "previewDeployed": false,
+  "remaining": [
+    "Apply reviewed baseline only to Personal with explicit target acknowledgement",
+    "Create four synthetic Auth accounts through local secure Admin API handoff (connector cannot create Auth users)",
+    "Apply fixture and atomic extension after identities verified",
+    "Publish readiness receipt only after hosted verification",
+    "Branch variables, Preview and authenticated/device tests"
+  ],
+  "protectedMetadataSha256": "6c624fe5bce0b8a817be073185bcc36f81e5bffc6c8b17de10f00fd1e23f3301"
+}

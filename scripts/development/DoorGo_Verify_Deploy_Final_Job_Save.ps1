@@ -18,6 +18,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Consolidation regression failed. Nothing deplo
 if ($LASTEXITCODE -ne 0) { throw 'Label/persistence regression failed. Nothing deployed.' }
 & npx.cmd tsc --noEmit
 if ($LASTEXITCODE -ne 0) { throw 'TypeScript failed. Nothing deployed.' }
+$env:DOORGO_FINAL_SAVE_CACHE_RUN = [guid]::NewGuid().ToString('N')
+Write-Host 'Starting an isolated fresh final-save component registry; existing diagnostics are preserved.'
 & npx.cmd playwright test -c playwright-final-job-save.config.ts final-job-save.spec.tsx --workers=1 --headed
 if ($LASTEXITCODE -ne 0) { throw 'Targeted browser verification failed. Nothing deployed. Send the test error only.' }
 if ((git rev-parse HEAD).Trim() -cne $Head -or (git status --porcelain)) { throw 'Source changed during checks. Stop.' }

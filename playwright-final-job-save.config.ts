@@ -7,6 +7,9 @@ if (typeof baseVite === 'function') throw new Error('Review async base Vite conf
 const aliases = baseVite?.resolve?.alias;
 if (aliases && !Array.isArray(aliases)) throw new Error('Review non-array base aliases before extending this harness.');
 
+const cacheRun = process.env.DOORGO_FINAL_SAVE_CACHE_RUN ?? 'manual-provider-tree-v2';
+if (!/^[a-zA-Z0-9-]+$/.test(cacheRun)) throw new Error('Invalid final-save test cache identity.');
+
 const config = {
   ...base,
   testMatch: ['**/final-job-save.spec.tsx'],
@@ -20,7 +23,7 @@ const config = {
         ...(aliases ?? []),
       ] },
     },
-    ctCacheDir: path.join(os.tmpdir(), 'doorgo-final-job-save-tests', 'cache'),
+    ctCacheDir: path.join(os.tmpdir(), 'doorgo-final-job-save-tests', cacheRun),
   },
 };
 

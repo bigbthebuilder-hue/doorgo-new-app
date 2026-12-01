@@ -19,3 +19,7 @@ Rollback: keep earlier isolated Preview; redeploy a reviewed earlier development
 ## Owner-local browser attempt and harness correction
 
 The owner ran 70f273a: isolation, domain/output checks and TypeScript passed. Both browser tests timed out before the edit action because Playwright defaulted to 1280px, where the existing 768–1440px tablet CSS hides the Job Lines pane while Door Input is selected. This was a harness viewport error, not evidence of failed consolidation. The deployment gate stopped correctly; nothing deployed. Tests now explicitly use 1600×900 and require Job Lines visibility before interaction. Rerun only the existing targeted verify/deploy helper. This correction changes no app code, matching rules, database or deployment settings. Browser results and Preview release remain pending.
+
+### Second owner-local run
+
+At 287902b the individual swing split/restore browser test passed. Whole-line editing reached Edit but timed out looking for the visible text Door Style as its accessible name. The existing input explicitly has aria-label="Door Type"; the test now uses that actual accessible name (as existing entry tests do). No application/accessibility label change is included. Isolation, domain/output checks and TypeScript passed again; the gate prevented deployment. Whole-line browser acceptance remains pending.

@@ -17,7 +17,7 @@ test('whole-line edit consolidates quantities and IDs through the actual Update 
   const component = await mount(<EditConsolidationHarness initial={doors()}/>);
   await expect(component.locator('#job-lines-pane')).toBeVisible();
   await component.locator('article').nth(1).getByRole('button',{name:'Edit',exact:true}).click();
-  await component.getByRole('textbox',{name:'Door Style',exact:true}).fill('Shaker');
+  await component.getByRole('textbox',{name:'Door Type',exact:true}).fill('Shaker');
   await component.getByRole('button',{name:'Update Door',exact:true}).click();
   await expect(component.locator('article')).toHaveCount(1);
   const saved = JSON.parse(await component.getByTestId('lines').textContent() || '[]');

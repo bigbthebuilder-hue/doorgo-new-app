@@ -13,3 +13,9 @@ Verification: targeted consolidation/output, label contract/fresh-adapter save-r
 Run `DoorGo_Verify_Deploy_Final_Job_Save.ps1` after pulling this checkpoint. It compares the existing protection/environment baseline before and after checks and deploys only Preview to the existing project if all targeted browser checks pass. Automatic Git deployment stays disabled. Keep old previews and Production untouched; no production migration or environment change is needed.
 
 Rollback: retain the accepted earlier Test Preview or explicitly deploy a reviewed earlier development checkpoint. No database rollback is required. Never promote to Production or reset the shared Personal project.
+
+## Owner-local browser mount failure
+
+The f1af187 run passed isolation, domain/output, adapter and TypeScript checks. All six browser cases failed at component mounting (MobileJobIntakeHarness not registered), before exercising UI/save behavior; nothing deployed. The suite now imports a unique FinalJobSaveHarness component entry and uses playwright-final-job-save.config.ts with its own cache and port, scoped to this spec. The existing Windows helper selects that config. Shared workbench caches and all app behavior remain unchanged. Browser execution and Preview deployment are still pending; test discovery/build registration checks do not substitute for passing browser execution.
+
+The isolated harness also aliases optional fulfillment-family enrichment to the existing read-only test shim so no real server/database client is loaded for this component test. The unique component registry and Vite build are verified locally; Chromium remains absent, so UI execution still requires the owner-local check.

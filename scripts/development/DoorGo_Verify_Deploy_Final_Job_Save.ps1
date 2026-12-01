@@ -18,7 +18,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Consolidation regression failed. Nothing deplo
 if ($LASTEXITCODE -ne 0) { throw 'Label/persistence regression failed. Nothing deployed.' }
 & npx.cmd tsc --noEmit
 if ($LASTEXITCODE -ne 0) { throw 'TypeScript failed. Nothing deployed.' }
-& npx.cmd playwright test -c playwright-desktop-shell.config.ts final-job-save.spec.tsx --workers=1 --headed
+& npx.cmd playwright test -c playwright-final-job-save.config.ts final-job-save.spec.tsx --workers=1 --headed
 if ($LASTEXITCODE -ne 0) { throw 'Targeted browser verification failed. Nothing deployed. Send the test error only.' }
 if ((git rev-parse HEAD).Trim() -cne $Head -or (git status --porcelain)) { throw 'Source changed during checks. Stop.' }
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\development\DoorGo_Vercel_ReadOnly.ps1' -Compare -RequireTestVariables

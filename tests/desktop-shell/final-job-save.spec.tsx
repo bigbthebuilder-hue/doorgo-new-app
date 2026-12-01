@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/experimental-ct-react';
-import { MobileJobIntakeHarness, mobileIntakeJob } from './MobileJobIntakeHarness';
+import { FinalJobSaveHarness } from './FinalJobSaveHarness';
+import { mobileIntakeJob } from './MobileJobIntakeHarness';
 import { defaultDoorLine, normalizeDoorLineInput } from '../../lib/jobs/door-line-contract';
 import type { MobileIntakeFixture } from './job-intake-actions-shim';
 import type { NativeDoorLine } from '../../lib/jobs/job-intake-types';
@@ -18,7 +19,7 @@ for (const width of [1600,900,390]) test(`inline edits remain local, final Save 
   await page.setViewportSize({width,height:900});
   const job=fixture();
   await page.evaluate(job=>{(globalThis as State).mobileIntakeFixture={job,calls:0,requests:[]};},job);
-  const component=await mount(<MobileJobIntakeHarness job={job}/>);
+  const component=await mount(<FinalJobSaveHarness job={job}/>);
   const hint=component.getByText('Save to apply changes',{exact:true});
   await expect(hint).toHaveCount(0);
   if(width<=1440) await component.getByRole('button',{name:/^Job Lines \(/}).click();
@@ -49,7 +50,7 @@ for (const width of [1600,900,390]) test(`inline edits remain local, final Save 
   expect(saved.job.lines[1].lineStatus).toBe('Merged'); expect(saved.job.revision).toBe(2);
   expect(await page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;})).toBe(false);
   await component.unmount();
-  const reopened=await mount(<MobileJobIntakeHarness job={saved.job}/>);
+  const reopened=await mount(<FinalJobSaveHarness job={saved.job}/>);
   await expect(reopened.getByText('Save to apply changes',{exact:true})).toHaveCount(0);
   await expect(reopened.locator('article')).toHaveCount(1);
 });
@@ -57,7 +58,7 @@ for (const width of [1600,900,390]) test(`inline edits remain local, final Save 
 test('failed label-only save retains all edits and dirty protection; retry uses one transaction',async({mount,page})=>{
   await page.setViewportSize({width:1600,height:900}); const job=fixture();
   await page.evaluate(job=>{(globalThis as State).mobileIntakeFixture={job,calls:0,requests:[],failNext:true};},job);
-  const component=await mount(<MobileJobIntakeHarness job={job}/>);
+  const component=await mount(<FinalJobSaveHarness job={job}/>);
   const cards=component.locator('article');
   await cards.nth(0).getByRole('textbox',{name:'Door ID',exact:true}).fill('One');
   await cards.nth(1).getByRole('textbox',{name:'Door ID',exact:true}).fill('Two');
@@ -76,7 +77,7 @@ test('failed label-only save retains all edits and dirty protection; retry uses 
 test('returning a header edit to its original value removes the indicator without saving',async({mount,page})=>{
   await page.setViewportSize({width:1600,height:900}); const job=fixture();
   await page.evaluate(job=>{(globalThis as State).mobileIntakeFixture={job,calls:0,requests:[]};},job);
-  const component=await mount(<MobileJobIntakeHarness job={job}/>);
+  const component=await mount(<FinalJobSaveHarness job={job}/>);
   const customer=component.locator('#customer');
   await customer.fill('Changed'); await expect(component.getByText('Save to apply changes',{exact:true})).toBeVisible();
   await customer.fill(job.customer!); await expect(component.getByText('Save to apply changes',{exact:true})).toHaveCount(0);
@@ -86,7 +87,7 @@ test('returning a header edit to its original value removes the indicator withou
 test('revision conflict leaves inline edits unsaved and does not consolidate local state',async({mount,page})=>{
   await page.setViewportSize({width:1600,height:900}); const job=fixture();
   await page.evaluate(job=>{(globalThis as State).mobileIntakeFixture={job,calls:0,requests:[]};},job);
-  const component=await mount(<MobileJobIntakeHarness job={job}/>);
+  const component=await mount(<FinalJobSaveHarness job={job}/>);
   await component.locator('article').nth(1).getByRole('textbox',{name:'Product Code',exact:true}).fill('A');
   await component.locator('article').nth(1).getByRole('textbox',{name:'Door Slab SKU (Optional)',exact:true}).fill('SLAB-A');
   await page.evaluate(()=>{(globalThis as State).mobileIntakeFixture.job.revision=2;});

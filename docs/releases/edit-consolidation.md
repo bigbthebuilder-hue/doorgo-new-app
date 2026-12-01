@@ -23,3 +23,7 @@ The owner ran 70f273a: isolation, domain/output checks and TypeScript passed. Bo
 ### Second owner-local run
 
 At 287902b the individual swing split/restore browser test passed. Whole-line editing reached Edit but timed out looking for the visible text Door Style as its accessible name. The existing input explicitly has aria-label="Door Type"; the test now uses that actual accessible name (as existing entry tests do). No application/accessibility label change is included. Isolation, domain/output checks and TypeScript passed again; the gate prevented deployment. Whole-line browser acceptance remains pending.
+
+### Third owner-local run
+
+At d3bfce5 the whole-line browser flow consolidated to quantity 4, verified all active/retained IDs and Merged status, and remounted one active line. Its final visibility assertion was ambiguous between the desktop summary and hidden mobile quantity control. The assertion now targets only the desktop article paragraph beginning Qty 4 · Est. shop hours. Individual split/restore passed again; the deployment gate stopped. No application changes are included, and a clean browser/deployment rerun remains required.

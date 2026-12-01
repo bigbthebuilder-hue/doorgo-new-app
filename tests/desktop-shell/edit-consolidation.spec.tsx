@@ -26,7 +26,7 @@ test('whole-line edit consolidates quantities and IDs through the actual Update 
   await component.unmount();
   const reopened = await mount(<EditConsolidationHarness initial={saved}/>);
   await expect(reopened.locator('article')).toHaveCount(1);
-  await expect(reopened.locator('article').getByText('Qty 4',{exact:false})).toBeVisible();
+  await expect(reopened.locator('article > p').filter({hasText:/^Qty 4 · Est\. shop hours:/})).toBeVisible();
 });
 test('individual swing correction separates and restoring it consolidates again', async ({mount}) => {
   const component = await mount(<EditConsolidationHarness initial={[doors()[0]]}/>);

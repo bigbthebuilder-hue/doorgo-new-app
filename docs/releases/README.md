@@ -18,3 +18,5 @@ Earlier release evidence remains in the existing release documents; this registe
 - 2026-12-01 — Personal Test fixtures and atomic extension installed; hosted SQL verification passed. Owner JWT login, Vercel branch configuration/Preview and simultaneous-browser/device acceptance remain pending. [Verification](hosted-test-backend-verification.json). No Production changes.
 
 - 2026-12-01: [Automatic consolidation after edits](edit-consolidation.md): scoped app correction, targeted regression results and owner-local Preview deployment gate; Production unchanged.
+
+- 2026-12-01: [Unsaved indicator and final Save consolidation](final-job-save.md): explicit Save/Save & Exit merge, atomic inline label batch, targeted test/deployment gate; Test only.

@@ -76,3 +76,7 @@ Manual acceptance passed. Minor visual polish is deferred.
 - Tagline: `Measure. Build. Schedule.`
 - Approved logo direction: simplified T/SD mark with navy transom, narrow navy sidelight, larger blue door, crisp geometry, and only a very slight corner radius.
 - No handle hole.
+
+## Final job-save refinement — 2026-12-01
+
+Continue from accepted 653da5c: [final-save refinement](releases/final-job-save.md) implements the approved amber dirty indicator and final consolidation on Save/Save & Exit with atomic multi-line metadata. Local regression/build results are separate from owner-local browser and Preview acceptance. Use the committed Final Job Save Windows helper; do not change Production or database structure. The branch automatic-deployment hold remains disabled.

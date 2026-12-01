@@ -86,6 +86,14 @@ try {
  await db.exec('RESET ROLE'); await db.exec(`UPDATE public.dg_user_profiles SET must_change_password=false WHERE user_id='${writer}'`);
  await actor(''); await assert.rejects(()=>save(4,[line(1)],[]),/business.access_required|authentication_required/);
  await actor(writer);
+ // Two inline label-only changes also use one aggregate+CAS transaction.
+ result=await save(4,[line(1),line(1,{line_id:second,line_index:2,config:'DD',prep:'NO'})],[
+   {lineId:first,changes:{doorId:{expected:'Shared',value:'Inline A'}}},
+   {lineId:second,changes:{doorId:{expected:null,value:'Inline B'}}}
+ ]);
+ assert.equal(result.job.revision,5);
+ assert.equal(result.lines[0].glass_calc.labelDoorId,'Inline A');
+ assert.equal(result.lines[1].glass_calc.labelDoorId,'Inline B');
  // Lost acknowledgement: an already committed revision cannot be applied a second time.
  await failUnchanged(()=>save(3,[line(1)],[ids(['Elsewhere'],['Duplicate'])]),/stale_revision/);
  await db.exec('RESET ROLE');

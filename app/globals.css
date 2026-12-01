@@ -1277,3 +1277,7 @@ body {
 
 .doorgo-test-banner { position: sticky; top: 0; z-index: 100000; background: #F6C453; color: #142D49; font-weight: 800; text-align: center; padding: 4px; font-size: 12px; pointer-events: none; }
 @media print { .doorgo-test-banner { position: static; } }
+
+/* Shares the existing Save action row; no reserved status space. */
+.job-unsaved-hint { color: #94600c; font-size: .75rem; line-height: 1.2; align-self: center; }
+.dark .job-unsaved-hint { color: #f2c36a; }

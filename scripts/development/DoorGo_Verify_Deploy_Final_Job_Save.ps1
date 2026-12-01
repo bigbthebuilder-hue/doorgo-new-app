@@ -1,0 +1,28 @@
+# Uses the existing owner-authenticated CLI. No secrets or settings are read/changed.
+$ErrorActionPreference = 'Stop'
+$ExpectedBranch = 'development/doorgo-test-environment'
+if ((git branch --show-current).Trim() -cne $ExpectedBranch) { throw 'Wrong branch. Stop.' }
+if (git status --porcelain) { throw 'Working tree must be clean. Stop.' }
+$Head = (git rev-parse HEAD).Trim()
+$Hold = Get-Content -Raw 'vercel.json' | ConvertFrom-Json
+if ($Hold.git.deploymentEnabled.$ExpectedBranch -ne $false) { throw 'Automatic deployment hold missing. Stop.' }
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\development\DoorGo_Vercel_ReadOnly.ps1' -Compare -RequireTestVariables
+if ($LASTEXITCODE -ne 0) { throw 'Isolation verification failed. Stop.' }
+if (!(Test-Path 'node_modules\typescript\bin\tsc')) {
+    & npm.cmd ci
+    if ($LASTEXITCODE -ne 0) { throw 'Dependency install failed. Stop.' }
+}
+& node.exe scripts/verify-door-entry-consolidation.mjs
+if ($LASTEXITCODE -ne 0) { throw 'Consolidation regression failed. Nothing deployed.' }
+& node.exe scripts/verify-door-label-save-contract.mjs
+if ($LASTEXITCODE -ne 0) { throw 'Label/persistence regression failed. Nothing deployed.' }
+& npx.cmd tsc --noEmit
+if ($LASTEXITCODE -ne 0) { throw 'TypeScript failed. Nothing deployed.' }
+& npx.cmd playwright test -c playwright-desktop-shell.config.ts final-job-save.spec.tsx --workers=1 --headed
+if ($LASTEXITCODE -ne 0) { throw 'Targeted browser verification failed. Nothing deployed. Send the test error only.' }
+if ((git rev-parse HEAD).Trim() -cne $Head -or (git status --porcelain)) { throw 'Source changed during checks. Stop.' }
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\development\DoorGo_Vercel_ReadOnly.ps1' -Compare -RequireTestVariables
+if ($LASTEXITCODE -ne 0) { throw 'Final isolation verification failed. Nothing deployed.' }
+& npx.cmd --yes vercel@68.0.0 deploy . --environment preview --project prj_SQaNq0iIXyiBrnoX5HFgbDNGZCqR --scope bigbthebuilder-hues-projects --meta "githubCommitRef=$ExpectedBranch" --meta "githubCommitSha=$Head" --yes
+if ($LASTEXITCODE -ne 0) { throw 'Preview deployment failed. Do not change identity guards or Production.' }
+Write-Host 'ISOLATED PREVIEW COMMAND COMPLETED. Send the Preview URL/summary for deployment verification. Production acceptance is not implied.'

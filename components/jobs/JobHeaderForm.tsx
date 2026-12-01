@@ -2,15 +2,15 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
-import { archiveDraftJobAction, checkSalesOrderAction, createDraftJobAction, createTransferredJobAction, deleteDraftJobAction, loadShopDateAvailabilityAction, saveDoorLineLabelsAction, updateDraftJobAction } from '@/lib/jobs/job-intake-actions';
-import { CONFIRMED_JOB_LINE_MESSAGE, hasValidActiveDoorLine, withEffectiveShopHours } from '@/lib/jobs/door-line-contract';
-import { jobAggregateDirtySnapshot, jobFailureMessage, jobSaveConfirmation, normalizePoNumbers } from '@/lib/jobs/job-intake-contract';
+import { archiveDraftJobAction, checkSalesOrderAction, createDraftJobAction, createTransferredJobAction, deleteDraftJobAction, loadShopDateAvailabilityAction, updateDraftJobAction } from '@/lib/jobs/job-intake-actions';
+import { CONFIRMED_JOB_LINE_MESSAGE, hasValidActiveDoorLine, mergeEquivalentActiveLines, withEffectiveShopHours } from '@/lib/jobs/door-line-contract';
+import { jobAggregateDirtySnapshot, jobFailureMessage, normalizePoNumbers } from '@/lib/jobs/job-intake-contract';
 import type { DoorLineInput, JobHeaderInput, JobLifecycleStage, NativeJobAggregate } from '@/lib/jobs/job-intake-types';
 import type { LegacyTransferIssue, UnifiedTransferIdentifier } from '@/lib/jobs/legacy-transfer-types';
 import { unresolvedTransferBlockers } from '@/lib/jobs/legacy-transfer-import-contract';
 import { workOrderOutputDecision, type WorkOrderOutputIntent } from '@/lib/jobs/work-order-preview-contract';
 import { DoorLabelDialog } from './DoorLabelDialog';
-import { jobSpecificationSnapshot, mergeSavedDoorLabels, pendingDoorLabelSaves, retainPendingDoorLabelEdits } from '@/lib/jobs/door-label-save-contract';
+import { jobSpecificationSnapshot, pendingDoorLabelSaves, retainPendingDoorLabelEdits } from '@/lib/jobs/door-label-save-contract';
 import { intakeChangeText, lastSavedIntakeChange, stampIntakeChange, type IntakeMutation } from '@/lib/jobs/mobile-intake';
 import { DoorLineWorkspace } from './DoorLineWorkspace';
 import { JobArchiveControl, jobArchiveTarget } from './JobArchiveControl';
@@ -246,7 +246,7 @@ export function JobHeaderForm({
     return true;
   }
 
-  async function persistAggregate(submittedLines = lines) {
+  async function persistAggregate(submittedLines = lines, finalConsolidation = false) {
     if (saveLock.current) return null;
     saveLock.current = true;
     try {
@@ -257,38 +257,19 @@ export function JobHeaderForm({
         if (intakeAttempt.current?.key !== key) intakeAttempt.current = { key, id: globalThis.crypto.randomUUID() };
         prepared = stampIntakeChange(submittedLines, mutation, (job?.revision ?? 0) + 1, intakeAttempt.current.id);
       }
-      const saved = await persistAggregateUnlocked(prepared);
+      if (finalConsolidation) prepared = mergeEquivalentActiveLines(prepared).lines;
+      const saved = await persistAggregateUnlocked(prepared, submittedLines);
       if (saved) { pendingIntakeMutation.current = null; }
       return saved;
     } finally { saveLock.current = false; }
   }
 
-  async function persistAggregateUnlocked(lines: DoorLineInput[]) {
-    // Label changes on persisted lines have their own compare-and-set operation.
-    // Keep each success in the baseline so a later conflict/failure is safely retryable.
-    let savedJob = job;
+  async function persistAggregateUnlocked(lines: DoorLineInput[], submittedLines: DoorLineInput[]) {
+    // One transaction covers the aggregate and all existing-line label CAS changes.
     const specificationsChanged = jobSpecificationSnapshot(snapshot(values, lines)) !== jobSpecificationSnapshot(baseline);
-    if ((!job || specificationsChanged) && !validateAggregateBeforeSave(lines)) return null;
-    const atomicLabels = savedJob && specificationsChanged ? pendingDoorLabelSaves(savedJob, lines).map(({ lineId, changes }) => ({ lineId, changes })) : [];
-    let savedLabelLines = 0;
-    if (savedJob) {
-      for (const request of specificationsChanged ? [] : pendingDoorLabelSaves(savedJob, lines)) {
-        const result = await saveDoorLineLabelsAction(request);
-        if (!result.ok) {
-          setMessage({ kind: 'error', text: savedLabelLines ? `Earlier door label changes were saved. ${result.message}` : result.message });
-          return null;
-        }
-        savedJob = { ...savedJob, lines: savedJob.lines.map((line) => mergeSavedDoorLabels(line, request)) };
-        savedLabelLines++;
-        setJob(savedJob);
-        setBaseline((current) => {
-          const parsed = JSON.parse(current);
-          parsed.lines = parsed.lines.map((line: DoorLineInput) => mergeSavedDoorLabels(line, request));
-          return JSON.stringify(parsed);
-        });
-      }
-      if (!specificationsChanged) return savedJob;
-    }
+    const atomicLabels = job ? pendingDoorLabelSaves(job, lines).map(({ lineId, changes }) => ({ lineId, changes })) : [];
+    if (job && !specificationsChanged && !atomicLabels.length) return job;
+    if (!validateAggregateBeforeSave(lines)) return null;
     if (!job && transferReview && unresolvedTransferBlockers(transferReview.blockers).length) {
       setMessage({ kind: 'error', text: 'Resolve all legacy-transfer blockers before saving.' });
       return null;
@@ -301,7 +282,7 @@ export function JobHeaderForm({
         : await createDraftJobAction({ commandId: commandId.current as string, input: withEffectiveShopHours(input, lines), lines });
     if (!result.ok) {
       setEarlySalesOrderError(false);
-      setMessage({ kind: 'error', text: savedLabelLines ? `Door label changes were saved. ${result.message}` : result.message });
+      setMessage({ kind: 'error', text: result.message });
       setFieldErrors(result.fieldErrors ?? {});
       if (Object.keys(result.fieldErrors ?? {}).length) setJobDetailsOpen(true);
       return null;
@@ -309,7 +290,7 @@ export function JobHeaderForm({
     setJob(result.job);
     const savedValues = initialValues(result.job, defaultSalesperson);
     const savedPoNumberText = poNumberText(savedValues.poNumbers);
-    setValues(savedValues); setLines((current) => retainPendingDoorLabelEdits(result.job.lines, lines, current)); setLifecycleStage(result.job.lifecycleStage); setPendingPoNumber(savedPoNumberText);
+    setValues(savedValues); setLines((current) => retainPendingDoorLabelEdits(result.job.lines, submittedLines, current)); setLifecycleStage(result.job.lifecycleStage); setPendingPoNumber(savedPoNumberText);
     setBaseline(jobAggregateDirtySnapshot({ values: savedValues, lines: result.job.lines, lifecycleStage: result.job.lifecycleStage, pendingPoNumber: savedPoNumberText }));
     return result.job;
   }
@@ -355,12 +336,13 @@ export function JobHeaderForm({
 
   function save(exitAfterSave: boolean) {
     if (!canEdit || isPending || intakeSaving || saveLock.current) return;
+    if (hasUnappliedLineChanges) { setMessage({ kind: 'error', text: 'Apply or cancel the door editor changes before saving the job.' }); return; }
     setPendingSaveIntent(exitAfterSave?'exit':'save');
     startTransition(async () => {
       try {
-        const saved = await persistAggregate();
+        const saved = await persistAggregate(lines, true);
         if (!saved) return;
-        setMessage({ kind: 'success', text: jobSaveConfirmation(saved) });
+        setMessage(null);
         const navigation=jobEditorPostSaveNavigation({exitAfterSave,hadJobBeforeSave:Boolean(job),internalJobId:saved.internalJobId,returnTo});
         if(navigation)router[navigation.method](navigation.href);
       } catch {
@@ -370,7 +352,7 @@ export function JobHeaderForm({
   }
 
   const [labelJob, setLabelJob] = useState<NativeJobAggregate | null>(null);
-  const bottomStatus = intakeSaving ? 'Saving door…' : message?.text ?? (navigationDirty ? 'Unsaved changes' : job ? `Saved · Rev ${job.revision}` : 'Not saved yet');
+  const bottomStatus = intakeSaving ? 'Saving door…' : message?.text ?? null;
   const archiveTarget = jobArchiveTarget(job, canEdit && !intakeSaving && !isPending);
   const deleteTarget = jobDeleteTarget(job, canPermanentlyDelete && !intakeSaving && !isPending);
   const bottomActions = <>
@@ -393,7 +375,7 @@ export function JobHeaderForm({
       });
     }} type="button">Print Door Labels</button><WorkOrderSendEntryButton dirty={dirty} disabled={isPending || intakeSaving} hasSavedJob={Boolean(job)} hasUnappliedLineChanges={hasUnappliedLineChanges} onBlocked={(text) => setMessage({ kind: 'error', text })} onOpen={() => router.push(outputPath(job.internalJobId, 'send'))}/></div></details> : null}
     {archiveTarget || deleteTarget ? <details className="job-actions-menu relative" open={openBottomMenu === 'job-actions'} ref={jobActionsMenu}><summary className="app-button app-button-secondary cursor-pointer list-none" onClick={(event) => { event.preventDefault(); setOpenBottomMenu((current) => current === 'job-actions' ? null : 'job-actions'); }}>Job Actions ▾</summary><div className="absolute right-0 z-20 grid min-w-52 gap-1 rounded-md border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"><span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Job Actions</span><JobArchiveControl onArchive={archiveDraftJobAction} onNavigate={(path) => router.push(path)} target={archiveTarget}/><JobDeleteControl onDelete={deleteDraftJobAction} onNavigate={(path) => router.push(path)} target={deleteTarget}/></div></details> : null}
-    {canEdit ? <><button aria-busy={pendingSaveIntent==='save'||undefined} className="app-button app-button-primary" disabled={isPending || intakeSaving || salesOrderChecking || Boolean(fieldErrors.bizTrackSalesOrder) || Boolean(transferReview && unresolvedTransferBlockers(transferReview.blockers).length)} onClick={() => save(false)} type="button">{pendingSaveIntent==='save' ? 'Saving…' : transferReview ? 'Save as Native Job' : 'Save'}</button>{!transferReview ? <button aria-busy={pendingSaveIntent==='exit'||undefined} className="app-button app-button-dark" disabled={isPending || intakeSaving || salesOrderChecking || Boolean(fieldErrors.bizTrackSalesOrder)} onClick={() => save(true)} type="button">{pendingSaveIntent==='exit'?'Saving…':'Save and Exit'}</button> : null}</> : null}
+    {canEdit ? <>{navigationDirty ? <span className="job-unsaved-hint" role="status">Save to apply changes</span> : null}<button aria-busy={pendingSaveIntent==='save'||undefined} className="app-button app-button-primary" disabled={isPending || intakeSaving || salesOrderChecking || Boolean(fieldErrors.bizTrackSalesOrder) || Boolean(transferReview && unresolvedTransferBlockers(transferReview.blockers).length)} onClick={() => save(false)} type="button">{pendingSaveIntent==='save' ? 'Saving…' : transferReview ? 'Save as Native Job' : 'Save'}</button>{!transferReview ? <button aria-busy={pendingSaveIntent==='exit'||undefined} className="app-button app-button-dark" disabled={isPending || intakeSaving || salesOrderChecking || Boolean(fieldErrors.bizTrackSalesOrder)} onClick={() => save(true)} type="button">{pendingSaveIntent==='exit'?'Saving…':'Save and Exit'}</button> : null}</> : null}
   </>;
   return (
     <>

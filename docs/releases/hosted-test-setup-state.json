@@ -1,5 +1,5 @@
 {
-  "phase": "schema_applied_verified_auth_accounts_pending",
+  "phase": "auth_accounts_verified_fixture_install_pending",
   "projectRef": "pxklvpkngpyglrgiwmwy",
   "projectName": "Personal app files",
   "applicationCheckpoint": "e0a250d44d69c2c9882374f2a4629443c48cc729",
@@ -27,16 +27,16 @@
   },
   "baselineSha256": "1c804f9dbf7df6a2fd3219e1b5f19bd69a49cc8dc8a99aa49007ffeb884a162c",
   "hostedSchemaApplied": true,
-  "hostedAccountsCreated": false,
+  "hostedAccountsCreated": true,
   "syntheticFixturesApplied": false,
   "atomicExtensionApplied": false,
   "vercelChanged": false,
   "previewDeployed": false,
   "remaining": [
-    "Create four synthetic Auth accounts through a local secure Admin API handoff; connector has no Auth-creation capability",
-    "Apply fixture and atomic extension after exact identities verified",
-    "Publish final hosted-readiness receipt after verification",
-    "Branch-only Vercel variables, protected Preview, authenticated and device tests"
+    "Apply approved synthetic fixture transaction",
+    "Apply approved atomic extension and verify hosted SQL authorization/transaction behavior",
+    "Publish backend readiness receipt",
+    "Owner branch-only Vercel variables, protected Preview and authenticated/device acceptance"
   ],
   "protectedMetadataSha256": "6c624fe5bce0b8a817be073185bcc36f81e5bffc6c8b17de10f00fd1e23f3301",
   "migration": {
@@ -99,5 +99,14 @@
     "mockedRegressionPassed": true,
     "actualProviderAcceptancePending": true,
     "hostedWritesForThisCorrection": false
+  },
+  "authAccountVerification": {
+    "accounts": 4,
+    "exactIdsAndEmails": true,
+    "confirmedEmails": true,
+    "testAppMetadata": true,
+    "receiptGroups": 1,
+    "totalPersonalAuthAccounts": 12,
+    "passwordsAndReceipt": "Remain on owner Windows PC; never requested/read by assistant"
   }
 }

@@ -19,6 +19,8 @@ const config = {
     ctViteConfig: {
       ...baseVite,
       resolve: { alias: [
+        // Provider and hooks must resolve to one module, including Windows relative/@ paths.
+        { find: /^.*[/\\]UnsavedChangesGuard(?:\.tsx)?$/, replacement: path.resolve('components/app-shell/UnsavedChangesGuard.tsx') },
         { find: '@/lib/calendar/fulfillment-actions', replacement: path.resolve('tests/desktop-shell/calendar-permissions-actions-shim.ts') },
         ...(aliases ?? []),
       ] },

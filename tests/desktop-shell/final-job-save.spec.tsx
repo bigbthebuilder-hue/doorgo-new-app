@@ -38,10 +38,10 @@ for (const width of [1600,900,390]) test(`inline edits remain local, final Save 
   await expect(hint).toBeVisible(); await expect(cards).toHaveCount(2);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await page.evaluate(()=>(globalThis as State).mobileIntakeFixture.calls)).toBe(0);
+  expect(await page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;}), 'Dirty job must register with the real navigation provider before Exit').toBe(true);
   await component.getByRole('button',{name:'Exit',exact:true}).click();
   await expect(page.getByRole('alertdialog',{name:'Unsaved changes',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Stay',exact:true}).click();
-  expect(await page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;})).toBe(true);
   await component.getByRole('button',{name:width===900?'Save and Exit':'Save',exact:true}).click();
   await expect(hint).toHaveCount(0); await expect(cards).toHaveCount(1);
   const saved=await page.evaluate(()=>(globalThis as State).mobileIntakeFixture);

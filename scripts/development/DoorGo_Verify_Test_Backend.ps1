@@ -4,6 +4,7 @@
 param()
 $ErrorActionPreference = 'Stop'
 $Base = 'https://pxklvpkngpyglrgiwmwy.supabase.co'
+$UserAgent = 'DoorGo-Test-Setup/1.0'
 $Expected = @(1..4 | ForEach-Object { 'd0600000-0000-4000-8000-00000000000' + $_ })
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $ReceiptFile = Join-Path $Root 'supabase/development/hosted-readiness.json'
@@ -33,16 +34,17 @@ try {
     Assert-TestKey $publicKey 'anon'
     Assert-TestKey $serverKey 'service_role'
     # Test the public key against the pinned Personal endpoint, not a user-entered URL.
-    $null = Invoke-RestMethod -Uri ($Base + '/auth/v1/settings') -Headers @{apikey=$publicKey} -Method Get
-    $headers = @{apikey=$serverKey; Authorization=('Bearer ' + $serverKey)}
-    $profileRoot = Invoke-RestMethod -Uri ($Base + '/rest/v1/dg_user_profiles?select=user_id,company_location') -Headers $headers -Method Get
+    $null = Invoke-RestMethod -UserAgent $UserAgent -Uri ($Base + '/auth/v1/settings') -Headers @{apikey=$publicKey} -Method Get
+    $headers = @{apikey=$serverKey}
+    if ($serverKey.StartsWith('eyJ')) { $headers.Authorization='Bearer '+$serverKey }
+    $profileRoot = Invoke-RestMethod -UserAgent $UserAgent -Uri ($Base + '/rest/v1/dg_user_profiles?select=user_id,company_location') -Headers $headers -Method Get
     $profiles = @(foreach($profile in $profileRoot) { $profile })
     if ($profiles.Count -ne 4) { throw 'Test profile count is not exactly four.' }
     foreach ($profile in $profiles) {
         if ($Expected -cnotcontains $profile.user_id -or $profile.company_location -cne 'DoorGo TEST') { throw 'Unexpected Test enrollment. Stop.' }
     }
     foreach ($id in $Expected) {
-        $user = Invoke-RestMethod -Uri ($Base + '/auth/v1/admin/users/' + $id) -Headers $headers -Method Get
+        $user = Invoke-RestMethod -UserAgent $UserAgent -Uri ($Base + '/auth/v1/admin/users/' + $id) -Headers $headers -Method Get
         if ($user.id -cne $id -or $user.app_metadata.doorgo_test -ne $true) { throw 'Test Auth identity marker mismatch.' }
     }
     $result = @{projectRef='pxklvpkngpyglrgiwmwy';readOnlyProviderCheck=$true;checkedUtc=[DateTime]::UtcNow.ToString('o')}

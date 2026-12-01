@@ -37,7 +37,9 @@ function global:npx.cmd {
 }
 function global:Read-Host { if (($args -join ' ') -match 'publishable') {$value='sb_publishable_local_fixture'} else {$value='sb_secret_local_fixture'}; return (ConvertTo-SecureString $value -AsPlainText -Force) }
 function global:Invoke-RestMethod {
-    param($Uri,$Headers,$Method)
+    param($Uri,$Headers,$Method,$UserAgent)
+    if ($UserAgent -cne 'DoorGo-Test-Setup/1.0') {throw 'Missing native administrative user agent'}
+    if ($Headers.apikey -like 'sb_secret_*' -and $Headers.ContainsKey('Authorization')) {throw 'Modern secret sent as bearer'}
     if ($Method -ne 'Get' -or !$Uri.StartsWith('https://pxklvpkngpyglrgiwmwy.supabase.co/')) { throw 'Unexpected HTTP operation' }
     $global:BackendCalls++
     if ($Uri.EndsWith('/auth/v1/settings')) {return @{}}

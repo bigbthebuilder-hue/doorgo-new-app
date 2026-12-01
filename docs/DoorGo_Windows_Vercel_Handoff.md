@@ -102,6 +102,14 @@ Obtain the **server-only secret/service-role key from Personal app files**, proj
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\development\DoorGo_Create_Test_Accounts.ps1'
 ```
 
+Before normal provisioning, run the corrected read-only connection mode and send its short result:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\development\DoorGo_Create_Test_Accounts.ps1' -CheckConnection
+```
+
+This mode asks for the key locally and makes only the pinned Personal profile GET; it returns before Auth account creation. Keep the existing local receipt. No key rotation or security-setting change is required for this compatibility fix.
+
 Enter that key only at the helper's hidden local prompt. The helper pins Personal's URL, validates the key role and the schema receipt, GET-checks all four exact account IDs before POST, and creates only the approved .invalid synthetic accounts with confirmed emails (no invitations or email sends). It never lists/edits/deletes unrelated users or changes shared Auth settings.
 
 Strong unique passwords are generated on your PC and exported as Windows DPAPI-protected PSCredential files under `%LOCALAPPDATA%\DoorGo-Test-Accounts`, outside the repository and every recovery archive. Only the same Windows user/computer can decrypt them. A local creation nonce proves ownership on retries. Credentials are stored before each API create; a lost response can be recovered by re-running without resetting an account. Unknown/mismatched existing accounts cause a stop before any new creates. Keep this local folder; do not upload it or paste raw diagnostics. Actual Windows DPAPI/API execution remains to be confirmed on your PC; the helper's interruption, collision and repeat-run paths passed mocked PowerShell verification.
@@ -224,3 +232,7 @@ A failed readiness/scope/project check means stop before deployment. A failed Pr
 The existing application implementation, schema compile, atomic-save regressions, TypeScript/lint and optimized build are already verified at the preserved checkpoint. This handoff does not rerun them. New PowerShell helpers were parsed and exercised under PowerShell 7.5.4 on Linux with mocked Vercel/Supabase responses; actual Windows PowerShell 5.1 execution remains a manual check; real Windows CLI behavior and authenticated project access require Groups 1-3. No hosted mutation or deployment is claimed by this document.
 
 CLI flag source: actual `vercel@68.0.0` help for project inspect, api, env add/list, deploy and inspect. Official references: https://vercel.com/docs/cli/env, https://vercel.com/docs/environment-variables, https://vercel.com/docs/projects/deploy-from-cli. Branch-specific Preview values override general Preview values; Production is a separate target. Readable values can appear in JSON env listings, so helpers project metadata only and never print raw values.
+
+### Secret-key HTTP compatibility correction
+
+Modern sb_secret_ keys are sent in apikey only; legacy service-role JWTs retain the bearer header. Administrative requests explicitly identify the real native PowerShell tool as DoorGo-Test-Setup/1.0 instead of the cmdlet browser-style default. Supabase documents that opaque keys used as bearer tokens and browser-class user agents can produce 401. This does not prove a particular supplied key is valid: the read-only connection mode must pass on the owner PC. Invalid/revoked/wrong-project keys still fail, and no fallback weakens the Personal URL or identity constraints. See [correction](releases/supabase-secret-key-http-fix.md).

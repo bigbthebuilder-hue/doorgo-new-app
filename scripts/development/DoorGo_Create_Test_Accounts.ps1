@@ -1,13 +1,14 @@
 #Requires -Version 5.1
 # Creates only the four approved synthetic accounts in Personal. No SQL or Vercel writes.
 [CmdletBinding()]
-param([switch]$ValidateOnly)
+param([switch]$ValidateOnly,[switch]$CheckConnection)
 $ErrorActionPreference='Stop'
 if ($env:OS -cne 'Windows_NT') { throw 'Run on your Windows computer: credential protection requires Windows DPAPI.' }
 $Root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $State=Get-Content -Raw (Join-Path $Root 'docs/releases/hosted-test-setup-state.json') | ConvertFrom-Json
 if ($State.projectRef -cne 'pxklvpkngpyglrgiwmwy' -or $State.hostedSchemaApplied -ne $true) { throw 'Personal-only schema receipt is missing. Stop.' }
 $Base='https://pxklvpkngpyglrgiwmwy.supabase.co'
+$UserAgent='DoorGo-Test-Setup/1.0'
 # Explicit foreach handles Windows PowerShell 5.1's non-enumerated JSON array output.
 $DefinitionsRoot=Get-Content -Raw (Join-Path $Root 'supabase/development/test-accounts.json') | ConvertFrom-Json
 $Definitions=@(foreach($entry in $DefinitionsRoot) { $entry })
@@ -47,7 +48,7 @@ function Assert-ServerKey([string]$Value) {
 }
 function Get-TestUser([string]$Id) {
     if (@($Definitions.id) -cnotcontains $Id) { throw 'Unapproved Auth ID.' }
-    try { return (Invoke-RestMethod -Uri ($Base+'/auth/v1/admin/users/'+$Id) -Headers $Headers -Method Get) }
+    try { return (Invoke-RestMethod -UserAgent $UserAgent -Uri ($Base+'/auth/v1/admin/users/'+$Id) -Headers $Headers -Method Get) }
     catch {
         $response=$_.Exception.Response
         if ($response -and [int]$response.StatusCode -eq 404) { return $null }
@@ -64,15 +65,21 @@ function Assert-OwnedAccount($User,$Definition) {
 $Stage='validating the Personal server key'
 $ServerKey=$null;$Headers=$null;$Password=$null;$Body=$null
 try {
-    $ServerKey=Read-ServerKey
+    $ServerKey=(Read-ServerKey).Trim()
     if (!$ServerKey) { throw 'Server key missing.' }
     Assert-ServerKey $ServerKey
-    $Headers=@{apikey=$ServerKey;Authorization=('Bearer '+$ServerKey)}
+    # Opaque secret keys authenticate through apikey, not a JWT bearer header.
+    $Headers=@{apikey=$ServerKey}
+    if ($ServerKey.StartsWith('eyJ')) { $Headers.Authorization='Bearer '+$ServerKey }
     # Confirm key ownership against the pinned Test backend before any account creation.
     $Stage='checking the pinned Personal backend'
-    $profileRoot=Invoke-RestMethod -Uri ($Base+'/rest/v1/dg_user_profiles?select=user_id') -Headers $Headers -Method Get
+    $profileRoot=Invoke-RestMethod -UserAgent $UserAgent -Uri ($Base+'/rest/v1/dg_user_profiles?select=user_id') -Headers $Headers -Method Get
     $profiles=@(foreach($profile in $profileRoot) { $profile })
     if (@($profiles | Where-Object { @($Definitions.id) -cnotcontains $_.user_id }).Count) { throw 'Unexpected DoorGo profiles. Stop.' }
+    if ($CheckConnection) {
+        Write-Host 'PERSONAL BACKEND CONNECTION PASSED. Read-only check only; no accounts created or changed.'
+        return
+    }
     # Preflight every exact ID first. Never list, modify, delete or adopt unrelated users.
     $Existing=@{}
     foreach($definition in $Definitions) {
@@ -101,7 +108,7 @@ try {
         $Password=$credential.GetNetworkCredential().Password
         $Body=@{id=$definition.id;email=$definition.email;password=$Password;email_confirm=$true;app_metadata=@{doorgo_test=$true;doorgo_setup_receipt=$Journal.setupNonce}} | ConvertTo-Json -Depth 8 -Compress
         $Stage='creating approved Auth ID '+$definition.id
-        $created=Invoke-RestMethod -Uri ($Base+'/auth/v1/admin/users') -Headers $Headers -Method Post -ContentType 'application/json' -Body $Body
+        $created=Invoke-RestMethod -UserAgent $UserAgent -Uri ($Base+'/auth/v1/admin/users') -Headers $Headers -Method Post -ContentType 'application/json' -Body $Body
         Assert-OwnedAccount $created $definition
         $Journal.createdIds=@($Journal.createdIds)+@($definition.id)
         [IO.File]::WriteAllText($ReceiptPath,($Journal | ConvertTo-Json -Depth 8),[Text.UTF8Encoding]::new($false))

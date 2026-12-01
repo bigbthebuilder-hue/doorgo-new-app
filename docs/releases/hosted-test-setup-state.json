@@ -85,7 +85,19 @@
     "cause": "Windows PowerShell 5.1 ConvertFrom-Json emits a root array as one pipeline object; @(... pipeline ...) counted its wrapper",
     "fix": "Assign parsed array first and enumerate explicitly with foreach; apply same normalization to REST profile arrays",
     "safeCheck": "Run DoorGo_Create_Test_Accounts.ps1 -ValidateOnly before normal provisioning",
-    "verification": "Source-level compatibility review and regression cases added; local execution unavailable in this workspace; actual Windows 5.1 validation pending",
+    "verification": "Owner -ValidateOnly passed on actual Windows PowerShell 5.1; scoped PowerShell 7.5.4 regression now passes with legacy array emission explicitly mocked",
     "hostedChangesForThisFix": false
+  },
+  "httpHelperCompatibility": {
+    "observed": "Owner received HTTP 401 on first pinned profile GET; no Auth create reached",
+    "corrections": [
+      "Modern secret API key uses apikey only",
+      "Legacy service-role JWT retains bearer header",
+      "Native administrative tool sends explicit honest User-Agent instead of PowerShell browser-style default"
+    ],
+    "nextLocalMode": "-CheckConnection",
+    "mockedRegressionPassed": true,
+    "actualProviderAcceptancePending": true,
+    "hostedWritesForThisCorrection": false
   }
 }

@@ -6,7 +6,7 @@ The helper previously captured `ConvertFrom-Json` directly inside an array subex
 
 A new `-ValidateOnly` mode returns after the local schema receipt and exact four-account allowlist checks, before any key prompt, local vault creation or HTTP request. Existing mock tests now reproduce non-enumerated legacy JSON arrays and empty REST arrays; they also assert zero side effects for validation-only execution.
 
-The current executor is unavailable, so these new regression cases have not been executed here. Do not treat source review as a passing Windows runtime test. The next owner command is:
+Subsequent scoped helper tests now pass under PowerShell 7.5.4 with legacy array emission explicitly mocked. The owner confirmed -ValidateOnly passes on actual Windows PowerShell 5.1. Hosted API/DPAPI acceptance remains separate. The next owner command is:
 
 ```powershell
 git pull --ff-only origin development/doorgo-test-environment
@@ -19,6 +19,6 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\development\D
 
 Expected: `ALLOWLIST CHECK PASSED: exactly four approved synthetic accounts.` No key is needed. Send that short result before normal provisioning. No production changes, schema replay, Vercel variable additions or deployment are part of this correction.
 
-GitHub is the authoritative durable recovery source for this fix. The downloadable recovery ZIP at checkpoint 82b7431 predates this correction and must be refreshed when file execution is restored; a fresh clone/pull of this development branch recovers the corrected files without that ZIP.
+GitHub is the authoritative durable recovery source. The recovery ZIP is refreshed with the latest helper correction; its README identifies the exact source checkpoint.
 
 Primary reference: https://github.com/PowerShell/PowerShell/issues/3424

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { defaultDoorLine, doorLineEquivalenceKey, mergeEquivalentActiveLines, normalizeDoorLineInput } from './door-line-contract';
-import { addOrConsolidateDoor, changeDoorCopy } from './door-entry-consolidation';
+import { addOrConsolidateDoor, editOrConsolidateDoor, changeDoorCopy } from './door-entry-consolidation';
 import { activeDoorIds } from './individual-door-ids';
 import { createNewDoorSession, rememberNewDoor, newDoorFromSession, preparationForConfiguration } from './door-line-editor-state';
 import { prepareDoorLabels } from './door-label-contract';
@@ -65,3 +65,42 @@ for (const [single,double] of [['D','DD'],['SD','SDDS'],['T/D','T/DD'],['T/SDS',
  assert.equal(dd.prep,'NO'); assert.ok(normalizeDoorLineInput({...dd,roWidth:'100',roHeight:'100'}).ok);
  assert.equal(preparationForConfiguration(dd,single).prep,'STD');
 }
+
+// Editing uses the same equivalence/merge rules as adding and manual merge.
+const editSource = door({ lineId: 'edit', lineIndex: 2, qty: 2, productCode: 'OTHER', individualDoorIds: ['C','D','Old source'] });
+const editKeeper = door({ qty: 2, productCode: 'MATCH', individualDoorIds: ['A','B','Old keeper'] });
+const snapshot = JSON.stringify([editKeeper, editSource]);
+const updated = editOrConsolidateDoor([editKeeper, editSource], 'edit', { ...editSource, productCode: 'MATCH' });
+assert.equal(updated.merged, true); assert.equal(updated.line.lineId, editKeeper.lineId);
+assert.equal(updated.line.qty, 4);
+assert.deepEqual(updated.line.individualDoorIds, ['A','B','C','D','Old keeper','Old source']);
+assert.equal(updated.lines.find(line => line.lineId === 'edit')?.lineStatus, 'Merged');
+assert.equal(JSON.stringify([editKeeper, editSource]), snapshot);
+const mismatch = editOrConsolidateDoor([editKeeper, editSource], 'edit', { ...editSource, hand: 'RH' });
+assert.equal(mismatch.merged, false);
+assert.equal(mismatch.lines.filter(line => line.lineStatus === 'Active').length, 2);
+const splitForEdit = changeDoorCopy(editKeeper, 'split', 1, '', 'split');
+const separated = { ...splitForEdit.separated!, lineIndex: 3, hand: 'RH' };
+const separateLines = [splitForEdit.line, separated];
+assert.equal(editOrConsolidateDoor(separateLines, 'split', separated).merged, false);
+const restored = editOrConsolidateDoor(separateLines, 'split', { ...separated, hand: editKeeper.hand });
+assert.equal(restored.merged, true); assert.equal(restored.line.qty, 2);
+assert.deepEqual(activeDoorIds(restored.line), ['A','B']);
+assert.deepEqual(restored.line.individualDoorIds?.slice(2), ['Old keeper','B']);
+// Earlier edited lines remain the keeper; unrelated equivalent groups are not swept.
+const earlier = editOrConsolidateDoor([editKeeper, editSource], String(editKeeper.lineId), { ...editKeeper, productCode: 'OTHER' });
+assert.equal(earlier.line.lineId, editKeeper.lineId); assert.equal(earlier.line.qty, 4);
+const unrelated = [door({lineId:'u1',doorType:'Unrelated'}),door({lineId:'u2',doorType:'Unrelated'})];
+const scoped = editOrConsolidateDoor([...unrelated,editKeeper,editSource], 'edit', {...editSource,productCode:'MATCH'});
+assert.equal(scoped.lines[0], unrelated[0]); assert.equal(scoped.lines[1], unrelated[1]);
+const full = door({qty:499,individualDoorIds:[]});
+assert.equal(editOrConsolidateDoor([full,editSource], 'edit', {...editSource,productCode:full.productCode}).merged,false);
+assert.throws(()=>editOrConsolidateDoor([editKeeper], 'missing', editSource));
+// Real output generators print active edited copies, not merged rows or retained IDs.
+const editedJob = {...outputJob, lines: updated.lines} as NativeJobAggregate;
+const editedLabels = prepareDoorLabels(editedJob, {[String(updated.line.lineId)]:{selected:true,quantity:'4',doorIds:[]}},false);
+assert.ok(editedLabels.html); assert.equal((editedLabels.html.match(/<article/g) ?? []).length,4);
+for (const id of ['A','B','C','D']) assert.ok(editedLabels.html.includes(id));
+assert.ok(!editedLabels.html.includes('Old keeper')); assert.ok(!editedLabels.html.includes('Old source'));
+assert.equal(createWorkOrderRowGroup(updated.line as NativeDoorLine,null).primaryRow.cells.quantity,'4');
+console.log('Edit consolidation: whole/multiple-copy edits, split/restore, codes, limits, history, ordering and actual outputs passed.');

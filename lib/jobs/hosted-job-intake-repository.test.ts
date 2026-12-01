@@ -273,7 +273,7 @@ verifyTBarControlRoundTrip().catch(error=>{console.error(error);process.exitCode
 
 async function verifyConsolidatedCopiesRoundTrip() {
   const { defaultDoorLine } = await import('./door-line-contract');
-  const { addOrConsolidateDoor, changeDoorCopy } = await import('./door-entry-consolidation');
+  const { addOrConsolidateDoor, editOrConsolidateDoor, changeDoorCopy } = await import('./door-entry-consolidation');
   let stored: Record<string, unknown>[] = [];
   const client: NativeJobRpcClient = { rpc: async (name, args) => {
     if (name === 'dg_update_native_job') stored = structuredClone(args.p_lines as Record<string, unknown>[]);
@@ -293,7 +293,15 @@ async function verifyConsolidatedCopiesRoundTrip() {
   const separated = await createHostedJobIntakeRepository({ client }).findById(job.internal_job_id);
   assert.ok(separated); assert.equal(separated.lines[1].doorId,'Bedroom 3');
   assert.equal(separated.lines[1].productCode,'PRODUCT-A'); assert.equal(separated.lines[0].qty,1);
-  console.log('Consolidated and separated per-copy identities and product barcodes survive full save/fresh adapter reopen (synthetic RPC).');
+  const reconsolidated = editOrConsolidateDoor(separated.lines, separated.lines[1].lineId, { ...separated.lines[1], doorType: separated.lines[0].doorType });
+  assert.equal(reconsolidated.merged, true);
+  await repo.update({ actorUserId: job.created_by_user_id, internalJobId: job.internal_job_id, expectedRevision: 1, input: { customer: 'Fixture', lifecycleStage: 'Draft' }, lines: reconsolidated.lines });
+  const restored = await createHostedJobIntakeRepository({ client }).findById(job.internal_job_id);
+  assert.ok(restored); assert.equal(restored.lines[0].qty, 2);
+  assert.deepEqual(restored.lines[0].individualDoorIds, ['Bedroom 1','Bedroom 3','Bedroom 3']);
+  assert.equal(restored.lines[1].lineStatus, 'Merged');
+  assert.equal(restored.lines[0].productCode, 'PRODUCT-A'); assert.equal(restored.lines[0].doorSlabSku, 'SLAB-A');
+  console.log('Added, separated and edit-reconsolidated IDs/product barcodes survive full save/fresh adapter reopen (synthetic RPC).');
 }
 verifyConsolidatedCopiesRoundTrip().catch(error => { console.error(error); process.exitCode = 1; });
 

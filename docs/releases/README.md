@@ -16,3 +16,5 @@ Earlier release evidence remains in the existing release documents; this registe
 - 2026-12-01 — Personal-only DoorGo Test schema baseline applied and verified; 41 RLS tables/139 routines. Auth/fixtures/atomic extension and Preview remain pending. No Production or Vercel changes. [State](hosted-test-setup-state.json).
 
 - 2026-12-01 — Personal Test fixtures and atomic extension installed; hosted SQL verification passed. Owner JWT login, Vercel branch configuration/Preview and simultaneous-browser/device acceptance remain pending. [Verification](hosted-test-backend-verification.json). No Production changes.
+
+- 2026-12-01: [Automatic consolidation after edits](edit-consolidation.md): scoped app correction, targeted regression results and owner-local Preview deployment gate; Production unchanged.

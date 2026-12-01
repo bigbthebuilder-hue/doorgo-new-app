@@ -7,7 +7,7 @@ import { intakeDraftReady, intakeChangeText, type IntakeChange, type IntakeMutat
 import { MobileIntakeSection, usePhoneIntake } from './MobileIntakeSection';
 import { AppConfirmationToast, type AppConfirmationToastMessage } from '@/components/AppConfirmationToast';
 import { DoorCopiesDialog } from './DoorCopiesDialog';
-import { addOrConsolidateDoor, changeDoorCopy } from '@/lib/jobs/door-entry-consolidation';
+import { addOrConsolidateDoor, editOrConsolidateDoor, changeDoorCopy } from '@/lib/jobs/door-entry-consolidation';
 import { activeDoorIds } from '@/lib/jobs/individual-door-ids';
 import { preparationForConfiguration } from '@/lib/jobs/door-line-editor-state';
 import { showsMagCatch } from '@/lib/jobs/interior-dd-presentation';
@@ -34,7 +34,7 @@ import type { DoorLineInput, GlassCalculationStatus, GlassIssue, JobLifecycleSta
 import { GlassUnitBuilder, initialBuilderDraft } from './GlassUnitBuilder';
 import { GlassUnitDiagram } from './GlassUnitDiagram';
 import { importedLineRenderKey } from '@/lib/jobs/legacy-transfer-review-presentation';
-import { changeSizingMode, newIntakeDoor, createNewDoorSession, isSameDoorMode, newDoorFromSession, rememberNewDoor, duplicateDoorLine, lastActiveDoorBaseline, replaceDoorLineById } from '@/lib/jobs/door-line-editor-state';
+import { changeSizingMode, newIntakeDoor, createNewDoorSession, isSameDoorMode, newDoorFromSession, rememberNewDoor, duplicateDoorLine, lastActiveDoorBaseline } from '@/lib/jobs/door-line-editor-state';
 import { CUSTOM_DD_REQUIRED, customDoubleDoorSlabs, PATIO_DOOR_PRESETS, patioSizingAvailable, withPatioPreset } from '@/lib/jobs/double-door-sizing-contract';
 import { SILL_CHOICES, sillChoice, withSillChoice, type SillChoice, normalizeConstruction, isFourSideJamb } from '@/lib/jobs/construction-contract';
 import { usesCustomRo } from '@/lib/jobs/custom-ro-contract';
@@ -394,8 +394,9 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
     clearRecentEdit();
     setPriorHingeColor(hingeColor);
     const addition = editingLineId === null ? addOrConsolidateDoor(lines, saved) : null;
-    const nextLines = addition ? addition.lines : replaceDoorLineById(lines, editingLineId as string, saved);
-    const changed = addition?.line ?? saved;
+    const editResult = editingLineId !== null ? editOrConsolidateDoor(lines, editingLineId, saved) : null;
+    const nextLines = (addition ?? editResult)!.lines;
+    const changed = (addition ?? editResult)!.line;
     const mutation: IntakeMutation = { lineId: String(changed.lineId), kind: editingLineId ? 'updated' : addition?.merged ? 'quantity' : 'added', before: addition?.before ?? (editingLineId ? Number(lines.find(line => line.lineId === editingLineId)?.qty) : null), quantity: Number(changed.qty) };
     const finish = () => {
       if (persist) lastCompletedSubmission.current = JSON.stringify(submittedEditor);

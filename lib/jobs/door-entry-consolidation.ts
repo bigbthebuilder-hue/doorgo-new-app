@@ -1,5 +1,6 @@
 import type { DoorLineInput } from './job-intake-types';
-import { doorLineEquivalenceKey } from './door-line-contract';
+import { doorLineEquivalenceKey, mergeEquivalentActiveLines } from './door-line-contract';
+import { replaceDoorLineById } from './door-line-editor-state';
 import { activeDoorIds, canCombineDoorIds, combineDoorIds } from './individual-door-ids';
 
 export function addOrConsolidateDoor(lines: readonly DoorLineInput[], added: DoorLineInput) {
@@ -10,6 +11,29 @@ export function addOrConsolidateDoor(lines: readonly DoorLineInput[], added: Doo
     individualDoorIds: combineDoorIds(keeper, added),
     includeDiagramOnWorkOrder: keeper.includeDiagramOnWorkOrder !== false || added.includeDiagramOnWorkOrder !== false };
   return { lines: lines.map(item => item === keeper ? line : item), line, before: Number(keeper.qty), merged: true };
+}
+
+// Only consolidate the edited line's eligible group. Other groups remain untouched.
+// The manual merge owns keeper ordering, copy/history combination and tombstones.
+export function editOrConsolidateDoor(lines: readonly DoorLineInput[], editingLineId: string, saved: DoorLineInput) {
+  const replaced = replaceDoorLineById(lines, editingLineId, saved);
+  const edited = replaced.find(line => line.lineId === editingLineId)!;
+  const key = doorLineEquivalenceKey(edited);
+  const group = [edited];
+  let combined = edited;
+  for (const candidate of replaced.filter(line => line !== edited && (line.lineStatus ?? 'Active') === 'Active')
+    .sort((a, b) => (a.lineIndex ?? 0) - (b.lineIndex ?? 0))) {
+    if (doorLineEquivalenceKey(candidate) !== key || !canCombineDoorIds(combined, candidate)) continue;
+    group.push(candidate);
+    combined = { ...combined, qty: Number(combined.qty) + Number(candidate.qty),
+      doorId: null, individualDoorIds: combineDoorIds(combined, candidate) };
+  }
+  const groupIds = new Set(group.map(line => line.lineId));
+  const result = mergeEquivalentActiveLines(replaced.filter(line => groupIds.has(line.lineId)));
+  const byId = new Map(result.lines.map(line => [line.lineId, line]));
+  const line = result.lines.find(item => (item.lineStatus ?? 'Active') === 'Active')!;
+  return { lines: replaced.map(item => byId.get(item.lineId) ?? item), line,
+    merged: result.mergedCount > 0, before: Number(lines.find(item => item.lineId === line.lineId)?.qty) };
 }
 
 export function changeDoorCopy(line: DoorLineInput, action: 'add' | 'remove' | 'split', index = 0, label = '', newLineId = '') {

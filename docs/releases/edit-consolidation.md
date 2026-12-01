@@ -1,0 +1,17 @@
+# Automatic consolidation after editing — 2026-12-01
+
+Baseline: development/doorgo-test-environment at 1fdcf49352c6134ca1634fa0459bd93723627c36.
+Existing isolated Preview: dpl_6RCtA27QYa7fDrtm2QziijLUPN4w (owner-confirmed Ready).
+Production remains main / abd9ed1; no production operations are authorized.
+
+Root cause: commitEditor called addOrConsolidateDoor for creation but only replaceDoorLineById for edits. Whole-line and separated-copy corrections therefore skipped consolidation.
+
+Correction: editOrConsolidateDoor reuses existing equivalence, capacity and manual-merge handling after validated edits. The earliest entry retains identity. Merged records, active copy IDs, retained history, quantity, product codes/SKUs and diagram preference survive. Different Product Codes remain separate, including case differences under the existing exact matching rule. No broader matching changes, new schema or fixture repair are included.
+
+Verification: domain and actual output-generator checks, adapter save/reopen, local PostgreSQL atomic rollback/conflict regressions, scoped ESLint, TypeScript and optimized local Test build. Local build uses deliberately invalid synthetic keys and makes no authenticated hosted claims. The first build without explicit local Test identity was correctly rejected; it passed with documented local-only settings. Browser tests are prepared but not executed successfully here: Playwright binary absent, system wrapper points to missing binary, and Chromium download returns HTTP 403. Vercel connector read-only project request still returns 404. No workspace login retried.
+
+Next: owner runs the committed Windows verify/deploy helper. It gates Preview deployment on targeted browser tests and unchanged isolation settings. Send safe test summary and Preview URL; actual correction deployment and hosted acceptance remain pending until verified.
+
+Existing owner acceptance (earlier Preview): synthetic admin login/banner, app-entered automatic merge, different Product Code separation, save/reopen of quantities and IDs, label/work-order printing, individual swing separation. These are not repeated or claimed as acceptance of this new correction. Original seeded fixture has noncanonical dimensions/missing prep; use app-created synthetic jobs and preserve it for diagnosis. No unrelated fixture/data repair in this change.
+
+Rollback: keep earlier isolated Preview; redeploy a reviewed earlier development checkpoint only if necessary. Do not promote/modify Production, change environment scopes, remove protection, replay migrations or reset Personal. No database rollback applies to this app-only correction.

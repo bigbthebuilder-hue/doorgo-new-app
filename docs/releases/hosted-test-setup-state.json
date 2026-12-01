@@ -79,5 +79,13 @@
       "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
       "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable"
     ]
+  },
+  "windowsPowerShellCompatibility": {
+    "reportedFailure": "Unexpected account definitions before any key prompt or HTTP request",
+    "cause": "Windows PowerShell 5.1 ConvertFrom-Json emits a root array as one pipeline object; @(... pipeline ...) counted its wrapper",
+    "fix": "Assign parsed array first and enumerate explicitly with foreach; apply same normalization to REST profile arrays",
+    "safeCheck": "Run DoorGo_Create_Test_Accounts.ps1 -ValidateOnly before normal provisioning",
+    "verification": "Source-level compatibility review and regression cases added; local execution unavailable in this workspace; actual Windows 5.1 validation pending",
+    "hostedChangesForThisFix": false
   }
 }

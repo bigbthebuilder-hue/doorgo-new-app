@@ -1,19 +1,25 @@
 #Requires -Version 5.1
 # Creates only the four approved synthetic accounts in Personal. No SQL or Vercel writes.
 [CmdletBinding()]
-param()
+param([switch]$ValidateOnly)
 $ErrorActionPreference='Stop'
 if ($env:OS -cne 'Windows_NT') { throw 'Run on your Windows computer: credential protection requires Windows DPAPI.' }
 $Root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $State=Get-Content -Raw (Join-Path $Root 'docs/releases/hosted-test-setup-state.json') | ConvertFrom-Json
 if ($State.projectRef -cne 'pxklvpkngpyglrgiwmwy' -or $State.hostedSchemaApplied -ne $true) { throw 'Personal-only schema receipt is missing. Stop.' }
 $Base='https://pxklvpkngpyglrgiwmwy.supabase.co'
-$Definitions=@(Get-Content -Raw (Join-Path $Root 'supabase/development/test-accounts.json') | ConvertFrom-Json)
+# Explicit foreach handles Windows PowerShell 5.1's non-enumerated JSON array output.
+$DefinitionsRoot=Get-Content -Raw (Join-Path $Root 'supabase/development/test-accounts.json') | ConvertFrom-Json
+$Definitions=@(foreach($entry in $DefinitionsRoot) { $entry })
 $Aliases=@('admin','editor-a','editor-b','viewer')
 if ($Definitions.Count -ne 4) { throw 'Unexpected account definitions.' }
 for($i=0;$i -lt 4;$i++) {
     $expectedId='d0600000-0000-4000-8000-00000000000'+($i+1)
     if ($Definitions[$i].id -cne $expectedId -or $Definitions[$i].email -cne ('doorgo-test-'+$Aliases[$i]+'@example.invalid')) { throw 'Account allowlist mismatch.' }
+}
+if ($ValidateOnly) {
+    Write-Host 'ALLOWLIST CHECK PASSED: exactly four approved synthetic accounts. No key prompt, files, network calls or account changes.'
+    return
 }
 $Vault=Join-Path $env:LOCALAPPDATA 'DoorGo-Test-Accounts'
 $ReceiptPath=Join-Path $Vault 'creation-receipt.json'
@@ -64,7 +70,8 @@ try {
     $Headers=@{apikey=$ServerKey;Authorization=('Bearer '+$ServerKey)}
     # Confirm key ownership against the pinned Test backend before any account creation.
     $Stage='checking the pinned Personal backend'
-    $profiles=@(Invoke-RestMethod -Uri ($Base+'/rest/v1/dg_user_profiles?select=user_id') -Headers $Headers -Method Get)
+    $profileRoot=Invoke-RestMethod -Uri ($Base+'/rest/v1/dg_user_profiles?select=user_id') -Headers $Headers -Method Get
+    $profiles=@(foreach($profile in $profileRoot) { $profile })
     if (@($profiles | Where-Object { @($Definitions.id) -cnotcontains $_.user_id }).Count) { throw 'Unexpected DoorGo profiles. Stop.' }
     # Preflight every exact ID first. Never list, modify, delete or adopt unrelated users.
     $Existing=@{}

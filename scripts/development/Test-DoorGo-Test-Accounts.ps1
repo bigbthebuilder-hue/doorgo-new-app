@@ -1,6 +1,18 @@
 # Offline verification only. No live Auth calls and no real keys/passwords/DPAPI files.
 $ErrorActionPreference='Stop'
 Add-Type 'public class DoorGoFixtureResponse { public int StatusCode { get { return 404; } } } public class DoorGoFixtureException : System.Exception { public DoorGoFixtureResponse Response { get { return new DoorGoFixtureResponse(); } } }'
+# Reproduce Windows PowerShell 5.1: a JSON array is one pipeline output object.
+$global:LegacyArrayEmissions=0
+function global:ConvertFrom-Json {
+    param([Parameter(ValueFromPipeline=$true)][string]$InputObject)
+    process {
+        $parsed=Microsoft.PowerShell.Utility\ConvertFrom-Json -InputObject $InputObject
+        if ($parsed -is [Array]) {
+            $global:LegacyArrayEmissions++
+            Write-Output -NoEnumerate $parsed
+        } else { Write-Output $parsed }
+    }
+}
 $Fixture=Join-Path ([IO.Path]::GetTempPath()) ('doorgo-auth-helper-'+[guid]::NewGuid().ToString('N'))
 $oldOS=$env:OS;$oldLocal=$env:LOCALAPPDATA
 $global:FixtureUsers=@{};$global:FixtureCredentials=@{};$global:Posts=0;$global:Calls=0;$global:FailAfterCreate=$false;$global:BadKey=$false
@@ -14,7 +26,7 @@ function global:Invoke-RestMethod {
     param($Uri,$Headers,$Method,$ContentType,$Body)
     $global:Calls++
     if (!$Uri.StartsWith('https://pxklvpkngpyglrgiwmwy.supabase.co/')) {throw 'Wrong target'}
-    if($Method -eq 'Get' -and $Uri -like '*/rest/v1/dg_user_profiles*'){return @()}
+    if($Method -eq 'Get' -and $Uri -like '*/rest/v1/dg_user_profiles*'){Write-Output -NoEnumerate @();return}
     if($Method -eq 'Get' -and $Uri -like '*/auth/v1/admin/users/*') {
         $id=$Uri.Split('/')[-1]
         if($global:FixtureUsers.ContainsKey($id)){return $global:FixtureUsers[$id]}
@@ -40,6 +52,8 @@ try {
     Copy-Item (Join-Path $PSScriptRoot 'DoorGo_Create_Test_Accounts.ps1') $helper
     Copy-Item (Join-Path $PSScriptRoot '../../supabase/development/test-accounts.json') (Join-Path $Fixture 'supabase/development/')
     [IO.File]::WriteAllText((Join-Path $Fixture 'docs/releases/hosted-test-setup-state.json'),'{"projectRef":"pxklvpkngpyglrgiwmwy","hostedSchemaApplied":true}')
+    & $helper -ValidateOnly | Out-Null
+    if ($global:Calls -ne 0 -or $global:Posts -ne 0 -or (Test-Path (Join-Path $env:LOCALAPPDATA 'DoorGo-Test-Accounts'))) {throw 'Validation-only mode performed work'}
     $global:BadKey=$true
     Assert-Failure {& $helper}
     if($global:Calls -ne 0 -or $global:Posts -ne 0){throw 'Wrong key reached network'}
@@ -55,5 +69,6 @@ try {
     & $helper | Out-Null
     if($global:Posts -ne 4){throw 'Rerun created or modified accounts'}
     foreach($f in Get-ChildItem (Join-Path $env:LOCALAPPDATA 'DoorGo-Test-Accounts') -Filter '*.credential.xml') {if((Get-Content -Raw $f.FullName) -cne 'MOCK_DPAPI_CIPHERTEXT_ONLY'){throw 'Unexpected credential artifact'}}
-    Write-Output 'PASS: Personal-pinned Auth helper, incorrect-key zero-network denial, full preflight collision denial, exactly four creates, lost-acknowledgement recovery, encrypted-before-POST ordering and no-create reruns. All HTTP and DPAPI operations mocked; actual Windows DPAPI remains a physical-machine check.'
+    if ($global:LegacyArrayEmissions -lt 1) {throw 'Legacy JSON array behavior was not exercised'}
+    Write-Output 'PASS: PowerShell 5.1-style JSON arrays, validation-only zero-side-effect mode, Personal-pinned Auth helper, incorrect-key zero-network denial, full preflight collision denial, exactly four creates, lost-acknowledgement recovery, encrypted-before-POST ordering and no-create reruns. All HTTP and DPAPI operations mocked; actual Windows DPAPI remains a physical-machine check.'
 } finally {$env:OS=$oldOS;$env:LOCALAPPDATA=$oldLocal;Remove-Item -LiteralPath $Fixture -Recurse -Force -ErrorAction SilentlyContinue}

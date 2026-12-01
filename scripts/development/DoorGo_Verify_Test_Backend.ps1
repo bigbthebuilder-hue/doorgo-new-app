@@ -35,7 +35,8 @@ try {
     # Test the public key against the pinned Personal endpoint, not a user-entered URL.
     $null = Invoke-RestMethod -Uri ($Base + '/auth/v1/settings') -Headers @{apikey=$publicKey} -Method Get
     $headers = @{apikey=$serverKey; Authorization=('Bearer ' + $serverKey)}
-    $profiles = @(Invoke-RestMethod -Uri ($Base + '/rest/v1/dg_user_profiles?select=user_id,company_location') -Headers $headers -Method Get)
+    $profileRoot = Invoke-RestMethod -Uri ($Base + '/rest/v1/dg_user_profiles?select=user_id,company_location') -Headers $headers -Method Get
+    $profiles = @(foreach($profile in $profileRoot) { $profile })
     if ($profiles.Count -ne 4) { throw 'Test profile count is not exactly four.' }
     foreach ($profile in $profiles) {
         if ($Expected -cnotcontains $profile.user_id -or $profile.company_location -cne 'DoorGo TEST') { throw 'Unexpected Test enrollment. Stop.' }

@@ -24,7 +24,7 @@ local=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root).decode().stri
 tree=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],cwd=root).decode().strip()
 readme=f'''# DoorGo Test Environment Recovery
 
-Reconstructed 2026-11-30. No hosted changes performed. No Production release.
+Reconstructed from the preserved checkpoint. Personal-only schema baseline applied and verified on 2026-12-01. Auth accounts, fixtures and atomic extension are pending. No Production release.
 
 ## Durable checkpoints
 - Application baseline: 720423ea335c6ad04d09056b2230ba4aad47caf1
@@ -47,7 +47,7 @@ API publication uses new commit metadata while preserving exact source trees. Or
 5. For original history inspection, fetch the prerequisite main history from GitHub, verify the bundle, then fetch its feature ref into a separate inspection branch. Normal application recovery does not require importing that history.
 
 ## Remaining steps and restrictions
-Vercel project access is unresolved. No hosted schema, Auth account, environment variable or deployment has been changed during this reconstruction. Deliver this package before proceeding with any authorized infrastructure setup. Retain the development-branch deployment hold and existing Vercel protection. Independently verify Personal target, re-run preflight, apply only scoped baseline, provision exactly four synthetic accounts securely, fixtures and atomic extension, then isolate Preview's five Supabase settings. Keep Commercial/Production values, main, shared Auth settings and other apps untouched. No Production migration or application deployment is authorized.
+Windows CLI access and the exact Vercel project, Production baseline, protection and branch scopes have been verified by the owner. The scoped Personal schema baseline has been applied and verified. No Auth account, Vercel environment variable or deployment has been changed yet. Deliver this package before proceeding with any authorized infrastructure setup. Retain the development-branch deployment hold and existing Vercel protection. Do not reapply the schema baseline. Verify current hosted state from docs/releases/hosted-test-setup-state.json; run the Windows helper to provision exactly four synthetic accounts securely, then let the assistant verify identities/apply fixtures and atomic extension before isolating Preview's five Supabase settings. Keep Commercial/Production values, main, shared Auth settings and other apps untouched. No Production migration or application deployment is authorized.
 
 Hosted Auth, true two-session concurrency, protected Preview, practical phone/tablet acceptance and current browser screenshots are outstanding. Local PostgreSQL tests use one in-memory connection; browser test launch was blocked by missing Chromium. See the verification report for exact limitations and runbook for rollback. No passwords are included: generate and hand off secure unique credentials only at approved provisioning time.
 '''

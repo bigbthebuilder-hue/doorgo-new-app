@@ -85,6 +85,31 @@ Read-only Supabase checks at preparation found: zero dg_ relation/type/routine c
 
 After the Group 3 isolation review, the assistant can use the existing Supabase connection for the approved scoped Personal baseline, four synthetic accounts, fixtures and atomic wrapper. It must recheck collisions at execution, preserve shared Auth settings/default privileges/other apps, and publish `supabase/development/hosted-readiness.json` only after actual hosted verification. That file must identify Personal ref `pxklvpkngpyglrgiwmwy` and verify schema, atomic wrapper and fixture accounts. It is intentionally absent now. It must contain no keys/passwords/customer data. No broad migration replay/reset and no Commercial migrations.
 
+## Current next step - create only the approved synthetic Auth accounts
+
+The owner has now verified Vercel identity, protection and Production abd9ed1 through local CLI. The Personal-only schema baseline has been applied and verified. Do not repeat the schema setup or run Group 4/5 yet.
+
+From the existing clean Windows checkout, update the preserved branch:
+
+```powershell
+git pull --ff-only origin development/doorgo-test-environment
+if ($LASTEXITCODE -ne 0) { throw 'Pull failed. Preserve local files and stop.' }
+```
+
+Obtain the **server-only secret/service-role key from Personal app files**, project ref pxklvpkngpyglrgiwmwy (Project Settings > API Keys). This is obtaining the execution credential, not repeating the completed Auth settings review. Never use Commercial's key and never send a key in chat.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\development\DoorGo_Create_Test_Accounts.ps1'
+```
+
+Enter that key only at the helper's hidden local prompt. The helper pins Personal's URL, validates the key role and the schema receipt, GET-checks all four exact account IDs before POST, and creates only the approved .invalid synthetic accounts with confirmed emails (no invitations or email sends). It never lists/edits/deletes unrelated users or changes shared Auth settings.
+
+Strong unique passwords are generated on your PC and exported as Windows DPAPI-protected PSCredential files under `%LOCALAPPDATA%\DoorGo-Test-Accounts`, outside the repository and every recovery archive. Only the same Windows user/computer can decrypt them. A local creation nonce proves ownership on retries. Credentials are stored before each API create; a lost response can be recovered by re-running without resetting an account. Unknown/mismatched existing accounts cause a stop before any new creates. Keep this local folder; do not upload it or paste raw diagnostics. Actual Windows DPAPI/API execution remains to be confirmed on your PC; the helper's interruption, collision and repeat-run paths passed mocked PowerShell verification.
+
+Send only the success summary. Then the assistant will independently verify the four IDs/markers, apply synthetic fixtures and the atomic extension, and publish the final hosted-readiness receipt. Only after that receipt and Group 4 pass may the five Vercel variables be added. No Preview can be deployed yet.
+
+Later login access: the public aliases are doorgo-test-admin@example.invalid, doorgo-test-editor-a@example.invalid, doorgo-test-editor-b@example.invalid and doorgo-test-viewer@example.invalid. Their passwords are not present in Git, chat or ZIP. Use the encrypted local PSCredential files for an owner-controlled handoff when the protected Preview is ready; do not copy encrypted credential files to another PC expecting them to decrypt there. Share credentials through your own approved password manager if two-computer acceptance needs them.
+
 ## Group 4 - obtain verified readiness and check the real Test endpoint
 
 **Do not run yet.** Run only after the assistant confirms the scoped backend setup and publishes its verified receipt. No new implementation/testing is required merely to pull that receipt.

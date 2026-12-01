@@ -62,5 +62,22 @@
     "authAccounts": true,
     "authTriggers": true
   },
-  "preChangeGitHubCheckpoint": "3c5eb1e9cbbd98eb7869a23ba5beed830ac76af5"
+  "preChangeGitHubCheckpoint": "3c5eb1e9cbbd98eb7869a23ba5beed830ac76af5",
+  "nextLocalCommand": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\development\\DoorGo_Create_Test_Accounts.ps1",
+  "newHelperVerification": [
+    "PowerShell 7.5.4 parser and offline mocked runtime",
+    "Incorrect key rejected before HTTP",
+    "All exact-ID collision checks before any create",
+    "Lost create acknowledgement recovered using stored encrypted credential and ownership nonce",
+    "Repeated run makes no further creates or modifications"
+  ],
+  "securityAdvisors": {
+    "rlsEnabledNoPolicyInfo": 20,
+    "authenticatedSecurityDefinerWarn": 74,
+    "assessment": "Preserved reviewed production contracts: internal/service/RPC-only tables deny direct access; authenticated SECURITY DEFINER functions retain existing business/permission gates. No added public access or advisory-driven broad changes.",
+    "references": [
+      "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+      "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable"
+    ]
+  }
 }

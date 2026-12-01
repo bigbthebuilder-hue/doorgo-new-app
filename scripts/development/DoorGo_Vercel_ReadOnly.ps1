@@ -20,7 +20,7 @@ function Invoke-DoorGoVercelJson {
         $lines = @(& npx.cmd --yes vercel@68.0.0 @Arguments 2> $errorFile)
         $nativeCode = $LASTEXITCODE
         $ErrorActionPreference = $previousPreference
-        if ($nativeCode -ne 0) { throw 'Vercel read-only command failed. Stop; do not start a deployment or paste raw API responses.' }
+        if ($nativeCode -ne 0) { throw ('Read-only CLI failed at ' + ($Arguments[0..([Math]::Min(1,$Arguments.Count-1))] -join ' ') + '. Stop; no hosted changes were made. Do not paste raw API responses.') }
         return (($lines -join "`n") | ConvertFrom-Json)
     } finally {
         $ErrorActionPreference = $previousPreference
@@ -43,15 +43,15 @@ $hold = Get-Content -Raw vercel.json | ConvertFrom-Json
 if ($hold.git.deploymentEnabled.$Branch -ne $false) { throw 'Development automatic-deployment hold is missing.' }
 $who = Invoke-DoorGoVercelJson -Arguments @('whoami','--json')
 if ($who.loggedIn -eq $false) { throw 'CLI is logged out. Complete login locally; do not send a token.' }
-$project = Invoke-DoorGoVercelJson -Arguments @('api',("/v9/projects/{0}?teamId={1}" -f $ProjectId,$TeamId),'--method','GET','--scope',$Scope)
+$project = Invoke-DoorGoVercelJson -Arguments @('api',("/v9/projects/{0}" -f $ProjectId),'--scope',$Scope)
 if ($project.id -cne $ProjectId -or $project.name -cne 'doorgo-new-app' -or $project.accountId -cne $TeamId) { throw 'Existing project/team identity mismatch.' }
 if ($project.link.productionBranch -cne 'main') { throw 'Unexpected production branch. Stop for review.' }
-$production = Invoke-DoorGoVercelJson -Arguments @('api',("/v13/deployments/doorgo-new-app.vercel.app?teamId={0}" -f $TeamId),'--method','GET','--scope',$Scope)
+$production = Invoke-DoorGoVercelJson -Arguments @('api','/v13/deployments/doorgo-new-app.vercel.app','--scope',$Scope)
 if ($production.projectId -cne $ProjectId -or $production.target -cne 'production' -or $production.readyState -cne 'READY') { throw 'Production baseline could not be verified.' }
 $productionSha = $production.meta.githubCommitSha
 if (!$productionSha -and $production.gitSource) { $productionSha = $production.gitSource.sha }
 if ($productionSha -cne 'abd9ed1e0e1eb7695a91af53c676b01e89046719') { throw 'Production has moved from the reviewed baseline. Stop for review; do not deploy.' }
-$all = Invoke-DoorGoVercelJson -Arguments @('api',("/v10/projects/{0}/env?teamId={1}&decrypt=false" -f $ProjectId,$TeamId),'--method','GET','--scope',$Scope)
+$all = Invoke-DoorGoVercelJson -Arguments @('api',("/v10/projects/{0}/env?decrypt=false" -f $ProjectId),'--scope',$Scope)
 if ($null -eq $all.envs) { throw 'Unexpected environment-variable response shape.' }
 $rows = @($all.envs)
 $branchRows = @($rows | Where-Object { $_.gitBranch -ceq $Branch -and @($_.target) -contains 'preview' })

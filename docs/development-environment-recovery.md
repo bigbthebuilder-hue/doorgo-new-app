@@ -78,3 +78,7 @@ Four synthetic Auth accounts still require a local secure Admin API handoff beca
 ## Windows Vercel handoff
 
 Further CLI authentication attempts in the ChatGPT workspace are stopped. Use [Windows staged handoff](DoorGo_Windows_Vercel_Handoff.md), Groups 1-3 only initially. They use local Windows authentication and read-only metadata; later groups are held behind explicit project/isolation and hosted-readiness gates. At handoff preparation no hosted changes had been made; the current partial schema state above supersedes that historical status. The e0a250d recovery checkpoint remains the application baseline; incremental handoff-only commits preserve it. Credential values never belong in chat, Git or ZIP.
+
+## Scoped Auth execution handoff
+
+The next owner action is the Windows-only `DoorGo_Create_Test_Accounts.ps1` after pulling the preserved development branch. It pins Personal, refuses unknown existing identities, uses only exact-ID GETs and four approved Auth creates, and stores generated passwords before POST as DPAPI-protected PSCredential files outside the repository. A local nonce/receipt permits lost-response recovery without resets or deletion. No Auth users have been created by this workspace. Fixtures/atomic extension/final readiness remain pending until the owner reports success and SQL verification confirms the exact four identities. The helper uses the documented Auth Admin API (custom ID support confirmed against Supabase Auth AdminUserParams); no SQL Auth inserts, invitations or shared Auth configuration changes.

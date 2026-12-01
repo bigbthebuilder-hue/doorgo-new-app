@@ -336,3 +336,7 @@ The [complete reconstruction runbook](../development-environment-recovery.md) co
 ### Hosted isolated Test schema status — 2026-12-01
 
 The scoped schema baseline is now installed only in Personal app files (pxklvpkngpyglrgiwmwy), migration 20261201155452. Its 41 RLS tables, 139 reviewed routines, explicit original ACLs and five test-account constraints are verified; unrelated definitions/default privileges and existing Auth accounts are unchanged. Synthetic Auth provisioning, fixtures, atomic extension and final readiness remain pending. Production and Vercel settings/deployments are untouched. See [state](../releases/hosted-test-setup-state.json) and [runbook](../development-environment-recovery.md).
+
+### Hosted Test fixtures and atomic extension — 2026-12-01
+
+Four approved synthetic identities and profiles, one job/line, two Calendar notes and Test capacity fixtures are now installed in Personal, along with atomic migration 20261201162055. Real SQL role/rollback/conflict checks pass; PostgREST JWT login and true simultaneous browser sessions remain distinct pending acceptance. The backend verifier now optionally imports owner-local DPAPI credentials, verifies four actual user logins/permission/RPC reads and signs out only those new local-scope sessions. Keys/passwords/tokens never enter the repository. Existing application logic is unchanged; Production/Vercel settings are untouched. See [hosted verification](../releases/hosted-test-backend-verification.json) and [Windows handoff](../DoorGo_Windows_Vercel_Handoff.md).

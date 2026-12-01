@@ -1,7 +1,7 @@
 #Requires -Version 5.1
-# READ ONLY. Prompted credentials are used in memory only; no configuration or deployment.
+# Default is read-only. Optional -VerifyLogin signs in/out only the four Test accounts; no job/configuration changes.
 [CmdletBinding()]
-param()
+param([switch]$VerifyLogin)
 $ErrorActionPreference = 'Stop'
 $Base = 'https://pxklvpkngpyglrgiwmwy.supabase.co'
 $UserAgent = 'DoorGo-Test-Setup/1.0'
@@ -26,7 +26,8 @@ function Assert-TestKey([string]$Value,[string]$Role) {
     $payload=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($part)) | ConvertFrom-Json
     if ($payload.ref -cne 'pxklvpkngpyglrgiwmwy' -or $payload.role -cne $Role) { throw 'Wrong project or key role.' }
 }
-$publicKey = $null; $serverKey = $null; $headers = $null
+$Stage='checking Personal API keys and fixture identities'
+$publicKey = $null; $serverKey = $null; $headers = $null; $password=$null; $loginBody=$null; $session=$null; $userHeaders=$null
 try {
     $publicKey = Read-InMemoryValue 'Personal app files publishable key (hidden; never paste in chat)'
     $serverKey = Read-InMemoryValue 'Personal app files service/secret key (hidden; never paste in chat)'
@@ -47,14 +48,55 @@ try {
         $user = Invoke-RestMethod -UserAgent $UserAgent -Uri ($Base + '/auth/v1/admin/users/' + $id) -Headers $headers -Method Get
         if ($user.id -cne $id -or $user.app_metadata.doorgo_test -ne $true) { throw 'Test Auth identity marker mismatch.' }
     }
-    $result = @{projectRef='pxklvpkngpyglrgiwmwy';readOnlyProviderCheck=$true;checkedUtc=[DateTime]::UtcNow.ToString('o')}
+    $sessionsVerified=0
+    if ($VerifyLogin) {
+        if ($env:OS -cne 'Windows_NT') { throw 'Login checks require the owner Windows DPAPI vault.' }
+        $vault=Join-Path $env:LOCALAPPDATA 'DoorGo-Test-Accounts'
+        $aliases=@('admin','editor-a','editor-b','viewer')
+        for($i=0;$i -lt $Expected.Count;$i++) {
+            $id=$Expected[$i]
+            $Stage='verifying synthetic login '+$aliases[$i]
+            $credentialFile=Join-Path $vault ($id+'.credential.xml')
+            if (!(Test-Path $credentialFile)) { throw 'Encrypted local Test credentials missing.' }
+            $credential=Import-Clixml -LiteralPath $credentialFile
+            if ($credential -isnot [Management.Automation.PSCredential] -or $credential.UserName -cne ('doorgo-test-'+$aliases[$i]+'@example.invalid')) { throw 'Credential identity mismatch.' }
+            $session=$null
+            try {
+                $password=$credential.GetNetworkCredential().Password
+                $loginBody=@{email=$credential.UserName;password=$password} | ConvertTo-Json -Compress
+                $session=Invoke-RestMethod -UserAgent $UserAgent -Uri ($Base+'/auth/v1/token?grant_type=password') -Headers @{apikey=$publicKey} -Method Post -ContentType 'application/json' -Body $loginBody
+                $password=$null;$loginBody=$null
+                if (!$session.access_token -or $session.user.id -cne $id) { throw 'Signed-in identity mismatch.' }
+                $userHeaders=@{apikey=$publicKey;Authorization=('Bearer '+$session.access_token)}
+                $currentUser=Invoke-RestMethod -UserAgent $UserAgent -Uri ($Base+'/auth/v1/user') -Headers $userHeaders -Method Get
+                if ($currentUser.id -cne $id -or $currentUser.app_metadata.doorgo_test -ne $true) { throw 'Authenticated user verification failed.' }
+                $permissionRoot=Invoke-RestMethod -UserAgent $UserAgent -Uri ($Base+'/rest/v1/dg_user_permissions?select=permission_key,access_level&permission_key=eq.jobs&user_id=eq.'+$id) -Headers $userHeaders -Method Get
+                $permissions=@(foreach($permission in $permissionRoot){$permission})
+                $expectedAccess=if($i -eq 3){'view'}else{'use'}
+                if ($permissions.Count -ne 1 -or $permissions[0].access_level -cne $expectedAccess) { throw 'Authenticated permission mismatch.' }
+                $job=Invoke-RestMethod -UserAgent $UserAgent -Uri ($Base+'/rest/v1/rpc/dg_get_native_job') -Headers $userHeaders -Method Post -ContentType 'application/json' -Body '{"p_internal_job_id":"d0610000-0000-4000-8000-000000000001","p_include_archived":false}'
+                if ($job.job.internal_job_id -cne 'd0610000-0000-4000-8000-000000000001' -or $job.job.customer -cne 'TEST Fictional Builder') { throw 'Authenticated fixture RPC read failed.' }
+                $sessionsVerified++
+            } finally {
+                if ($session -and $session.access_token) {
+                    $null=Invoke-RestMethod -UserAgent $UserAgent -Uri ($Base+'/auth/v1/logout?scope=local') -Headers @{apikey=$publicKey;Authorization=('Bearer '+$session.access_token)} -Method Post
+                }
+                $password=$null;$loginBody=$null;$session=$null;$userHeaders=$null
+            }
+        }
+    }
+    $result = @{projectRef='pxklvpkngpyglrgiwmwy';readOnlyProviderCheck=$true;authenticatedSessionsVerified=$sessionsVerified;checkedUtc=[DateTime]::UtcNow.ToString('o')}
     $directory = Join-Path $Root '.vercel'
     if (!(Test-Path $directory)) { New-Item -ItemType Directory -Path $directory | Out-Null }
     [IO.File]::WriteAllText((Join-Path $directory 'doorgo-backend-provider-check.json'),($result | ConvertTo-Json),[Text.UTF8Encoding]::new($false))
-    Write-Host 'PERSONAL TEST BACKEND VERIFIED READ-ONLY. No credentials saved; no records or Vercel settings changed.'
+    if ($VerifyLogin) {
+        Write-Host 'PERSONAL TEST BACKEND VERIFIED: four synthetic JWT logins, own permissions and fixture RPC reads passed; created sessions signed out locally. No job, account configuration or Vercel settings changed.'
+    } else {
+        Write-Host 'PERSONAL TEST BACKEND VERIFIED READ-ONLY. No credentials saved; no records or Vercel settings changed.'
+    }
 } catch {
     # Do not echo the HTTP request or credential-bearing headers.
-    throw 'Test backend verification failed. Stop and report this summary only; do not share keys or raw request diagnostics.'
+    throw ('Test backend verification failed at '+$Stage+'. Stop and report this summary only; do not share keys, passwords, tokens or raw request diagnostics.')
 } finally {
-    $publicKey=$null; $serverKey=$null; $headers=$null
+    $publicKey=$null; $serverKey=$null; $headers=$null; $password=$null; $loginBody=$null; $session=$null; $userHeaders=$null
 }

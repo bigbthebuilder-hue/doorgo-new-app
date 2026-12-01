@@ -1,5 +1,5 @@
 {
-  "phase": "auth_accounts_verified_fixture_install_pending",
+  "phase": "fixtures_and_atomic_installed_sql_verified_local_jwt_check_pending",
   "projectRef": "pxklvpkngpyglrgiwmwy",
   "projectName": "Personal app files",
   "applicationCheckpoint": "e0a250d44d69c2c9882374f2a4629443c48cc729",
@@ -28,15 +28,15 @@
   "baselineSha256": "1c804f9dbf7df6a2fd3219e1b5f19bd69a49cc8dc8a99aa49007ffeb884a162c",
   "hostedSchemaApplied": true,
   "hostedAccountsCreated": true,
-  "syntheticFixturesApplied": false,
-  "atomicExtensionApplied": false,
+  "syntheticFixturesApplied": true,
+  "atomicExtensionApplied": true,
   "vercelChanged": false,
   "previewDeployed": false,
   "remaining": [
-    "Apply approved synthetic fixture transaction",
-    "Apply approved atomic extension and verify hosted SQL authorization/transaction behavior",
-    "Publish backend readiness receipt",
-    "Owner branch-only Vercel variables, protected Preview and authenticated/device acceptance"
+    "Owner runs DoorGo_Verify_Test_Backend.ps1 -VerifyLogin using hidden Personal keys and encrypted local Test passwords",
+    "Capture/compare unchanged Vercel scopes and protection before five branch-only variables",
+    "Create protected Preview only after isolation checks",
+    "Simultaneous authenticated browser sessions, mobile/tablet and MC-01 acceptance"
   ],
   "protectedMetadataSha256": "6c624fe5bce0b8a817be073185bcc36f81e5bffc6c8b17de10f00fd1e23f3301",
   "migration": {
@@ -108,5 +108,40 @@
     "receiptGroups": 1,
     "totalPersonalAuthAccounts": 12,
     "passwordsAndReceipt": "Remain on owner Windows PC; never requested/read by assistant"
+  },
+  "backendReadyForLocalVerification": true,
+  "fixtureAccountsVerified": true,
+  "hostedJwtLoginVerified": false,
+  "simultaneousAuthenticatedSessionsVerified": false,
+  "fixtureState": {
+    "internalJobId": "d0610000-0000-4000-8000-000000000001",
+    "lineId": "d0620000-0000-4000-8000-000000000001",
+    "revision": 3,
+    "activeQuantity": 2,
+    "activeDoorIds": [
+      "TEST Room A",
+      "TEST Room B"
+    ],
+    "retainedDoorIdHistory": [
+      "TEST Room C"
+    ]
+  },
+  "atomicMigration": {
+    "version": "20261201162055",
+    "name": "doorgo_test_atomic_native_job_labels"
+  },
+  "hostedVerification": {
+    "sqlRoles": "passed",
+    "atomicQuantityAndIds": "passed",
+    "revisionAndLabelConflicts": "passed",
+    "rollbackAfterEarlierLabelWrite": "passed",
+    "separationRemovalConfigurationEditing": "passed",
+    "retainedProductCodesAndSlabSku": "passed",
+    "viewerAnonymousUnrelatedAccountDenial": "passed",
+    "existingLabelOnlyRetryNoOp": "passed",
+    "authRowsAndSharedDefaultAclUnchanged": "passed",
+    "separateDatabaseSessionStaleRevision": "passed",
+    "simultaneousWriters": "not verified; connector serialized the attempted writer requests",
+    "jwtAndBrowserSessions": "pending owner local verification and protected Preview"
   }
 }

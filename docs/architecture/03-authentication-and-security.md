@@ -298,3 +298,7 @@ The owner-run Auth provisioning helper adds only the four approved synthetic IDs
 ### Native administrative HTTP key handling
 
 The Windows provisioning/backend-check helpers send modern opaque secret keys only as apikey, retaining Authorization: Bearer only for legacy service-role JWTs. Every request identifies the real local administrative PowerShell tool with its own non-browser user agent. Supabase security policies, key scope, fixed Personal URL, allowlists and shared Auth settings are unchanged. New -CheckConnection makes a read-only provider check before account creation; a 401 never triggers mutation or privilege fallback. See [HTTP correction](../releases/supabase-secret-key-http-fix.md).
+
+### Hosted Test fixtures and atomic extension — 2026-12-01
+
+Four approved synthetic identities and profiles, one job/line, two Calendar notes and Test capacity fixtures are now installed in Personal, along with atomic migration 20261201162055. Real SQL role/rollback/conflict checks pass; PostgREST JWT login and true simultaneous browser sessions remain distinct pending acceptance. The backend verifier now optionally imports owner-local DPAPI credentials, verifies four actual user logins/permission/RPC reads and signs out only those new local-scope sessions. Keys/passwords/tokens never enter the repository. Existing application logic is unchanged; Production/Vercel settings are untouched. See [hosted verification](../releases/hosted-test-backend-verification.json) and [Windows handoff](../DoorGo_Windows_Vercel_Handoff.md).

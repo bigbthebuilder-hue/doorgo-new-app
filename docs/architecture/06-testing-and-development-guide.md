@@ -333,3 +333,7 @@ The owner exposed a 5.1-specific root-array pipeline wrapper in the synthetic Au
 ### Secret-key helper regressions
 
 Scoped helper suites passed under PowerShell 7.5.4: explicit native administrative user agent, modern keys without bearer tokens, retained legacy JWT bearer compatibility, connection-only zero-POST mode, PowerShell 5.1-style array output, lost-acknowledgement recovery, strict four-ID collisions and no-create repeats. HTTP/DPAPI remain mocked; actual owner key acceptance must be confirmed by -CheckConnection. Application suites/builds were not repeated.
+
+### Hosted Test fixtures and atomic extension — 2026-12-01
+
+Four approved synthetic identities and profiles, one job/line, two Calendar notes and Test capacity fixtures are now installed in Personal, along with atomic migration 20261201162055. Real SQL role/rollback/conflict checks pass; PostgREST JWT login and true simultaneous browser sessions remain distinct pending acceptance. The backend verifier now optionally imports owner-local DPAPI credentials, verifies four actual user logins/permission/RPC reads and signs out only those new local-scope sessions. Keys/passwords/tokens never enter the repository. Existing application logic is unchanged; Production/Vercel settings are untouched. See [hosted verification](../releases/hosted-test-backend-verification.json) and [Windows handoff](../DoorGo_Windows_Vercel_Handoff.md).

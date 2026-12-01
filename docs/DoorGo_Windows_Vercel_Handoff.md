@@ -85,7 +85,26 @@ Read-only Supabase checks at preparation found: zero dg_ relation/type/routine c
 
 After the Group 3 isolation review, the assistant can use the existing Supabase connection for the approved scoped Personal baseline, four synthetic accounts, fixtures and atomic wrapper. It must recheck collisions at execution, preserve shared Auth settings/default privileges/other apps, and publish `supabase/development/hosted-readiness.json` only after actual hosted verification. That file must identify Personal ref `pxklvpkngpyglrgiwmwy` and verify schema, atomic wrapper and fixture accounts. It is intentionally absent now. It must contain no keys/passwords/customer data. No broad migration replay/reset and no Commercial migrations.
 
-## Current next step - create only the approved synthetic Auth accounts
+## Current next step - verify installed backend and four signed-in users
+
+The four Auth identities are independently confirmed. Synthetic fixtures and the transactional save extension are installed only in Personal. Database role, permission, atomic rollback and stale-save checks passed; Auth records and shared default privileges remained unchanged. The connector did not establish overlapping writer execution, so true simultaneous-user acceptance remains open.
+
+Pull the published readiness receipt and run the owner-computer verification:
+
+```powershell
+git pull --ff-only origin development/doorgo-test-environment
+if ($LASTEXITCODE -ne 0) { throw 'Pull failed. Stop.' }
+```
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\development\DoorGo_Verify_Test_Backend.ps1' -VerifyLogin
+```
+
+The helper asks invisibly for Personal's publishable key and server-only secret/service-role key. It imports the already-created DPAPI credential files locally, logs in the four synthetic users, checks each own Jobs permission and synthetic-job RPC read with that user's actual JWT, then signs out only the sessions it created (local scope). No password/token is displayed or saved; no order, account configuration, shared Auth setting or Vercel setting is changed. These are real login/session checks, not a claim that the entire operation is read-only. The default mode without -VerifyLogin remains read-only.
+
+Expected summary starts `PERSONAL TEST BACKEND VERIFIED: four synthetic JWT logins...`. Share only that short result. Do not add Vercel variables or deploy until it passes and the protection/scope snapshot is captured. No application tests/builds or account-creation rerun is required for this step.
+
+## Completed account creation - retained instructions (do not repeat)
 
 The owner has now verified Vercel identity, protection and Production abd9ed1 through local CLI. The Personal-only schema baseline has been applied and verified. Do not repeat the schema setup or run Group 4/5 yet.
 
@@ -125,14 +144,18 @@ Later login access: the public aliases are doorgo-test-admin@example.invalid, do
 ```powershell
 git pull --ff-only origin development/doorgo-test-environment
 if ($LASTEXITCODE -ne 0) { throw 'Pull failed. Preserve local files and stop.' }
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\development\DoorGo_Vercel_ReadOnly.ps1' -Compare
+if (Test-Path '.\.vercel\doorgo-readonly-baseline.json') {
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\development\DoorGo_Vercel_ReadOnly.ps1' -Compare
+} else {
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\development\DoorGo_Vercel_ReadOnly.ps1'
+}
 ```
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\development\DoorGo_Verify_Test_Backend.ps1'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\development\DoorGo_Verify_Test_Backend.ps1' -VerifyLogin
 ```
 
-The second helper stops before asking for keys unless a verified receipt exists. It then prompts invisibly for **Personal app files** keys, checks the pinned Personal URL, exactly four Test profiles and each explicit synthetic Auth ID/app_metadata marker using GET only, and discards keys. No records, settings or accounts are changed. Never enter Commercial keys. The owner must obtain keys directly from Personal's Dashboard; do not send them here. Shared Auth settings remain as already reviewed.
+The second helper requires the published readiness receipt, prompts invisibly for **Personal app files** keys, verifies the pinned provider and four identities, and with -VerifyLogin checks real synthetic JWT logins/permissions/RPC reads and signs out only those new sessions. It makes no job or account-configuration changes; session creation/sign-out is intentional. All keys/passwords/tokens stay on the owner PC. Never enter Commercial keys. The owner must obtain keys directly from Personal's Dashboard; do not send them here. Shared Auth settings remain as already reviewed.
 
 ## Group 5 - add the five branch-only Vercel settings
 

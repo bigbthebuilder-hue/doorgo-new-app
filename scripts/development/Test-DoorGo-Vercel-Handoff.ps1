@@ -6,6 +6,9 @@ $global:IncludeBranch=$false
 $global:WrongProject=$false
 $global:ChangeProtected=$false
 $global:BackendCalls=0
+$global:FixtureLogouts=0
+$global:FailFixtureRead=$false
+$oldOS=$env:OS;$oldLocal=$env:LOCALAPPDATA
 $ProjectId='prj_SQaNq0iIXyiBrnoX5HFgbDNGZCqR'
 $Branch='development/doorgo-test-environment'
 $Names=@('SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY','SUPABASE_ANON_KEY','NEXT_PUBLIC_SUPABASE_URL','NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY')
@@ -37,11 +40,33 @@ function global:npx.cmd {
 }
 function global:Read-Host { if (($args -join ' ') -match 'publishable') {$value='sb_publishable_local_fixture'} else {$value='sb_secret_local_fixture'}; return (ConvertTo-SecureString $value -AsPlainText -Force) }
 function global:Invoke-RestMethod {
-    param($Uri,$Headers,$Method,$UserAgent)
+    param($Uri,$Headers,$Method,$UserAgent,$ContentType,$Body)
     if ($UserAgent -cne 'DoorGo-Test-Setup/1.0') {throw 'Missing native administrative user agent'}
     if ($Headers.apikey -like 'sb_secret_*' -and $Headers.ContainsKey('Authorization')) {throw 'Modern secret sent as bearer'}
-    if ($Method -ne 'Get' -or !$Uri.StartsWith('https://pxklvpkngpyglrgiwmwy.supabase.co/')) { throw 'Unexpected HTTP operation' }
+    if (!$Uri.StartsWith('https://pxklvpkngpyglrgiwmwy.supabase.co/')) { throw 'Unexpected HTTP target' }
     $global:BackendCalls++
+    if ($Method -eq 'Post' -and $Uri.EndsWith('/auth/v1/token?grant_type=password')) {
+        if ($Headers.apikey -cne 'sb_publishable_local_fixture' -or $Headers.ContainsKey('Authorization')) {throw 'Incorrect login headers'}
+        $payload=$Body | ConvertFrom-Json
+        $aliases=@('admin','editor-a','editor-b','viewer')
+        $idx=[array]::IndexOf($aliases,($payload.email -replace '^doorgo-test-','' -replace '@example.invalid$',''))
+        if ($idx -lt 0 -or !$payload.password) {throw 'Unexpected login identity'}
+        $id='d0600000-0000-4000-8000-00000000000'+($idx+1)
+        return @{access_token=('fixture-'+$id);user=@{id=$id}}
+    }
+    if ($Method -eq 'Post' -and $Uri.EndsWith('/auth/v1/logout?scope=local')) {$global:FixtureLogouts++;return @{}}
+    if ($Uri.EndsWith('/auth/v1/user') -or $Uri -like '*/dg_user_permissions?*' -or $Uri.EndsWith('/rpc/dg_get_native_job')) {
+        if ($Headers.apikey -cne 'sb_publishable_local_fixture' -or $Headers.Authorization -notlike 'Bearer fixture-*') {throw 'Authenticated fixture requests require user tokens and public key'}
+        $id=$Headers.Authorization.Substring('Bearer fixture-'.Length)
+        if ($Uri.EndsWith('/auth/v1/user') -and $Method -eq 'Get') {return @{id=$id;app_metadata=@{doorgo_test=$true}}}
+        if ($Uri -like '*/dg_user_permissions?*' -and $Method -eq 'Get') {return @(@{permission_key='jobs';access_level=$(if($id.EndsWith('4')){'view'}else{'use'})})}
+        if ($Uri.EndsWith('/rpc/dg_get_native_job') -and $Method -eq 'Post') {
+            if ($global:FailFixtureRead) {$global:FailFixtureRead=$false;throw 'Fixture read failure'}
+            return @{job=@{internal_job_id='d0610000-0000-4000-8000-000000000001';customer='TEST Fictional Builder'}}
+        }
+        throw 'Unexpected fixture method'
+    }
+    if ($Method -ne 'Get') {throw 'Unexpected HTTP mutation'}
     if ($Uri.EndsWith('/auth/v1/settings')) {return @{}}
     if ($Uri -like '*/rest/v1/dg_user_profiles*') {return @(1..4 | ForEach-Object {@{user_id=('d0600000-0000-4000-8000-00000000000'+$_);company_location='DoorGo TEST'}})}
     if ($Uri -like '*/auth/v1/admin/users/*') {return @{id=$Uri.Split('/')[-1];app_metadata=@{doorgo_test=$true}}}
@@ -76,8 +101,25 @@ try {
     [IO.File]::WriteAllText((Join-Path $Fixture 'supabase/development/hosted-readiness.json'),'{"projectRef":"pxklvpkngpyglrgiwmwy","atomicWrapperVerified":true,"schemaVerified":true,"fixtureAccountsVerified":true}')
     & $backend | Out-Null
     if ($global:BackendCalls -ne 6) {throw 'Unexpected Test-only GET count'}
-    Write-Output 'PASS: new PowerShell handoff parser/runtime, sanitized output, branch-only scope comparison, wrong-project denial, protected-scope drift denial, missing receipt zero-network gate and pinned Test-only read verification. All external operations mocked.'
+    $env:OS='Windows_NT';$env:LOCALAPPDATA=Join-Path $Fixture 'local'
+    $vault=Join-Path $env:LOCALAPPDATA 'DoorGo-Test-Accounts'
+    New-Item -ItemType Directory -Path $vault -Force | Out-Null
+    foreach($n in 1..4) {[IO.File]::WriteAllText((Join-Path $vault ('d0600000-0000-4000-8000-00000000000'+$n+'.credential.xml')),'MOCK_ENCRYPTED_CREDENTIAL')}
+    function global:Import-Clixml {
+        param([string]$LiteralPath)
+        $n=[int]([IO.Path]::GetFileName($LiteralPath).Split('.')[0].Substring(35,1))
+        $alias=@('admin','editor-a','editor-b','viewer')[$n-1]
+        return [Management.Automation.PSCredential]::new(('doorgo-test-'+$alias+'@example.invalid'),(ConvertTo-SecureString 'MOCK_LOCAL_PASSWORD' -AsPlainText -Force))
+    }
+    $global:BackendCalls=0
+    & $backend -VerifyLogin | Out-Null
+    if ($global:FixtureLogouts -ne 4 -or $global:BackendCalls -ne 26) {throw 'All four scoped sessions were not verified/signed out'}
+    $global:FailFixtureRead=$true
+    Assert-Failure {& $backend -VerifyLogin} 'verification failed at'
+    if ($global:FixtureLogouts -ne 5) {throw 'A failed fixture read left its created test session open'}
+    Write-Output 'PASS: new PowerShell handoff parser/runtime, sanitized output, branch-only scope comparison, wrong-project denial, protected-scope drift denial, missing receipt zero-network gate and pinned Test-only read verification, four optional JWT login/permission/RPC checks, and local session sign-out on success/failure. All external operations mocked.'
 } finally {
+    $env:OS=$oldOS;$env:LOCALAPPDATA=$oldLocal
     Set-Location $Original
     Remove-Item -LiteralPath $Fixture -Recurse -Force -ErrorAction SilentlyContinue
 }

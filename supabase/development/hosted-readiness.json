@@ -1,0 +1,49 @@
+{
+  "projectRef": "pxklvpkngpyglrgiwmwy",
+  "projectName": "Personal app files",
+  "vercelProjectId": "prj_SQaNq0iIXyiBrnoX5HFgbDNGZCqR",
+  "developmentBranch": "development/doorgo-test-environment",
+  "schemaVerified": true,
+  "atomicWrapperVerified": true,
+  "fixtureAccountsVerified": true,
+  "sqlRoleAndRollbackVerified": true,
+  "backendReadyForLocalCredentialVerification": true,
+  "hostedJwtLoginVerified": false,
+  "parallelAuthenticatedSessionsVerified": false,
+  "previewDeployed": false,
+  "verifiedAtUtc": "2026-12-01T16:34:35.867482+00:00",
+  "migrations": [
+    {
+      "version": "20261201155452",
+      "name": "doorgo_test_scoped_schema_baseline"
+    },
+    {
+      "version": "20261201162055",
+      "name": "doorgo_test_atomic_native_job_labels"
+    }
+  ],
+  "fixture": {
+    "internalJobId": "d0610000-0000-4000-8000-000000000001",
+    "lineId": "d0620000-0000-4000-8000-000000000001",
+    "revision": 3,
+    "activeQuantity": 2,
+    "activeDoorIds": [
+      "TEST Room A",
+      "TEST Room B"
+    ],
+    "retainedDoorIdHistory": [
+      "TEST Room C"
+    ]
+  },
+  "sourceHashes": {
+    "fixtures.sql": "6f704111b3d878f7e9fdde3627b3bea1dbcc9b970a14549c8191aa6bfab72b06",
+    "atomicMigration": "07758767a8bacaf0aa38360c5625480421e3a2d231892d21f3c560c0bf650a8a"
+  },
+  "restrictions": [
+    "Production and Commercial unchanged",
+    "No Vercel variables or deployments changed",
+    "No real customer data",
+    "Owner local JWT verification must pass before branch environment configuration",
+    "No claim of true concurrent browser sessions"
+  ]
+}

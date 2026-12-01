@@ -1,0 +1,62 @@
+{
+  "verifiedAtUtc": "2026-12-01T16:34:35.867482+00:00",
+  "target": "pxklvpkngpyglrgiwmwy",
+  "sourceCheckpoint": "f4ff47de78c29d792714e9243c8bc673926f724f",
+  "identities": {
+    "confirmedEmails": 4,
+    "expectedIdsAndEmails": 4,
+    "testMarkers": 4,
+    "sameCreationReceipt": true,
+    "totalAuthAccounts": 12
+  },
+  "fixtures": {
+    "profiles": 4,
+    "assignments": 4,
+    "jobs": 1,
+    "lines": 1,
+    "calendarNotes": 2,
+    "capacityStaff": 1
+  },
+  "atomicFunctionExecute": {
+    "anonymous": false,
+    "authenticated": true,
+    "serviceRole": false
+  },
+  "hostedSqlChecks": [
+    "atomic quantity/individual-ID increase",
+    "product code and slab SKU retention",
+    "stale job revision rejection",
+    "stale label compare-and-set rejection with entire aggregate rollback",
+    "later label failure rolls back new line and earlier label update",
+    "idempotent label-only retry remains a no-op",
+    "successful separation, identified quantity removal and configuration editing",
+    "viewer may read but cannot save",
+    "anonymous and unrelated Personal account denied"
+  ],
+  "fixtureAfterChecks": {
+    "internalJobId": "d0610000-0000-4000-8000-000000000001",
+    "lineId": "d0620000-0000-4000-8000-000000000001",
+    "revision": 3,
+    "activeQuantity": 2,
+    "activeDoorIds": [
+      "TEST Room A",
+      "TEST Room B"
+    ],
+    "retainedDoorIdHistory": [
+      "TEST Room C"
+    ]
+  },
+  "protectedMetadata": {
+    "authRowsUnchangedByFixtureAndSqlTests": true,
+    "sharedDefaultAclUnchanged": true
+  },
+  "testHarnessNotes": [
+    "Initial conflict case requested the already-present desired label value and was correctly accepted under the existing idempotent retry contract; test adjusted to a genuinely conflicting desired value. No implementation change.",
+    "Concurrent connector calls did not overlap; an overly strict preflight revision guard rejected the delayed second request. A separate actual database-session stale-save check passed. No parallel-session claim."
+  ],
+  "pending": [
+    "Actual JWT/HTTP sign-in and RLS/RPC checks on owner computer",
+    "True overlapping browser-user editing and refresh",
+    "Protected Preview and physical devices"
+  ]
+}

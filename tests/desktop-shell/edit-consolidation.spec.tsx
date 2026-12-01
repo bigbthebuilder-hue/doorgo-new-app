@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/experimental-ct-react';
 import { EditConsolidationHarness } from './EditConsolidationHarness';
 import { defaultDoorLine, normalizeDoorLineInput } from '../../lib/jobs/door-line-contract';
 import type { DoorLineInput } from '../../lib/jobs/job-intake-types';
+
+// Desktop acceptance: <=1440px intentionally switches to a single visible pane.
+test.use({ viewport: { width: 1600, height: 900 } });
 const doors = (): DoorLineInput[] => [
   {...defaultDoorLine('Interior'),lineId:'first',lineIndex:1,lineStatus:'Active' as const,doorType:'Shaker',productCode:'MATCH',qty:2,individualDoorIds:['A','B','Old']},
   {...defaultDoorLine('Interior'),lineId:'second',lineIndex:2,lineStatus:'Active' as const,doorType:'Other',productCode:'MATCH',qty:2,individualDoorIds:['C','D']},
@@ -12,6 +15,7 @@ const doors = (): DoorLineInput[] => [
 });
 test('whole-line edit consolidates quantities and IDs through the actual Update Door action', async ({mount}) => {
   const component = await mount(<EditConsolidationHarness initial={doors()}/>);
+  await expect(component.locator('#job-lines-pane')).toBeVisible();
   await component.locator('article').nth(1).getByRole('button',{name:'Edit',exact:true}).click();
   await component.getByRole('textbox',{name:'Door Style',exact:true}).fill('Shaker');
   await component.getByRole('button',{name:'Update Door',exact:true}).click();
@@ -26,6 +30,7 @@ test('whole-line edit consolidates quantities and IDs through the actual Update 
 });
 test('individual swing correction separates and restoring it consolidates again', async ({mount}) => {
   const component = await mount(<EditConsolidationHarness initial={[doors()[0]]}/>);
+  await expect(component.locator('#job-lines-pane')).toBeVisible();
   await component.getByText('Individual Door IDs',{exact:true}).click();
   await component.getByRole('button',{name:'Edit individual door',exact:true}).click();
   await component.getByRole('button',{name:'Separate door for correction',exact:true}).click();

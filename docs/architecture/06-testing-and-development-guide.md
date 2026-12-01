@@ -319,3 +319,7 @@ The [complete reconstruction runbook](../development-environment-recovery.md) co
 ### Windows isolated Preview handoff
 
 [Staged PowerShell instructions](../DoorGo_Windows_Vercel_Handoff.md) cover the pinned CLI and sanitized read-only helpers. Run only initial authentication/project checks until isolation is reviewed. New handoff checks do not repeat application regression suites. The helpers keep local receipts in ignored `.vercel/`, compare unrelated environment/protection fingerprints, pin the Personal backend and require an actual hosted-readiness receipt before key verification. No hosted writes are performed by these helpers.
+
+### Hosted isolated Test schema status — 2026-12-01
+
+The scoped schema baseline is now installed only in Personal app files (pxklvpkngpyglrgiwmwy), migration 20261201155452. Its 41 RLS tables, 139 reviewed routines, explicit original ACLs and five test-account constraints are verified; unrelated definitions/default privileges and existing Auth accounts are unchanged. Synthetic Auth provisioning, fixtures, atomic extension and final readiness remain pending. Production and Vercel settings/deployments are untouched. See [state](../releases/hosted-test-setup-state.json) and [runbook](../development-environment-recovery.md).

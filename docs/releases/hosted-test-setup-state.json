@@ -1,5 +1,5 @@
 {
-  "phase": "preflight_complete_schema_not_applied",
+  "phase": "schema_applied_verified_auth_accounts_pending",
   "projectRef": "pxklvpkngpyglrgiwmwy",
   "projectName": "Personal app files",
   "applicationCheckpoint": "e0a250d44d69c2c9882374f2a4629443c48cc729",
@@ -26,18 +26,41 @@
     "protectedRoutines": 67
   },
   "baselineSha256": "1c804f9dbf7df6a2fd3219e1b5f19bd69a49cc8dc8a99aa49007ffeb884a162c",
-  "hostedSchemaApplied": false,
+  "hostedSchemaApplied": true,
   "hostedAccountsCreated": false,
   "syntheticFixturesApplied": false,
   "atomicExtensionApplied": false,
   "vercelChanged": false,
   "previewDeployed": false,
   "remaining": [
-    "Apply reviewed baseline only to Personal with explicit target acknowledgement",
-    "Create four synthetic Auth accounts through local secure Admin API handoff (connector cannot create Auth users)",
-    "Apply fixture and atomic extension after identities verified",
-    "Publish readiness receipt only after hosted verification",
-    "Branch variables, Preview and authenticated/device tests"
+    "Create four synthetic Auth accounts through a local secure Admin API handoff; connector has no Auth-creation capability",
+    "Apply fixture and atomic extension after exact identities verified",
+    "Publish final hosted-readiness receipt after verification",
+    "Branch-only Vercel variables, protected Preview, authenticated and device tests"
   ],
-  "protectedMetadataSha256": "6c624fe5bce0b8a817be073185bcc36f81e5bffc6c8b17de10f00fd1e23f3301"
+  "protectedMetadataSha256": "6c624fe5bce0b8a817be073185bcc36f81e5bffc6c8b17de10f00fd1e23f3301",
+  "migration": {
+    "version": "20261201155452",
+    "name": "doorgo_test_scoped_schema_baseline",
+    "projectRef": "pxklvpkngpyglrgiwmwy"
+  },
+  "schemaVerification": {
+    "tables": 41,
+    "rlsEnabledTables": 41,
+    "routinesMatched": 139,
+    "policies": 40,
+    "triggers": 21,
+    "testAccountConstraints": 5,
+    "profiles": 0,
+    "jobs": 0,
+    "anonymousJobRead": false
+  },
+  "protectedStateUnchanged": {
+    "defaultAcl": true,
+    "otherPublicRelations": true,
+    "otherPublicRoutines": true,
+    "authAccounts": true,
+    "authTriggers": true
+  },
+  "preChangeGitHubCheckpoint": "3c5eb1e9cbbd98eb7869a23ba5beed830ac76af5"
 }

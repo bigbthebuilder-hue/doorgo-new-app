@@ -12,3 +12,5 @@ Earlier release evidence remains in the existing release documents; this registe
 
 - 2026-11-30 — Isolated DoorGo Test preparation reconstructed from 720423e; [recovery/setup](../development-environment-recovery.md). Development branch only, automatic deployment held; no Production release or hosted database change. Vercel access and authenticated/device acceptance remain pending.
 - Isolated Test continuation — Windows Vercel handoff prepared; current workspace CLI authentication stopped. Initial commands are read-only; hosted setup/configuration/Preview remain gated. See [handoff](../DoorGo_Windows_Vercel_Handoff.md). Application baseline e0a250d preserved; no production release.
+
+- 2026-12-01 — Personal-only DoorGo Test schema baseline applied and verified; 41 RLS tables/139 routines. Auth/fixtures/atomic extension and Preview remain pending. No Production or Vercel changes. [State](hosted-test-setup-state.json).

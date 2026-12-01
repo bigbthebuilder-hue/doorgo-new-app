@@ -332,3 +332,7 @@ The optional `dg_update_native_job_with_labels` wrapper combines the existing ag
 See [test environment setup](../test-environment-setup.md). Branch-local automatic deployment hold and early deployment/database identity checks protect reconstruction. No hosted changes are implied.
 
 The [complete reconstruction runbook](../development-environment-recovery.md) covers schema-only catalog compilation, scoped synthetic enrollment, shared-project constraints, independent deployment identity, guarded clients, Test PWA/banner, email denial and restrictive rollback. Verification runs disposable PostgreSQL only; hosted Auth/concurrent sessions remain pending. The original mobile/atomic history is bundled and preserved remotely. Never replay historical migrations or reset either shared project.
+
+### Hosted isolated Test schema status — 2026-12-01
+
+The scoped schema baseline is now installed only in Personal app files (pxklvpkngpyglrgiwmwy), migration 20261201155452. Its 41 RLS tables, 139 reviewed routines, explicit original ACLs and five test-account constraints are verified; unrelated definitions/default privileges and existing Auth accounts are unchanged. Synthetic Auth provisioning, fixtures, atomic extension and final readiness remain pending. Production and Vercel settings/deployments are untouched. See [state](../releases/hosted-test-setup-state.json) and [runbook](../development-environment-recovery.md).

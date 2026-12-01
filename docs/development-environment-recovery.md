@@ -31,7 +31,7 @@ Opaque modern keys cannot be decoded to prove project ownership offline: matchin
 
 `node scripts/development/generate-package.mjs` compiles baseline, preflight, explicit grants, rollback, four account definitions and manifest. Baseline refuses any dg_ relation/type or same-name routine collision. It restores schema and existing business/RLS/revision contracts, adds Test-only user-ID constraints to DoorGo enrollment/permission/password tables, and leaves shared schemas, roles, Auth settings, defaults, other apps and historical migrations alone. No production records or sequence high-water marks are copied. The existing atomic migration is applied only after this baseline; do not replay the historical migrations directory.
 
-## Controlled hosted sequence — NOT executed
+## Controlled hosted sequence — schema step completed, remaining steps gated
 
 1. Deliver and verify the recovery ZIP and GitHub checkpoint first.
 2. Resolve Vercel project access independently. Inspect effective Preview scopes and branch overrides without reading secrets into logs. Preserve Production and Deployment Protection. Keep automatic Git deployment disabled for this branch. Do not promote or rebuild older previews.
@@ -69,6 +69,12 @@ PGlite tests run only disposable in-memory PostgreSQL, with minimal Auth schema/
 
 The optimized local Test build, TypeScript, lint, actual HTTP banner/PWA checks and database/gate/provider regressions passed. Nine browser cases were attempted but could not launch because the Playwright Chromium executable is absent; the system Chromium wrapper also points to a missing binary. No passing browser or physical-device result is claimed. See [machine-readable results](releases/test-environment-verification.json). A fresh remote clone matched checkpoint f4e133c and tree c985837e6592492ac173c4bb3273fb9a862adf42 before final verification additions.
 
+## Hosted Test status — 2026-12-01
+
+Owner-provided Windows CLI evidence confirmed the exact project/team, Production Ready on main at abd9ed1, system environment variables enabled, existing SSO protection and no development-branch overrides. Personal app files was independently verified ACTIVE_HEALTHY and collision-free. The reviewed schema-only baseline was applied to Personal as migration 20261201155452 (doorgo_test_scoped_schema_baseline). All 41 tables have RLS; 139 routines match the reviewed definitions, with 40 policies, 21 triggers and five Test identity constraints. Existing Personal Auth accounts, unrelated public relations/routines and shared default privileges remain unchanged. There are zero Test profiles/jobs yet. No Production database or Vercel configuration/deployment changes.
+
+Four synthetic Auth accounts still require a local secure Admin API handoff because the connected database tools do not provide Auth administration or service secrets. Do not insert Auth users with SQL. Fixtures, atomic extension and final hosted-readiness receipt remain pending; do not run the five Vercel variable additions or deploy yet. See [durable state](releases/hosted-test-setup-state.json).
+
 ## Windows Vercel handoff
 
-Further CLI authentication attempts in the ChatGPT workspace are stopped. Use [Windows staged handoff](DoorGo_Windows_Vercel_Handoff.md), Groups 1-3 only initially. They use local Windows authentication and read-only metadata; later groups are held behind explicit project/isolation and hosted-readiness gates. No hosted schema/account/variable/deployment changes have been made. The e0a250d recovery checkpoint remains the application baseline; incremental handoff-only commits preserve it. Credential values never belong in chat, Git or ZIP.
+Further CLI authentication attempts in the ChatGPT workspace are stopped. Use [Windows staged handoff](DoorGo_Windows_Vercel_Handoff.md), Groups 1-3 only initially. They use local Windows authentication and read-only metadata; later groups are held behind explicit project/isolation and hosted-readiness gates. At handoff preparation no hosted changes had been made; the current partial schema state above supersedes that historical status. The e0a250d recovery checkpoint remains the application baseline; incremental handoff-only commits preserve it. Credential values never belong in chat, Git or ZIP.

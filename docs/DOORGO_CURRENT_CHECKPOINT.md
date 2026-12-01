@@ -5,6 +5,10 @@
 `development/doorgo-test-environment` preserves 720423e mobile/consolidation/atomic work and reconstructs isolated Test preparation. See [recovery runbook](development-environment-recovery.md) and [verification results](releases/test-environment-verification.json). GitHub checkpoints are published incrementally with branch auto-deployment disabled. Production/main and hosted data remain unchanged. The historical checkpoint below is retained for context, not current deployment authority.
 
 
+## Windows hosted-Test continuation
+
+Use [Windows PowerShell handoff](DoorGo_Windows_Vercel_Handoff.md), Groups 1-3 only initially. Current workspace Vercel authentication is stopped. The e0a250d application checkpoint is preserved; only handoff scripts/documentation and new offline handoff checks are added. Hosted writes/configuration/deployment stay gated on read-only project/isolation review. See [new helper verification](releases/windows-vercel-handoff-verification.json).
+
 ## Development state
 - Branch: `feature/native-job-intake-glass-unit-builder`
 - Previous governance checkpoint: `e06f2fcc6658a8d643ae4c73bda3a43574079d5f`

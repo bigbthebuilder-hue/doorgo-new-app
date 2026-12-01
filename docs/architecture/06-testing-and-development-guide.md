@@ -315,3 +315,7 @@ Mobile entry/consolidation preview: `node scripts/verify-door-entry-consolidatio
 See [test environment setup](../test-environment-setup.md). Branch-local automatic deployment hold and early deployment/database identity checks protect reconstruction. No hosted changes are implied.
 
 The [complete reconstruction runbook](../development-environment-recovery.md) covers schema-only catalog compilation, scoped synthetic enrollment, shared-project constraints, independent deployment identity, guarded clients, Test PWA/banner, email denial and restrictive rollback. Verification runs disposable PostgreSQL only; hosted Auth/concurrent sessions remain pending. The original mobile/atomic history is bundled and preserved remotely. Never replay historical migrations or reset either shared project.
+
+### Windows isolated Preview handoff
+
+[Staged PowerShell instructions](../DoorGo_Windows_Vercel_Handoff.md) cover the pinned CLI and sanitized read-only helpers. Run only initial authentication/project checks until isolation is reviewed. New handoff checks do not repeat application regression suites. The helpers keep local receipts in ignored `.vercel/`, compare unrelated environment/protection fingerprints, pin the Personal backend and require an actual hosted-readiness receipt before key verification. No hosted writes are performed by these helpers.

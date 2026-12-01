@@ -68,3 +68,7 @@ PGlite tests run only disposable in-memory PostgreSQL, with minimal Auth schema/
 ## Reconstruction verification record
 
 The optimized local Test build, TypeScript, lint, actual HTTP banner/PWA checks and database/gate/provider regressions passed. Nine browser cases were attempted but could not launch because the Playwright Chromium executable is absent; the system Chromium wrapper also points to a missing binary. No passing browser or physical-device result is claimed. See [machine-readable results](releases/test-environment-verification.json). A fresh remote clone matched checkpoint f4e133c and tree c985837e6592492ac173c4bb3273fb9a862adf42 before final verification additions.
+
+## Windows Vercel handoff
+
+Further CLI authentication attempts in the ChatGPT workspace are stopped. Use [Windows staged handoff](DoorGo_Windows_Vercel_Handoff.md), Groups 1-3 only initially. They use local Windows authentication and read-only metadata; later groups are held behind explicit project/isolation and hosted-readiness gates. No hosted schema/account/variable/deployment changes have been made. The e0a250d recovery checkpoint remains the application baseline; incremental handoff-only commits preserve it. Credential values never belong in chat, Git or ZIP.

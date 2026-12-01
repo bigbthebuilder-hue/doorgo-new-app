@@ -11,3 +11,4 @@ This register links release-specific evidence; source and deployment records est
 Earlier release evidence remains in the existing release documents; this register does not retroactively certify unverified historical deployments.
 
 - 2026-11-30 — Isolated DoorGo Test preparation reconstructed from 720423e; [recovery/setup](../development-environment-recovery.md). Development branch only, automatic deployment held; no Production release or hosted database change. Vercel access and authenticated/device acceptance remain pending.
+- Isolated Test continuation — Windows Vercel handoff prepared; current workspace CLI authentication stopped. Initial commands are read-only; hosted setup/configuration/Preview remain gated. See [handoff](../DoorGo_Windows_Vercel_Handoff.md). Application baseline e0a250d preserved; no production release.

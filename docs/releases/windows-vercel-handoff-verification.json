@@ -1,0 +1,40 @@
+{
+  "baseline": "e0a250d44d69c2c9882374f2a4629443c48cc729",
+  "scope": "New Windows Vercel handoff only; application implementation unchanged",
+  "readOnlyHostedFindings": {
+    "personalDoorGoRelationCollisions": 0,
+    "personalDoorGoTypeCollisions": 0,
+    "personalDoorGoRoutineCollisions": 0,
+    "reservedTestAccountCollisions": 0,
+    "sourceRoutinesCompared": 139,
+    "sourceRoutineDifferences": 0,
+    "productionDoorGoTables": 41,
+    "productionAtomicWrapperInstalled": false
+  },
+  "passed": [
+    "Recovery package SHA-256 manifest matches tracked SQL/catalog/fixtures",
+    "CLI 68.0.0 flags checked against actual --help; no authentication attempted",
+    "PowerShell helpers parsed under PowerShell 7.5.4",
+    "Offline mocked runtime: exact project/team and baseline checks",
+    "Offline mocked runtime: variable values excluded from displayed summary",
+    "Offline mocked runtime: branch-only changes allowed; other-scope drift rejected",
+    "Offline mocked runtime: incorrect project rejected",
+    "Offline mocked runtime: missing hosted-readiness receipt stops before prompting/network",
+    "Offline mocked runtime: public/server key role checks and Personal-only GET verification"
+  ],
+  "notRepeated": [
+    "Application regression tests",
+    "TypeScript/lint/build",
+    "Completed dashboard reviews",
+    "Implementation reconstruction"
+  ],
+  "pending": [
+    "Actual Windows PowerShell 5.1 and local Vercel authentication/project verification",
+    "Review actual protection and environment scopes before any hosted writes",
+    "Hosted backend setup and verified readiness receipt",
+    "Five branch-specific variables and protected Preview",
+    "Authenticated concurrent sessions and physical-device acceptance"
+  ],
+  "hostedWrites": false,
+  "vercelAuthenticationAttemptsInWorkspace": false
+}

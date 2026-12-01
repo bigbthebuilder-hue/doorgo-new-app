@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/experimental-ct-react';
 import { FinalJobSaveHarness } from './FinalJobSaveHarness';
-import { mobileIntakeJob } from './MobileJobIntakeHarness';
+import { mobileIntakeJob } from './final-job-save-fixture';
 import { defaultDoorLine, normalizeDoorLineInput } from '../../lib/jobs/door-line-contract';
 import type { MobileIntakeFixture } from './job-intake-actions-shim';
 import type { NativeDoorLine } from '../../lib/jobs/job-intake-types';

@@ -25,6 +25,13 @@ if ($LASTEXITCODE -ne 0) { throw 'Targeted browser verification failed. Nothing 
 if ((git rev-parse HEAD).Trim() -cne $Head -or (git status --porcelain)) { throw 'Source changed during checks. Stop.' }
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\development\DoorGo_Vercel_ReadOnly.ps1' -Compare -RequireTestVariables
 if ($LASTEXITCODE -ne 0) { throw 'Final isolation verification failed. Nothing deployed.' }
-& npx.cmd --yes vercel@68.0.0 deploy . --environment preview --project prj_SQaNq0iIXyiBrnoX5HFgbDNGZCqR --scope bigbthebuilder-hues-projects --meta "githubCommitRef=$ExpectedBranch" --meta "githubCommitSha=$Head" --yes
+$DeployOutput = @(& npx.cmd --yes vercel@68.0.0 deploy . --environment preview --project prj_SQaNq0iIXyiBrnoX5HFgbDNGZCqR --scope bigbthebuilder-hues-projects --meta "githubCommitRef=$ExpectedBranch" --meta "githubCommitSha=$Head" --yes)
 if ($LASTEXITCODE -ne 0) { throw 'Preview deployment failed. Do not change identity guards or Production.' }
-Write-Host 'ISOLATED PREVIEW COMMAND COMPLETED. Send the Preview URL/summary for deployment verification. Production acceptance is not implied.'
+$PreviewUrls = @($DeployOutput | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^https://doorgo-new-[a-z0-9]+-bigbthebuilder-hues-projects\.vercel\.app/?
+ } | Sort-Object -Unique)
+if ($PreviewUrls.Count -ne 1) { throw 'No unique Test Preview URL was returned. No alias changed.' }
+$TestHost = 'doorgo-test-bigbthebuilder-hues-projects.vercel.app'
+& npx.cmd --yes vercel@68.0.0 alias set $PreviewUrls[0] $TestHost --scope bigbthebuilder-hues-projects
+if ($LASTEXITCODE -ne 0) { throw 'Preview deployed, but the stable Test alias could not be updated.' }
+Write-Host "Stable DoorGo Test: https://$TestHost"
+Write-Host "Verified Test Preview source: $Head"

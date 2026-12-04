@@ -1,3 +1,5 @@
+import { CalendarSalespersonProvider } from '@/components/calendar/CalendarSalespersonProvider';
+import { loadSalespersonChoices } from '@/lib/manager/sales-staff-server';
 import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/app-shell/AppShell';
 import { CalendarWorkspace } from '@/components/CalendarWorkspace';
@@ -19,7 +21,8 @@ export default async function CalendarPage({ searchParams }: { searchParams?: Pr
   const canOpenJobs = hasAtLeastView(access, 'jobs');
   const board = await loadProductionBoardReadOnly({ boardStart: startDate, boardEndExclusive: endDateExclusive, includeNativeJobLinks: canOpenJobs, includeOperationalCalendarItems:true, includeStaffAway:hasAtLeastView(access,'calendar'),includeCapacityExceptions:true, weeks, today });
 
+  const salespeople = await loadSalespersonChoices();
   return <AppShell navigation={buildProtectedAppNavigation(access)} scrollOwner="workspace">
-    <CalendarWorkspace board={board} canAddBackorders={canMutateCalendar(access)} canUseCalendar={canMutateCalendar(access)} canManageSettings={canUse(access,'settings')} canOpenJobs={canOpenJobs} currentMonday={getMondayForDate(today)} defaultSalesperson={access.profile.displayName} initialTargetMonday={requested.startDate} preferenceOwner={access.user.id} today={today}/>
+    <CalendarSalespersonProvider names={salespeople.names}><CalendarWorkspace board={board} canAddBackorders={canMutateCalendar(access)} canUseCalendar={canMutateCalendar(access)} canManageSettings={canUse(access,'settings')} canOpenJobs={canOpenJobs} currentMonday={getMondayForDate(today)} defaultSalesperson={salespeople.defaultName} initialTargetMonday={requested.startDate} preferenceOwner={access.user.id} today={today}/></CalendarSalespersonProvider>
   </AppShell>;
 }

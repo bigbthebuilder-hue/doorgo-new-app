@@ -1,5 +1,7 @@
 'use server';
 
+import { loadPublishedShopTime } from './shop-time-server';
+
 import { revalidatePath } from 'next/cache';
 import { saveHostedDoorLineLabels } from './hosted-job-intake-repository';
 import type { DoorLabelSaveRequest } from './door-label-save-contract';
@@ -107,7 +109,7 @@ export async function createDraftJobAction(request: {
     const access = await getCurrentDoorGoAccess();
     actionWriteCheck(access);
     assertConfirmedJobActiveLineInvariant(request.input.lifecycleStage, request.lines ?? []);
-    const job = await createJobWithAccess(access, { ...request, input: withEffectiveShopHours(request.input, request.lines ?? []) });
+    const job = await createJobWithAccess(access, { ...request, input: withEffectiveShopHours(request.input, request.lines ?? [], (await loadPublishedShopTime()).rates) });
     revalidatePath('/jobs');
     return { ok: true, job };
   } catch (error) {
@@ -137,7 +139,7 @@ export async function createTransferredJobAction(request: {
   try {
     const access = await getCurrentDoorGoAccess();
     actionWriteCheck(access);
-    const job = await createTransferredJobWithAccess(access, { ...request, input: withEffectiveShopHours(request.input, request.lines) });
+    const job = await createTransferredJobWithAccess(access, { ...request, input: withEffectiveShopHours(request.input, request.lines, (await loadPublishedShopTime()).rates) });
     revalidatePath('/jobs');
     return { ok: true, job };
   } catch (error) {
@@ -156,7 +158,7 @@ export async function updateDraftJobAction(request: {
     const access = await getCurrentDoorGoAccess();
     actionWriteCheck(access);
     assertConfirmedJobActiveLineInvariant(request.input.lifecycleStage, request.lines ?? []);
-    const job = await updateJobWithAccess(access, { ...request, input: withEffectiveShopHours(request.input, request.lines ?? []) });
+    const job = await updateJobWithAccess(access, { ...request, input: withEffectiveShopHours(request.input, request.lines ?? [], (await loadPublishedShopTime()).rates) });
     revalidatePath('/jobs');
     revalidatePath(`/jobs/${job.internalJobId}/edit`);
     return { ok: true, job };

@@ -1,3 +1,4 @@
+import { LEGACY_SHOP_TIME_RATES, type ShopTimeItem, type ShopTimeLineBreakdown, type ShopTimeRates } from './shop-time-rates';
 import { combineDoorIds, canCombineDoorIds } from './individual-door-ids';
 import { unitTBarControl, withUnitTBarControl } from './unit-tbar-contract';
 import { usesInteriorBottomGap, gapUnderDoor } from './interior-ro-sizing';
@@ -291,52 +292,89 @@ export function calculateJ2NonGlassFrameCut(line: NativeDoorLine) {
   return calculateNonGlassFrameCut(line);
 }
 
-export function calculateJ2AShopHours(lines: DoorLineInput[]): {
+const INTERIOR_SHOP_TIME_ITEMS: Readonly<Partial<Record<string, ShopTimeItem>>> = {
+  D: 'interiorSingle', DD: 'interiorDouble', PKT: 'pocket', 'B.P.': 'bypass',
+};
+
+export function calculateShopTimeBreakdown(
+  lines: DoorLineInput[],
+  rates: ShopTimeRates = LEGACY_SHOP_TIME_RATES,
+): {
   shopHours: number | null;
   shopHoursSource: 'Estimated' | 'Estimate incomplete' | null;
   unknown: string[];
+  breakdown: ShopTimeLineBreakdown[];
 } {
-  let minutes = 0;
+  const breakdown: ShopTimeLineBreakdown[] = [];
   const unknown: string[] = [];
-  const active = lines.filter((line) => (line.lineStatus ?? 'Active') === 'Active');
+  const active = lines.filter(line => (line.lineStatus ?? 'Active') === 'Active');
+
   active.forEach((line, index) => {
-    if (isSlabOnly(line)) { unknown.push(`Line ${index + 1}: Slab Only — enter reviewed Shop Hours`); return; }
     const mode = String(line.mode ?? '').trim();
     const config = String(line.config ?? '').trim();
-    const interiorBase: Record<string, number> = { D: 15, DD: 30, PKT: 15, 'B.P.': 15 };
-    const composition = mode === 'Exterior' ? parseGlassUnitConfiguration(config) : null;
-    const baseMinutes = mode === 'Interior'
-      ? interiorBase[config]
-      : composition?.ok
-        ? (composition.value.door === 'DD' ? 90 : 60)
-          + (totalSidelightCount(composition.value) > 0 ? 120 + ((totalSidelightCount(composition.value) - 1) * 60) : 0)
-          + (composition.value.hasTransom ? (totalSidelightCount(composition.value) > 0 ? 60 : 30) : 0)
-        : undefined;
-    if (baseMinutes === undefined) {
+    const slabOnly = isSlabOnly(line);
+    const composition = !slabOnly && mode === 'Exterior' ? parseGlassUnitConfiguration(config) : null;
+    const exterior = composition?.ok ? composition.value : null;
+    const baseItem = mode === 'Interior'
+      ? (slabOnly ? 'slabOnlyInterior' : INTERIOR_SHOP_TIME_ITEMS[config])
+      : slabOnly && mode === 'Exterior' ? 'slabOnlyExterior'
+      : exterior ? (exterior.door === 'DD' ? 'exteriorDouble' : 'exteriorSingle') : undefined;
+
+    if (!baseItem || !Object.hasOwn(rates, baseItem)) {
       unknown.push(`Line ${index + 1}: ${mode || 'Unknown mode'} ${config || 'Unknown configuration'}`);
       return;
     }
-    let unitMinutes = baseMinutes;
-    if (String(line.prep ?? '').toUpperCase() === 'MULTI') unitMinutes += composition?.ok && composition.value.door === 'DD' ? 90 : 45;
-    if (line.customSlab === 'RO') unitMinutes += config === 'D' ? 30 : config === 'DD' ? 45 : 0;
-    if (String(line.ripJamb ?? '').toLowerCase() === 'yes') unitMinutes += 15;
-    minutes += unitMinutes * Math.max(1, Number(line.qty) || 1);
+
+    const components: ShopTimeLineBreakdown['components'] = [];
+    const add = (item: ShopTimeItem, count = 1) => {
+      components.push({ item, count, minutes: rates[item] * count });
+    };
+    add(baseItem);
+    if (exterior) {
+      const sides = totalSidelightCount(exterior);
+      if (sides > 0) add('firstSidelight');
+      if (sides > 1) add('additionalSidelight', sides - 1);
+      if (exterior.hasTransom) add(sides ? 'transomWithSidelights' : 'transom');
+    }
+    const prep = String(line.prep ?? '').toUpperCase();
+    if (slabOnly) {
+      const drilling = prep === 'MTM' ? String(line.slabDrilling ?? '').toUpperCase() : prep;
+      if (drilling === 'MULTI') add('slabOnlyMultipoint');
+    } else {
+      if (prep === 'MULTI') add(exterior?.door === 'DD' ? 'multipointDouble' : 'multipointSingle');
+      if (exterior && prep === 'STD' && rates.doubleDrill) add('doubleDrill');
+      if (exterior && prep === 'SINGLE' && rates.singleDrill) add('singleDrill');
+      if (line.customSlab === 'RO' && config === 'D') add('cutToRoSingle');
+      if (line.customSlab === 'RO' && config === 'DD') add('cutToRoDouble');
+      if (String(line.ripJamb ?? '').toLowerCase() === 'yes') add('ripJamb');
+    }
+    const quantity = Math.max(1, Number(line.qty) || 1);
+    const minutes = components.reduce((sum, component) => sum + component.minutes, 0) * quantity;
+    breakdown.push({ lineNumber: index + 1, quantity, components, minutes });
   });
-  if (unknown.length) return { shopHours: null, shopHoursSource: 'Estimate incomplete', unknown };
-  if (!active.length) return { shopHours: null, shopHoursSource: null, unknown: [] };
-  return { shopHours: Math.round(minutes / 15) / 4, shopHoursSource: 'Estimated', unknown: [] };
+
+  if (unknown.length) return { shopHours: null, shopHoursSource: 'Estimate incomplete', unknown, breakdown };
+  if (!active.length) return { shopHours: null, shopHoursSource: null, unknown, breakdown };
+  const minutes = breakdown.reduce((sum, line) => sum + line.minutes, 0);
+  return { shopHours: Math.round(minutes / 15) / 4, shopHoursSource: 'Estimated', unknown, breakdown };
+}
+
+export function calculateJ2AShopHours(lines: DoorLineInput[], rates?: ShopTimeRates) {
+  const { shopHours, shopHoursSource, unknown } = calculateShopTimeBreakdown(lines, rates);
+  return { shopHours, shopHoursSource, unknown };
 }
 
 export function withEffectiveShopHours<T extends JobHeaderInput>(
   input: T,
   lines: DoorLineInput[],
+  rates?: ShopTimeRates,
 ): T & { shopHours: number | null; shopHoursSource: string | null } {
   const manual = String(input.shopHoursSource ?? '').trim() === 'Manual';
   const manualHours = input.shopHours === null || input.shopHours === undefined || String(input.shopHours).trim() === '' ? null : Number(input.shopHours);
   if (manual && Number.isFinite(manualHours) && (manualHours as number) >= 0) {
     return { ...input, shopHours: manualHours, shopHoursSource: 'Manual' };
   }
-  const estimate = calculateJ2AShopHours(lines);
+  const estimate = calculateJ2AShopHours(lines, rates);
   return { ...input, shopHours: estimate.shopHours, shopHoursSource: estimate.shopHoursSource };
 }
 

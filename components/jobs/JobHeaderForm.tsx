@@ -1,5 +1,7 @@
 'use client';
 
+import type { ShopTimeRates } from '@/lib/jobs/shop-time-rates';
+
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
 import { archiveDraftJobAction, checkSalesOrderAction, createDraftJobAction, createTransferredJobAction, deleteDraftJobAction, loadShopDateAvailabilityAction, updateDraftJobAction } from '@/lib/jobs/job-intake-actions';
@@ -108,6 +110,8 @@ export function JobHeaderForm({
   canEdit,
   canPermanentlyDelete = false,
   defaultSalesperson,
+  shopTimeRates,
+  salespersonChoices,
   initialDraft,
   transferReview,
   inAppShell = false,
@@ -117,6 +121,8 @@ export function JobHeaderForm({
   canEdit: boolean;
   canPermanentlyDelete?: boolean;
   defaultSalesperson: string;
+  salespersonChoices?: string[];
+  shopTimeRates?: ShopTimeRates;
   initialDraft?: { header: JobHeaderInput; lines: DoorLineInput[] };
   transferReview?: LegacyTransferReviewContext;
   inAppShell?: boolean;
@@ -177,7 +183,7 @@ export function JobHeaderForm({
     deliveryDate: values.fulfillmentPlan === 'Delivery' ? values.deliveryDate : null,
     customerPickupDate: values.fulfillmentPlan === 'Customer Pickup' ? values.customerPickupDate : null,
     shopDateSource: values.shopDate.trim() ? 'Manual' : null,
-  }, lines), [values, lifecycleStage, lines, pendingPoNumber]);
+  }, lines, shopTimeRates), [values, lifecycleStage, lines, pendingPoNumber, shopTimeRates]);
   const effectiveShopHours = input.shopHours === null || input.shopHours === undefined ? '' : String(input.shopHours);
   const effectiveShopHoursSource = input.shopHoursSource ?? '';
   const shopDateCapacity = {
@@ -276,10 +282,10 @@ export function JobHeaderForm({
     }
     setMessage(null); setFieldErrors({}); commandId.current ??= globalThis.crypto.randomUUID();
     const result = job
-      ? await updateDraftJobAction({ internalJobId: job.internalJobId, expectedRevision: job.revision, input: withEffectiveShopHours(input, lines), lines, ...(atomicLabels.length ? { labelChanges: atomicLabels } : {}) })
+      ? await updateDraftJobAction({ internalJobId: job.internalJobId, expectedRevision: job.revision, input: withEffectiveShopHours(input, lines, shopTimeRates), lines, ...(atomicLabels.length ? { labelChanges: atomicLabels } : {}) })
       : transferReview
-        ? await createTransferredJobAction({ commandId: commandId.current as string, rawPayload: transferReview.rawPayload, input: withEffectiveShopHours(input, lines), lines })
-        : await createDraftJobAction({ commandId: commandId.current as string, input: withEffectiveShopHours(input, lines), lines });
+        ? await createTransferredJobAction({ commandId: commandId.current as string, rawPayload: transferReview.rawPayload, input: withEffectiveShopHours(input, lines, shopTimeRates), lines })
+        : await createDraftJobAction({ commandId: commandId.current as string, input: withEffectiveShopHours(input, lines, shopTimeRates), lines });
     if (!result.ok) {
       setEarlySalesOrderError(false);
       setMessage({ kind: 'error', text: result.message });
@@ -388,7 +394,11 @@ export function JobHeaderForm({
       controls={<div data-mobile-expanded={jobDetailsOpen} className="app-job-context-fields app-job-shell-fields">
         <label className="app-job-context-field job-shell-customer" htmlFor="customer"><span>Customer</span><input aria-invalid={fieldErrors.customer ? true : undefined} disabled={!canEdit || intakeSaving} id="customer" onChange={(event) => update('customer', event.target.value)} placeholder="Not entered" title={fieldErrors.customer || undefined} value={values.customer}/></label>
         <label className="app-job-context-field job-shell-site" htmlFor="siteAddress"><span>Site / Address</span><input aria-invalid={fieldErrors.siteAddress ? true : undefined} disabled={!canEdit || intakeSaving} id="siteAddress" onChange={(event) => update('siteAddress', event.target.value)} placeholder="Not entered" title={fieldErrors.siteAddress || undefined} value={values.siteAddress}/></label>
-        <label className="app-job-context-field job-shell-salesperson" htmlFor="salesperson"><span>Salesperson</span><input disabled={!canEdit || intakeSaving} id="salesperson" onChange={(event) => update('salesperson', event.target.value)} placeholder="Not assigned" value={values.salesperson}/></label>
+        <label className="app-job-context-field job-shell-salesperson" htmlFor="salesperson"><span>Salesperson</span><select disabled={!canEdit || intakeSaving} id="salesperson" onChange={event => update('salesperson', event.target.value)} value={values.salesperson}>
+          <option value="">Not assigned</option>
+          {values.salesperson && !salespersonChoices?.includes(values.salesperson) && <option value={values.salesperson}>{values.salesperson}</option>}
+          {salespersonChoices?.map(name => <option key={name} value={name}>{name}</option>)}
+        </select></label>
         <label className="app-job-context-field job-shell-sales-order" htmlFor="bizTrackSalesOrder"><span>BizTrack Sales Order</span><input aria-invalid={fieldErrors.bizTrackSalesOrder ? true : undefined} disabled={!canEdit || intakeSaving || Boolean(transferReview)} aria-describedby={fieldErrors.bizTrackSalesOrder || salesOrderChecking ? "sales-order-check" : undefined} className={fieldErrors.bizTrackSalesOrder ? "outline outline-2 outline-rose-600" : undefined} id="bizTrackSalesOrder" onBlur={checkSalesOrder} onChange={(event) => update('bizTrackSalesOrder', event.target.value)} placeholder="Optional" title={salesOrderFieldMessage || undefined} value={values.bizTrackSalesOrder}/>{fieldErrors.bizTrackSalesOrder || salesOrderChecking ? <span id="sales-order-check" role="status" className="job-sales-order-message">{salesOrderChecking ? "Checking Sales Order..." : salesOrderFieldMessage}</span> : null}</label>
         <label className="app-job-context-field job-shell-phone" htmlFor="phone"><span>Phone</span><input autoComplete="tel" disabled={!canEdit || intakeSaving} id="phone" onChange={(event) => update('phone', event.target.value)} placeholder="Not entered" type="tel" value={values.phone}/></label>
         <label className="app-job-context-field job-shell-email" htmlFor="email"><span>Email</span><input aria-invalid={fieldErrors.email ? true : undefined} autoComplete="email" disabled={!canEdit || intakeSaving} id="email" onChange={(event) => update('email', event.target.value)} placeholder="Not entered" title={fieldErrors.email || undefined} type="email" value={values.email}/></label>
@@ -446,7 +456,7 @@ export function JobHeaderForm({
         </div> : null}
       </div>
 
-      <div className="mt-3"><DoorLineWorkspace onLineMutation={(mutation) => { pendingIntakeMutation.current = mutation; }} onPersistLines={transferReview ? undefined : persistIntakeLines} savePending={isPending || intakeSaving} lastSavedChange={lastIntakeChange} canEdit={canEdit} hingeColor={values.hingeColor} lifecycleStage={lifecycleStage} lines={lines} onChange={setLines} onHingeColorChange={(value) => update('hingeColor', value)} onUnappliedChange={setHasUnappliedLineChanges}/></div>
+      <div className="mt-3"><DoorLineWorkspace shopTimeRates={shopTimeRates} onLineMutation={(mutation) => { pendingIntakeMutation.current = mutation; }} onPersistLines={transferReview ? undefined : persistIntakeLines} savePending={isPending || intakeSaving} lastSavedChange={lastIntakeChange} canEdit={canEdit} hingeColor={values.hingeColor} lifecycleStage={lifecycleStage} lines={lines} onChange={setLines} onHingeColorChange={(value) => update('hingeColor', value)} onUnappliedChange={setHasUnappliedLineChanges}/></div>
 
       {!inAppShell && message ? <p className={`mt-5 rounded-xl p-3 text-sm ${message.kind === 'success' ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100' : 'bg-rose-50 text-rose-900 dark:bg-rose-950 dark:text-rose-100'}`} role="status">{message.text}</p> : null}
       {!inAppShell ? <div className="job-editor-actions flex flex-wrap gap-1 border-t border-slate-200 py-1.5">{bottomActions}</div> : null}

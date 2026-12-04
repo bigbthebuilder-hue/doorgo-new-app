@@ -1,4 +1,5 @@
 'use client';
+import { CalendarSalespersonField } from '@/components/calendar/CalendarSalespersonField';
 import { PhoneCalendar, isPhoneCalendarViewport, usePhoneCalendar, usePhoneDate } from './calendar/PhoneCalendar';
 import { SavedJobPrint, type SavedPrintRequest } from './jobs/SavedJobPrint';
 import { clampActionCard, centreActionCard } from '@/lib/calendar/action-card-position';
@@ -783,7 +784,7 @@ function QuickAddPicker({canUseCalendar,date,defaultSalesperson,onAwayChanged,on
       <label><span>Find job / Sales Order{kind==='note'?' (optional)':''}</span><input aria-autocomplete="list" aria-controls="calendar-quick-add-job-results" aria-expanded={matches.length>0} onChange={(event)=>{jobSearch.invalidate(!event.target.value.trim());setForm({...form,find:event.target.value,linkedInternalJobId:null});setHighlightedJob(0);}} onKeyDown={(event)=>{if(!matches.length)return;if(event.key==='ArrowDown'){event.preventDefault();setHighlightedJob((value)=>(value+1)%matches.length);}else if(event.key==='ArrowUp'){event.preventDefault();setHighlightedJob((value)=>(value-1+matches.length)%matches.length);}else if(event.key==='Enter'){event.preventDefault();choose(matches[activeJob]);}}} placeholder="Customer, Sales Order, or DoorGo reference" role="combobox" value={form.find}/>{searching&&!matches.length?<small aria-live="polite" role="status">Searching DoorGo Jobs…</small>:null}{matches.length?<div className="calendar-quick-add-results" id="calendar-quick-add-job-results" role="listbox">{matches.map((job,index)=><button aria-selected={index===activeJob} key={job.internalJobId} onClick={()=>choose(job)} role="option" type="button"><strong>{job.customer||'Unnamed'}</strong><span>{job.salesOrder||job.doorGoReference}</span><small>{job.fulfillmentPlan||'Fulfillment unspecified'}</small></button>)}</div>:null}</label>
       {jobSearch.error ? <p role="alert">{jobSearch.error}</p> : null}
       {!searching&&form.find.trim()&&!form.linkedInternalJobId&&!matches.length&&!error&&!jobSearch.error?<p className="calendar-quick-add-empty">No matching DoorGo jobs.</p>:null}
-      {kind==='note'?<label><span>Salesperson</span><input value={form.salesperson} onChange={event=>setForm({...form,salesperson:event.target.value})}/></label>:null}
+      {kind==='note'?<label><span>Salesperson</span><CalendarSalespersonField value={form.salesperson} onChange={salesperson=>setForm({...form,salesperson})}/></label>:null}
       {kind==='note'?<label><span>Details</span><textarea value={form.details} onChange={(event)=>setForm({...form,details:event.target.value})}/></label>:null}{error?<p role="alert">{error}</p>:null}<footer><button disabled={saving} onClick={()=>setKind(null)} type="button">Back</button><button disabled={saving} type="submit">{saving?'Adding…':'Add'}</button></footer></form>}
   </div></div>;
 }

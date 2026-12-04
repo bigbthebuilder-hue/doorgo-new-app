@@ -1,3 +1,5 @@
+import { loadSalesRoster } from '@/lib/manager/sales-staff-server';
+import { loadPublishedShopTime } from '@/lib/jobs/shop-time-server';
 import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/app-shell/AppShell';
 import { ManagerTabbedWorkspace } from '@/components/manager/ManagerTabbedWorkspace';
@@ -26,15 +28,15 @@ export default async function ManagerPage({ searchParams }: { searchParams?: Pro
     const [configResult, exceptionsResult] = await Promise.all([
       client.rpc('load_manager_capacity_configuration'), client.rpc('load_manager_capacity_exceptions', { p_year: year }),
     ]);
-    if (configResult.error) throw new Error(`Failed to load Admin configuration: ${configResult.error.message}`);
-    if (exceptionsResult.error) throw new Error(`Failed to load Admin capacity exceptions: ${exceptionsResult.error.message}`);
-    configuration = configResult.data as ManagerCapacityConfiguration;
-    exceptions = exceptionsResult.data as ManagerCapacityExceptions;
+    configuration = configResult.error ? null : configResult.data as ManagerCapacityConfiguration;
+    exceptions = exceptionsResult.error ? null : exceptionsResult.data as ManagerCapacityExceptions;
   }
+  const shopTime = tabs.settings ? await loadPublishedShopTime() : null;
+  const salesRoster = tabs.settings ? await loadSalesRoster(true) : null;
   const directory = tabs.users ? await loadAdminUsers() : null;
   return <AppShell navigation={buildProtectedAppNavigation(access)} scrollOwner="workspace"><ManagerTabbedWorkspace
     key={`${tabs.users}-${tabs.settings}-${canUse(access, 'users')}`}
-    canEdit={canUse(access, 'settings')} configuration={configuration} exceptions={exceptions}
+    canEdit={canUse(access, 'settings')} configuration={configuration} exceptions={exceptions} shopTime={shopTime} salesRoster={salesRoster}
     usersAccess={tabs.users ? { canEdit: canUse(access, 'users'), callerId: access.user!.id,
       initialUsers: directory?.ok ? directory.users : [], loadError: directory && !directory.ok ? directory.message : undefined,
       defaultLocation: access.profile?.companyLocation ?? null } : undefined}

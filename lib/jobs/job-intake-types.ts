@@ -1,3 +1,4 @@
+import type { DoorLabelSaveRequest } from './door-label-save-contract';
 import type { IntakeChange } from './mobile-intake';
 import type { DoorConstruction } from './construction-contract';
 export type JobLifecycleStage = 'Draft' | 'Confirmed Job';
@@ -251,6 +252,7 @@ export type CreateTransferredJobCommand = {
 };
 
 export type UpdateJobHeaderCommand = {
+  labelChanges?: Pick<DoorLabelSaveRequest, 'lineId' | 'changes'>[];
   internalJobId: string;
   expectedRevision: number;
   actorUserId: string;

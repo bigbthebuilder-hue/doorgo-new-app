@@ -34,7 +34,7 @@ export async function loadShopDateAvailabilityAction(month: string, internalJobI
 
 
 // Opt-in transport fixture only. Other component tests retain their existing failure response.
-type FixtureSave = { input: JobHeaderInput; lines: DoorLineInput[]; expectedRevision?: number; commandId?: string };
+type FixtureSave = { labelChanges?: import('../../lib/jobs/job-intake-types').UpdateJobHeaderCommand['labelChanges']; input: JobHeaderInput; lines: DoorLineInput[]; expectedRevision?: number; commandId?: string };
 export type MobileIntakeFixture = { job: NativeJobAggregate; calls: number; requests: FixtureSave[]; delay?: number; failNext?: boolean; loseResponse?: boolean };
 async function fixtureSave(request: FixtureSave | undefined, create: boolean) {
   const fixture = (globalThis as typeof globalThis & { mobileIntakeFixture?: MobileIntakeFixture }).mobileIntakeFixture;
@@ -43,6 +43,16 @@ async function fixtureSave(request: FixtureSave | undefined, create: boolean) {
   if (fixture.delay) await new Promise(resolve => setTimeout(resolve, fixture.delay));
   if (fixture.failNext) { fixture.failNext = false; return { ok: false as const, message: 'Fixture save failed. Input retained.' }; }
   if (!create && request.expectedRevision !== fixture.job.revision) return { ok: false as const, message: 'Fixture stale revision. Reopen the job.' };
+  // Simulate the transactional RPC's compare-and-set before committing any fixture data.
+  for (const requestChange of request.labelChanges ?? []) {
+    const current = fixture.job.lines.find(line => line.lineId === requestChange.lineId);
+    if (!current) return { ok: false as const, message: 'Fixture stale labels.' };
+    for (const [key, change] of Object.entries(requestChange.changes)) {
+      if (!change) continue;
+      const value = (current as unknown as Record<string, unknown>)[key] ?? (key === 'individualDoorIds' ? [] : null);
+      if (JSON.stringify(value) !== JSON.stringify(change.expected) && JSON.stringify(value) !== JSON.stringify(change.value)) return { ok: false as const, message: 'Fixture stale labels.' };
+    }
+  }
   fixture.job = { ...fixture.job, ...request.input, revision: create ? 1 : fixture.job.revision + 1,
     lines: request.lines.map((line, index) => ({ ...(fixture.job.lines.find(saved => saved.lineId === line.lineId) ?? fixture.job.lines[0]), ...line, lineIndex: index + 1 }) as NativeDoorLine),
   } as NativeJobAggregate;

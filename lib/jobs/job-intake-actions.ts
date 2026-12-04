@@ -146,6 +146,7 @@ export async function createTransferredJobAction(request: {
 }
 
 export async function updateDraftJobAction(request: {
+  labelChanges?: import('./job-intake-types').UpdateJobHeaderCommand['labelChanges'];
   internalJobId: string;
   expectedRevision: number;
   input: JobHeaderInput;

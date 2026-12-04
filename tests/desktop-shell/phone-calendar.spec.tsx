@@ -1,7 +1,8 @@
 import {test,expect} from '@playwright/experimental-ct-react';
 import {PhoneCalendarHarness} from './PhoneCalendarHarness';
 import fs from 'node:fs';
-const out='docs/mc01/screenshots';
+const reviewRoot=process.env.DOORGO_PHONE_REVIEW_ROOT??'docs/mc01';
+const out=reviewRoot+'/screenshots';
 async function jump(page:import('playwright/test').Page,date:string){await page.getByRole('button',{name:/^Choose date:/}).click();await page.getByLabel('Jump to date',{exact:true}).fill(date);}
 test.beforeEach(async({page})=>{await page.route('**/api/calendar/window?*',route=>route.fulfill({status:503,body:'{}'}));});
 for(const [name,width,height,touch] of [['android',360,800,true],['iphone',390,844,true],['phone-landscape',844,390,true],['tablet-portrait',768,1024,true],['tablet-landscape',1024,768,true],['desktop',1440,900,false]] as const){
@@ -9,7 +10,7 @@ for(const [name,width,height,touch] of [['android',360,800,true],['iphone',390,8
  await page.unroute('**/api/calendar/window?*');await page.route('**/api/calendar/window?*',async route=>route.fulfill({json:{board:JSON.parse(await page.getByTestId('phone-board').textContent()??'{}')}}));await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect(page.locator('.calendar-refresh-status')).toHaveAttribute('data-state','current');
  if(width<600 || name==='phone-landscape'){await expect(page.locator('.phone-calendar-tools')).toBeVisible();await expect(page.getByRole('region',{name:'Daily Calendar',exact:true})).toBeVisible();await expect(page.locator('.phone-calendar-row')).toHaveCount(26);expect(await page.locator('.phone-calendar-row').first().evaluate(e=>e.getBoundingClientRect().height)).toBeLessThanOrEqual(44);expect(await page.locator('.phone-calendar [draggable=true]').count()).toBe(0);}else{await expect(page.locator('.calendar-stream')).toBeVisible();}expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);fs.mkdirSync(out,{recursive:true});if(width<600 || name==='phone-landscape') {
  const metrics=await page.locator('.phone-calendar-schedule').evaluate(el=>{const box=el.getBoundingClientRect();return {scheduleTop:box.top,scheduleHeight:box.height,fullyVisibleBookings:[...el.querySelectorAll('.phone-calendar-row')].filter(row=>{const r=row.getBoundingClientRect();return r.top>=box.top&&r.bottom<=box.bottom;}).length};});
- const stage=process.env.MC01_HEADER_STAGE??'after';fs.mkdirSync(`docs/mc01/header-${stage}`,{recursive:true});fs.writeFileSync(`docs/mc01/header-${stage}/${name}.json`,JSON.stringify({viewport:{width,height},...metrics},null,2));await page.screenshot({path:`docs/mc01/header-${stage}/${name}.png`});
+ const stage=process.env.MC01_HEADER_STAGE??'after';fs.mkdirSync(`${reviewRoot}/header-${stage}`,{recursive:true});fs.writeFileSync(`${reviewRoot}/header-${stage}/${name}.json`,JSON.stringify({viewport:{width,height},...metrics},null,2));await page.screenshot({path:`${reviewRoot}/header-${stage}/${name}.png`});
  }
  await page.screenshot({path:`${out}/${name}.png`});});
 }

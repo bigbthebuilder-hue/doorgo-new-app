@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import type { AppNavigationItem } from '@/lib/app-shell/navigation';
+import { PhoneNavigationProvider } from './PhoneNavigation';
 import { DesktopNav } from './DesktopNav';
 import { UnsavedChangesProvider } from './UnsavedChangesGuard';
 
@@ -16,7 +17,7 @@ export function AppShell({ children, navigation, topBar, bottomBar, scrollOwner,
   hasBottomBar?: boolean;
 }) {
   return (
-    <UnsavedChangesProvider><div className="app-shell">
+    <UnsavedChangesProvider><div className="app-shell"><PhoneNavigationProvider items={navigation}>
       <aside className="app-shell-sidebar">
         <div className="app-shell-brand" title="DoorGo · Door Shop Operations">
           <Image className="app-shell-brand-mark" src="/brand/v2/doorgo-internal-256.png" alt="DoorGo" width={44} height={44} unoptimized priority />
@@ -28,6 +29,6 @@ export function AppShell({ children, navigation, topBar, bottomBar, scrollOwner,
         {children}
         {bottomBar}
       </main>
-    </div></UnsavedChangesProvider>
+    </PhoneNavigationProvider></div></UnsavedChangesProvider>
   );
 }

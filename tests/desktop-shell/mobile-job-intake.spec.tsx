@@ -11,7 +11,7 @@ for (const width of [360, 412]) {
     const job = mobileIntakeJob();
     await page.evaluate(job => { (globalThis as FixtureGlobal).mobileIntakeFixture = { job, calls: 0, requests: [], delay: 700 }; }, job);
     const component = await mount(<MobileJobIntakeHarness job={job}/>);
-    await expect(component.getByText('Standing Bear', { exact: true })).toBeVisible();
+    await expect(component.getByText('1962955 · Standing Bear', { exact: true })).toBeVisible();
     await expect(component.locator('#phone')).not.toBeVisible();
     await component.getByRole('button', { name: /Job details/ }).click();
     await expect(component.locator('#phone')).toBeVisible();
@@ -22,16 +22,18 @@ for (const width of [360, 412]) {
     expect(bounds!.height).toBeGreaterThanOrEqual(44);
     expect(bounds!.width).toBeGreaterThanOrEqual(44);
     await plus.click();
-    await plus.dispatchEvent('click');
+    const add = component.getByRole('dialog').getByRole('button', { name: 'Add a door', exact: true });
+    await add.click();
+    await add.dispatchEvent('click');
     await expect(component.locator('[data-last-saved="true"]')).toHaveCount(0);
     await expect(plus).toBeDisabled();
     await expect(component.locator('.mobile-last-saved')).toContainText('Quantity updated: 2 → 3');
     expect(await page.evaluate(() => (globalThis as FixtureGlobal).mobileIntakeFixture.calls)).toBe(1);
     await page.screenshot({ path: test.info().outputPath('mobile-door-list.png'), fullPage: true });
     const saved = await page.evaluate(() => (globalThis as FixtureGlobal).mobileIntakeFixture.job);
-    expect(saved.lines.map(line => line.doorId)).toEqual(['A', 'B']);
+    expect(saved.lines.map(line => line.doorId)).toEqual([null, 'B']);
     expect(saved.shopHours).toBe(calculateJ2AShopHours(saved.lines).shopHours);
-    expect(saved.lines[0].individualDoorIds).toEqual(['A-1', 'A-2', 'Retained']);
+    expect(saved.lines[0].individualDoorIds).toEqual(['A-1', 'A-2', '', 'Retained']);
     await component.unmount();
     const reopened = await mount(<MobileJobIntakeHarness job={saved}/>);
     await expect(reopened.locator('.mobile-last-saved')).toContainText('2 → 3');
@@ -56,9 +58,8 @@ test('failed Add Door keeps the input and stable identity, then saves and resets
   const idPosition = await pane.getByRole('textbox', { name: 'Door ID', exact: true }).boundingBox();
   const typePosition = await pane.getByRole('textbox', { name: 'Door Type', exact: true }).boundingBox();
   expect(idPosition!.y).toBeLessThan(typePosition!.y);
-  await expect(pane.getByRole('combobox', { name: 'Jamb Width', exact: true })).not.toBeVisible();
+  await expect(pane.getByRole('combobox', { name: 'Jamb Width', exact: true })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('mobile-add-door.png'), fullPage: true });
-  await pane.locator('summary').filter({ hasText: /^Jamb/ }).click();
   await expect(pane.getByRole('combobox', { name: 'Jamb Width', exact: true })).toBeVisible();
   await pane.getByRole('button', { name: 'Add Door & Next', exact: true }).click();
   await expect(component.getByText('Fixture save failed. Input retained.', { exact: true })).toBeVisible();
@@ -130,7 +131,7 @@ test('phone duplication saves a distinct line, keeps ordering and preserves exis
   const saved = await page.evaluate(() => (globalThis as FixtureGlobal).mobileIntakeFixture.job);
   expect(saved.lines.map(line => line.doorId)).toEqual(['A', 'B', 'B', 'A']);
   expect(new Set(saved.lines.map(line => line.lineId)).size).toBe(4);
-  expect(saved.lines[3].individualDoorIds).toEqual(['A-1', 'A-2', 'Retained']);
+  expect(saved.lines[3].individualDoorIds).toEqual(['A-1', 'A-2', '', 'Retained']);
   expect(saved.lines[3].prepSource).toBe('manual');
 });
 

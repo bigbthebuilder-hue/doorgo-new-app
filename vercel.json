@@ -1,1 +1,9 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","git":{"deploymentEnabled":{"development/doorgo-test-environment":false}}}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "development/doorgo-test-environment": false,
+      "development/doorgo-shop-time": false
+    }
+  }
+}

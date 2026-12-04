@@ -50,7 +50,7 @@ $production = Invoke-DoorGoVercelJson -Arguments @('api','/v13/deployments/doorg
 if ($production.projectId -cne $ProjectId -or $production.target -cne 'production' -or $production.readyState -cne 'READY') { throw 'Production baseline could not be verified.' }
 $productionSha = $production.meta.githubCommitSha
 if (!$productionSha -and $production.gitSource) { $productionSha = $production.gitSource.sha }
-if ($productionSha -cne 'abd9ed1e0e1eb7695a91af53c676b01e89046719') { throw 'Production has moved from the reviewed baseline. Stop for review; do not deploy.' }
+if ($productionSha -cne '663d051c7f1a30ac73910380b70bdb6ee43d4940') { throw 'Production has moved from the reviewed baseline. Stop for review; do not deploy.' }
 $all = Invoke-DoorGoVercelJson -Arguments @('api',("/v10/projects/{0}/env?decrypt=false" -f $ProjectId),'--scope',$Scope)
 if ($null -eq $all.envs) { throw 'Unexpected environment-variable response shape.' }
 $rows = @($all.envs)
@@ -73,10 +73,17 @@ $report = [ordered]@{
 $folder = Join-Path $Root '.vercel'
 if (!(Test-Path $folder)) { New-Item -ItemType Directory -Path $folder | Out-Null }
 $baseline = Join-Path $folder 'doorgo-readonly-baseline.json'
+$advanceProductionBaseline = $false
 if ($Compare) {
     if (!(Test-Path $baseline)) { throw 'Initial read-only baseline is missing.' }
     $before = Get-Content -Raw $baseline | ConvertFrom-Json
-    if ($before.projectId -cne $ProjectId -or $before.productionCommit -cne $productionSha -or $before.productionDeployment -cne $production.id -or $before.protectedEnvironmentDigest -cne $protectedDigest -or $before.deploymentProtectionDigest -cne $protectionDigest) { throw 'Production, another environment scope, or protection settings changed. Stop for review.' }
+    if ($before.projectId -cne $ProjectId -or $before.protectedEnvironmentDigest -cne $protectedDigest -or $before.deploymentProtectionDigest -cne $protectionDigest) { throw 'Another environment scope or protection settings changed. Stop for review.' }
+    if ($before.productionCommit -cne $productionSha -or $before.productionDeployment -cne $production.id) {
+        # One reviewed Production transition for the accepted job-line consolidation release.
+        $advanceProductionBaseline = $before.productionCommit -ceq 'abd9ed1e0e1eb7695a91af53c676b01e89046719' -and
+            $productionSha -ceq '663d051c7f1a30ac73910380b70bdb6ee43d4940' -and $production.id -ceq 'dpl_8tk3Kyu1fBwNs1BZwufYPxvWaEJT'
+        if (!$advanceProductionBaseline) { throw 'Production deployment differs from the reviewed baseline. Stop for review.' }
+    }
 } elseif (Test-Path $baseline) {
     throw 'Read-only baseline already exists. Use -Compare; do not overwrite it.'
 } else {
@@ -88,6 +95,10 @@ if ($RequireTestVariables) {
         if ($match.Count -ne 1 -or @($match[0].target).Count -ne 1 -or $match[0].target[0] -cne 'preview') { throw "Missing, duplicate or mixed-target branch variable: $name" }
     }
     if ($project.autoExposeSystemEnvs -eq $false) { throw 'System deployment identity variables are disabled. Stop; do not spoof them.' }
+}
+if ($advanceProductionBaseline) {
+    [IO.File]::WriteAllText($baseline,($report | ConvertTo-Json -Depth 20),[Text.UTF8Encoding]::new($false))
+    Write-Host 'Local baseline advanced to the verified job-line consolidation release.'
 }
 Write-Host 'READ-ONLY CHECKS PASSED. No hosted settings, data or deployments changed.'
 Write-Host "Project: $($project.name) | $ProjectId | $TeamId"

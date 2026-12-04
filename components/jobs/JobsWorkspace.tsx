@@ -31,7 +31,7 @@ export function JobsWorkspace({ jobs, navigation, canCreate, currentSalesperson 
             {salespeople.map(name => <option key={salespersonKey(name)} value={salespersonKey(name)}>{name}</option>)}
           </select>
         </label></>}
-      actions={canCreate ? <><Link className="app-button app-button-secondary" href="/jobs/import">Import Legacy Job</Link><Link className="app-button app-button-primary" href="/jobs/new">New Job</Link></> : null}
+      actions={canCreate ? <Link className="app-button app-button-primary" href="/jobs/new">New Job</Link> : null}
     />}
   >
     <div className="app-workspace app-workspace-fluid app-workspace-region"><JobsList filter={filter} jobs={jobs} salesperson={salesperson}/></div>

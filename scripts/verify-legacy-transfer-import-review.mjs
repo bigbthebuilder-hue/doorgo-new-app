@@ -21,10 +21,9 @@ const browserTest = read('tests/legacy-transfer-import-browser/legacy-transfer-r
 const glassBrowserTest = read('tests/legacy-transfer-import-browser/imported-glass-builder.spec.tsx');
 
 assert.match(jobs, /<JobsWorkspace/);
-assert.match(jobsWorkspace, /href="\/jobs\/import"[^>]*>Import Legacy Job/);
-assert.match(page, /canUse\(access, 'jobs'\)[\s\S]*redirect\('\/account'\)/);
-assert.doesNotMatch(page, /<AppShell/, 'state-aware shell ownership must remain with the client import flow');
-assert.match(page, /inAppShell navigation=\{buildProtectedAppNavigation\(access\)\}/);
+assert.doesNotMatch(jobsWorkspace, /href="\/jobs\/import"/);
+assert.match(page, /redirect\('\/jobs'\)/);
+assert.doesNotMatch(page, /LegacyJobImportReview/);
 assert.match(review, /review[\s\S]*<LegacyJobImportShell editorActive/);
 assert.match(importShell, /editorActive \? 'workspace' : 'main'/);
 assert.match(importShell, /hasBottomBar=\{editorActive\}[\s\S]*hasTopBar=\{editorActive\}/);

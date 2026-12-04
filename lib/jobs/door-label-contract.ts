@@ -46,7 +46,7 @@ const escape = (value: string) => value.replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[character]!);
 
-function labelHtml(job: NativeJobAggregate, line: NativeDoorLine, doorId: string, omitNotes: boolean, copy: number) {
+function labelHtml(job: NativeJobAggregate, line: NativeDoorLine, doorId: string, omitNotes: boolean, copy: number, orderHeading: string) {
   const code = line.productCode ?? '';
   const slab = line.doorSlabSku ?? '';
   const joined = (values: (string | null | undefined)[]) => values.filter(value => value?.trim()).join(' · ');
@@ -66,7 +66,7 @@ function labelHtml(job: NativeJobAggregate, line: NativeDoorLine, doorId: string
       barcode.bars.map(({ x, width }) => '<rect x="' + x + '" width="' + width + '" height="135"/>').join('') + '</svg>' +
       '<div class="barcode-value">' + escape(value) + '</div></div>';
   };
-  return '<article data-copy="' + copy + '" data-line="' + line.lineIndex + '"><section><header><h1>SO# ' + escape(job.bizTrackSalesOrder ?? '') + '</h1><h2>' + escape(job.customer ?? '') +
+  return '<article data-copy="' + copy + '" data-line="' + line.lineIndex + '"><section><header><h1>' + escape(orderHeading) + '</h1><h2>' + escape(job.customer ?? '') +
     '</h2></header><div class="details">' + (job.siteAddress?.trim() ? '<p class="address">' + escape(job.siteAddress) + '</p>' : '') +
     fields.map(([name, value]) => '<p class="' + name + '"' + (name === 'door-id' ? ' aria-label="Door ID"' : '') + '><span>' + escape(value!) + '</span></p>').join('') + '</div>' +
     (code || slab ? '<footer' + (code && slab ? ' class="dual-barcode"' : '') + '>' + (code ? barcodeHtml(code) : '') + (slab ? barcodeHtml(slab) : '') + '</footer>' : '') + '</section></article>';
@@ -200,7 +200,11 @@ const labelLayoutScript = String.raw`(function layoutDoorLabels() {
 export function prepareDoorLabels(job: NativeJobAggregate, selection: LabelSelection, omitNotes: boolean) {
   const selected = job.lines.filter((line) => line.lineStatus === 'Active' && selection[line.lineId]?.selected);
   const count = selected.reduce((sum, line) => sum + Number(selection[line.lineId].quantity), 0);
-  if (!job.bizTrackSalesOrder?.trim() || !job.customer?.trim()) return { error: 'A sales order number and customer name are required.' };
+  const salesOrder = job.bizTrackSalesOrder?.trim();
+  const jobReference = job.doorGoReference?.trim();
+  if (!job.customer?.trim()) return { error: 'A customer name is required.' };
+  const orderHeading = salesOrder ? 'SO# ' + salesOrder : jobReference;
+  if (!orderHeading) return { error: 'A sales order or saved DoorGo reference is required.' };
   if (!selected.length) return { error: 'Select at least one door line.' };
   if (selected.some((line) => !/^[0-9]+$/.test(selection[line.lineId].quantity) || Number(selection[line.lineId].quantity) < 1) || count > MAX_LABEL_BATCH) {
     return { error: 'Enter a whole number of labels per selected line, with at most ' + MAX_LABEL_BATCH + ' labels per batch.' };
@@ -211,7 +215,7 @@ export function prepareDoorLabels(job: NativeJobAggregate, selection: LabelSelec
   if (invalid) return { error: 'Line ' + invalid.lineIndex + ' has a product code that cannot fit in Code 128 or contains unsupported characters. Edit the code or deselect that line.' };
   const labels = selected.flatMap((line) => {
     const { quantity, doorIds } = selection[line.lineId];
-    return Array.from({ length: Number(quantity) }, (_, copy) => labelHtml(job, line, doorIds[copy]?.trim() || line.individualDoorIds?.[copy]?.trim() || line.doorId || '', omitNotes, copy + 1));
+    return Array.from({ length: Number(quantity) }, (_, copy) => labelHtml(job, line, doorIds[copy]?.trim() || line.individualDoorIds?.[copy]?.trim() || line.doorId || '', omitNotes, copy + 1, orderHeading));
   });
   return { count, html: '<!doctype html><html lang="en"><meta charset="utf-8"><title>Door Labels</title><style>' +
     '@page{size:4in 6in;margin:0}*{box-sizing:border-box}body{margin:0;background:#ddd;color:#000;font:16pt/1.18 Arial,sans-serif}' +

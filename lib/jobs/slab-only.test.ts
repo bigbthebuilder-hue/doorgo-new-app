@@ -20,12 +20,22 @@ for (const mode of ['Interior', 'Exterior'] as const) {
   assert.equal(preparationDisplay(slab), 'MTM — Machine to Match');
   const group = createWorkOrderRowGroup(slab, null);
   assert.match(group.primaryRow.cells.configuration, /SLAB ONLY/);
-  assert.equal(group.primaryRow.cells.drill, 'MTM — Machine to Match');
+  assert.equal(group.primaryRow.cells.drill, '');
+  assert.equal(group.primaryRow.cells.notesGlass, 'MTM — Machine to Match | Match supplied slab');
   for (const field of ['hinge', 'swing', 'jamb', 'sill', 'weatherstrip'] as const) assert.equal(group.primaryRow.cells[field], '');
   assert.deepEqual(group.detailRows, []); assert.equal(group.primaryRow.status, 'Complete');
   const explicit = normalized({ ...slab, slabDrilling: mode === 'Exterior' ? 'STD' : 'YES', hand: 'RH', height: `8'0"` });
   assert.equal(explicit.prep, 'MTM'); assert.match(preparationDisplay(explicit), mode === 'Exterior' ? /Double drilled/ : /Single drilled/);
-  assert.equal(createWorkOrderRowGroup(explicit, null).primaryRow.cells.swing, 'RH');
+  const explicitCells = createWorkOrderRowGroup(explicit, null).primaryRow.cells;
+  assert.equal(explicitCells.swing, 'RH');
+  assert.equal(explicitCells.drill, mode === 'Exterior' ? 'Double drilled' : 'Single drilled');
+  assert.equal(explicitCells.notesGlass, 'MTM — Machine to Match | Match supplied slab');
+  if (mode === 'Exterior') {
+    const multipoint = normalized({ ...slab, prep: 'MULTI', slabDrilling: null });
+    const cells = createWorkOrderRowGroup(multipoint, null).primaryRow.cells;
+    assert.equal(cells.drill, 'Multipoint');
+    assert.equal(cells.notesGlass, 'Match supplied slab');
+  }
   const restored = normalized(changeSupplyType(normalized({ ...slab, notes: 'Edited', qty: 3 }), 'prehung'));
   for (const key of ['jambWidth','jambType','hingeType','sill','hand','prep','prepSource','doorThickness','doorSlabSku','doorId','productCode'] as const) assert.equal(restored[key], frame[key], key);
   assert.equal(normalized(changeSupplyType(restored, 'slab-only')).prep, 'MTM');

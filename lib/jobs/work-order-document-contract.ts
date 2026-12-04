@@ -1,4 +1,4 @@
-import { isSlabOnly, preparationDisplay } from './slab-only-contract';
+import { drillingDisplay, isSlabOnly } from './slab-only-contract';
 import { customSlabAxis } from './slab-sizing-contract';
 import { missingDoorFieldMessage } from './status-presentation';
 import { sillChoice } from './construction-contract';
@@ -291,6 +291,7 @@ export function formatWorkOrderNotesGlass(value: string): string {
 
 function notesGlass(line: NativeDoorLine, status: WorkOrderPresentationStatus, reasons: string[]): string {
   const values = text(line.notes).split(/\r?\n/).map(text).filter(Boolean);
+  if (isSlabOnly(line) && line.prep === 'MTM') values.unshift('MTM — Machine to Match');
   if (status === 'Glass Detail Needed') values.push('DETAILS NEEDED');
   else if (status === 'Blocked') values.push('BLOCKED: ' + reasons.join(' | '));
   else if (line.glassUnits.length && !values.some((value) => /glass/i.test(value))) values.push('Glass');
@@ -338,7 +339,7 @@ export function createWorkOrderRowGroup(line: NativeDoorLine, hingeColor: string
       cells: {
         quantity: String(outputLine.qty), configuration: [isSlabOnly(outputLine) ? 'SLAB ONLY' : '', text(outputLine.config)].filter(Boolean).join(' / '), size: doorSizeDisplay(outputLine),
         thickness: text(outputLine.doorThickness) || (outputLine.mode === 'Interior' ? '1-3/8' : '1-3/4'),
-        doorType: text(outputLine.doorType), drill: isSlabOnly(outputLine) ? preparationDisplay(outputLine) : prepDisplay(outputLine.prep), hinge: isSlabOnly(outputLine) ? '' : workOrderHingeDisplay({ ...outputLine, hingeColor }),
+        doorType: text(outputLine.doorType), drill: isSlabOnly(outputLine) ? drillingDisplay(outputLine.prep === 'MTM' ? outputLine.slabDrilling : outputLine.prep) : prepDisplay(outputLine.prep), hinge: isSlabOnly(outputLine) ? '' : workOrderHingeDisplay({ ...outputLine, hingeColor }),
         swing: !isSlabOnly(outputLine) && isNoJamb(outputLine) ? '' : text(outputLine.hand), jamb: jambDisplay(outputLine), sill: isSlabOnly(outputLine) || isNoJamb(outputLine) || (outputLine.mode === 'Interior' && sillChoice(outputLine) === 'NONE') ? '' : sillChoice(outputLine),
         weatherstrip: isSlabOnly(outputLine) ? '' : text(outputLine.weatherstrip), notesGlass: notesGlass(outputLine, status, details.filter((row) => row.kind === 'blocker' || row.kind === 'warning').flatMap((row) => row.lines)),
       },

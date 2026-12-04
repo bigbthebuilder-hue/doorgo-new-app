@@ -36,7 +36,7 @@ export function pendingDoorLabelSaves(job: NativeJobAggregate, lines: DoorLineIn
   return requests;
 }
 
-// The existing Save button can persist labels without invoking the aggregate save.
+// Detect manufacturing/header changes independently of inline label metadata.
 export function jobSpecificationSnapshot(snapshot: string): string {
   const parsed = JSON.parse(snapshot);
   parsed.lines = parsed.lines.map((line: DoorLineInput) => {

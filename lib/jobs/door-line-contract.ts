@@ -1,3 +1,4 @@
+import { combineDoorIds, canCombineDoorIds } from './individual-door-ids';
 import { unitTBarControl, withUnitTBarControl } from './unit-tbar-contract';
 import { usesInteriorBottomGap, gapUnderDoor } from './interior-ro-sizing';
 import { isSlabOnly, SLAB_DRILLING } from './slab-only-contract';
@@ -84,7 +85,7 @@ export function parseDoorInches(value: unknown): number {
 }
 
 export function prepChoices(mode: DoorLineMode, config: string): readonly string[] {
-  if (mode === 'Exterior') return ['STD', 'SINGLE', 'MULTI'];
+  if (mode === 'Exterior') return hasDoubleDoorCore(config) ? ['NO', 'STD', 'SINGLE', 'MULTI'] : ['STD', 'SINGLE', 'MULTI'];
   if (config === 'D') return ['YES', 'NO'];
   if (config === 'DD') return ['NO', 'BOTH'];
   if (config === 'PKT') return PKT_PREPS;
@@ -103,6 +104,7 @@ export function prepAfterHeightChange(
   const current = String(currentPrep ?? '');
   // Missing provenance is historical/manual, never permission to reinterpret a saved choice.
   if (source !== 'automatic') return current;
+  if (hasDoubleDoorCore(config) && current === 'NO') return 'NO';
   if (mode === 'Exterior') {
     const height = parseStoredShopDimension(nextHeight);
     return height.ok && Math.abs(height.inches - 96) < 0.001 ? 'MULTI' : 'STD';
@@ -350,7 +352,7 @@ const DEPLOYED_MERGE_FIELDS = [
 
 export function doorLineEquivalenceKey(line: DoorLineInput): string {
   const comparable: Record<string, string> = {};
-  for (const field of DEPLOYED_MERGE_FIELDS) comparable[field] = String(line[field] ?? '').trim();
+  for (const field of DEPLOYED_MERGE_FIELDS) comparable[field] = typeof line[field] === 'object' && line[field] !== null ? JSON.stringify(line[field]) : String(line[field] ?? '').trim();
   const parsedConfig = parseGlassUnitConfiguration(line.config);
   if (parsedConfig.ok) comparable.config = parsedConfig.canonicalConfig;
   const bottomGap = gapUnderDoor(line.gapUnderDoor);
@@ -358,10 +360,8 @@ export function doorLineEquivalenceKey(line: DoorLineInput): string {
     ...comparable,
     gapUnderDoor: bottomGap.ok ? bottomGap.formatted : String(line.gapUnderDoor ?? ''),
     supplyType: line.supplyType ?? 'prehung', slabDrilling: line.slabDrilling ?? '', framePreparation: line.framePreparation ?? null, slabPreparation: line.slabPreparation ?? null,
-    individualIdentity: line.individualDoorIds?.some(Boolean) ? line.lineId : null,
     unitTBarControl: unitTBarControl(line),
     prepSource: line.prepSource === 'automatic' ? 'automatic' : 'manual',
-    doorId: text(line.doorId) ?? '',
     productCode: line.productCode ?? '',
     doorSlabSku: line.doorSlabSku ?? '',
     construction: normalizeConstruction(line.construction),
@@ -375,19 +375,21 @@ export function doorLineEquivalenceKey(line: DoorLineInput): string {
   });
 }
 
-export function mergeEquivalentActiveLines(lines: NativeDoorLine[]): {
-  lines: NativeDoorLine[];
+export function mergeEquivalentActiveLines<T extends DoorLineInput>(lines: readonly T[]): {
+  lines: T[];
   mergedCount: number;
 } {
   const result = lines.map((line) => structuredClone(line));
-  const keepers = new Map<string, NativeDoorLine>();
+  const keepers = new Map<string, T>();
   let mergedCount = 0;
-  for (const line of result.filter((item) => item.lineStatus === 'Active').sort((a, b) => a.lineIndex - b.lineIndex)) {
+  for (const line of result.filter((item) => (item.lineStatus ?? 'Active') === 'Active').sort((a, b) => (a.lineIndex ?? 0) - (b.lineIndex ?? 0))) {
     const key = doorLineEquivalenceKey(line);
     const keeper = keepers.get(key);
-    if (!keeper) keepers.set(key, line);
+    if (!keeper || !canCombineDoorIds(keeper, line)) keepers.set(key, line);
     else {
-      keeper.qty += line.qty;
+      keeper.individualDoorIds = combineDoorIds(keeper, line);
+      keeper.doorId = null;
+      keeper.qty = Number(keeper.qty) + Number(line.qty);
       keeper.includeDiagramOnWorkOrder = keeper.includeDiagramOnWorkOrder !== false || line.includeDiagramOnWorkOrder !== false;
       line.lineStatus = 'Merged';
       mergedCount += 1;

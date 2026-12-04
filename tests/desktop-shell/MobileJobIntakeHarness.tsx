@@ -1,3 +1,4 @@
+import type { AppNavigationItem } from '../../lib/app-shell/navigation';
 import { AppShell } from '../../components/app-shell/AppShell';
 import { JobHeaderForm } from '../../components/jobs/JobHeaderForm';
 import { defaultDoorLine } from '../../lib/jobs/door-line-contract';
@@ -15,6 +16,6 @@ export function mobileIntakeJob(): NativeJobAggregate {
     poNumbers: [], createdByUserId: 'fixture', updatedByUserId: 'fixture', createdAt: '2026-11-19T00:00:00Z', updatedAt: '2026-11-19T00:00:00Z', origin: 'native',
   } as NativeJobAggregate;
 }
-export function MobileJobIntakeHarness({ job, canEdit = true }: { job: NativeJobAggregate | null; canEdit?: boolean }) {
-  return <AppShell hasBottomBar hasTopBar navigation={[]} scrollOwner="workspace"><JobHeaderForm initialJob={job} initialDraft={job ? undefined : { header: { customer: 'Standing Bear' }, lines: [] }} canEdit={canEdit} defaultSalesperson="Fixture" inAppShell/></AppShell>;
+export function MobileJobIntakeHarness({ job, canEdit = true, navigation = [] }: { job: NativeJobAggregate | null; canEdit?: boolean; navigation?: AppNavigationItem[] }) {
+  return <AppShell hasBottomBar hasTopBar navigation={navigation} scrollOwner="workspace"><JobHeaderForm initialJob={job} initialDraft={job ? undefined : { header: { customer: 'Standing Bear' }, lines: [] }} canEdit={canEdit} defaultSalesperson="Fixture" inAppShell/></AppShell>;
 }

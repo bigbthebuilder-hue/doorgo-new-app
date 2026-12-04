@@ -20,7 +20,7 @@ export function DimensionInput({ different, label, required = false, value, erro
     {label}{required ? ' *' : ''}
     <span className="relative block">
       <input data-comparison-different={different || undefined} aria-invalid={Boolean(error)} aria-describedby={helpId}
-        aria-label={inputLabel ?? `${label}, inches`} inputMode="decimal" placeholder="54 or 54 1/2"
+        aria-label={inputLabel ?? `${label}, inches`} enterKeyHint="done" inputMode="decimal" placeholder="54 or 54 1/2"
         className="min-h-9 w-full rounded-md border border-slate-300 bg-white px-2 pr-9 font-mono text-sm dark:border-slate-600 dark:bg-slate-950"
         onChange={(event) => onValue(event.target.value)} onBlur={onBlur} onKeyDown={onKeyDown} value={value}/>
       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-base font-bold">&quot;</span>

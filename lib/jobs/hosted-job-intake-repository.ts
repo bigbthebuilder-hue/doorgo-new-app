@@ -195,7 +195,7 @@ export function createHostedJobIntakeRepository(options:HostedRepositoryOptions)
     async update(command:UpdateJobHeaderCommand){
       const lines=command.lines??(await this.findById(command.internalJobId))?.lines;
       if(!lines)throw new JobIntakeFailure('not_found','The requested job was not found.');
-      return aggregate(await call('dg_update_native_job',{p_internal_job_id:command.internalJobId,p_expected_revision:command.expectedRevision,p_header:headerPayload(command.input),p_lines:lines.map(linePayload)}));
+      return aggregate(await call(command.labelChanges?.length ? 'dg_update_native_job_with_labels' : 'dg_update_native_job',{p_internal_job_id:command.internalJobId,p_expected_revision:command.expectedRevision,p_header:headerPayload(command.input),p_lines:lines.map(linePayload),...(command.labelChanges?.length ? {p_label_changes:command.labelChanges} : {})}));
     },
     async archive(command:ArchiveJobCommand){return aggregate(await call('dg_archive_native_job',{p_internal_job_id:command.internalJobId,p_expected_revision:command.expectedRevision,p_reason:command.reason}));},
     async deletePermanently(command){

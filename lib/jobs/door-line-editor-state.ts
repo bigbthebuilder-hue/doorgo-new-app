@@ -89,3 +89,16 @@ export function duplicateDoorLine(line: DoorLineInput, newLineId: string, lineIn
     glassCalcStatus: line.glassCalcStatus === 'Manual Override' ? 'Warning' : line.glassCalcStatus,
   };
 }
+
+// Configuration selection is intentional; subsequent prep selections remain manual.
+export function preparationForConfiguration(line: DoorLineInput, config: string): Pick<DoorLineInput, 'prep' | 'prepSource'> {
+  if (line.supplyType === 'slab-only') return { prep: line.prep, prepSource: line.prepSource };
+  const single = line.config === 'D' || (isGlassConfiguration(line.config) && !hasDoubleDoorCore(line.config));
+  const nextSingle = config === 'D' || (isGlassConfiguration(config) && !hasDoubleDoorCore(config));
+  if (single && hasDoubleDoorCore(config)) return { prep: 'NO', prepSource: 'automatic' };
+  if (hasDoubleDoorCore(line.config) && nextSingle) {
+    const mode = line.mode === 'Interior' ? 'Interior' : 'Exterior';
+    return { prep: prepAfterHeightChange(mode, config, '', line.height, 'automatic'), prepSource: 'automatic' };
+  }
+  return { prep: prepAfterHeightChange(line.mode === 'Interior' ? 'Interior' : 'Exterior', config, line.prepSource === 'automatic' ? '' : line.prep, line.height, line.prepSource), prepSource: line.prepSource };
+}

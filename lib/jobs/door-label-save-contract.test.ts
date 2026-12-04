@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { doorLabelValues, jobSpecificationSnapshot, mergeSavedDoorLabels, pendingDoorLabelSaves, retainPendingDoorLabelEdits } from './door-label-save-contract';
-import { doorLineEquivalenceKey } from './door-line-contract';
+import { doorLineEquivalenceKey, defaultDoorLine, mergeEquivalentActiveLines } from './door-line-contract';
 import { saveHostedDoorLineLabels } from './hosted-job-intake-repository';
 import type { NativeJobAggregate } from './job-intake-types';
 
@@ -64,6 +64,19 @@ async function main() {
     assert.equal((args!.p_changes as typeof skuRequest.changes).doorSlabSku!.value, longSku);
     return { data: true, error: null };
   } }, skuRequest);
+  // Final consolidation must not mistake its newly combined IDs for user typing.
+  const original = [
+    {...defaultDoorLine('Interior'),lineId:'1',lineIndex:1,qty:1,productCode:'A',individualDoorIds:['A','Old A']},
+    {...defaultDoorLine('Interior'),lineId:'2',lineIndex:2,qty:1,productCode:'B',individualDoorIds:['B','Old B']},
+  ];
+  const working = original.map(line=>({...line,productCode:'A'}));
+  const final = mergeEquivalentActiveLines(working).lines;
+  assert.equal(final[0].qty,2); assert.equal(final[1].lineStatus,'Merged');
+  assert.deepEqual(final[0].individualDoorIds,['A','B','Old A','Old B']);
+  assert.deepEqual(retainPendingDoorLabelEdits(final,working,working),final);
+  const finalRequests = pendingDoorLabelSaves({internalJobId,lines:original} as NativeJobAggregate,final);
+  assert.equal(finalRequests.length,2);
+  assert.deepEqual(finalRequests[0].changes.individualDoorIds,{expected:['A','Old A'],value:['A','B','Old A','Old B']});
   console.log('Door label save contract and adapter tests passed');
 }
 void main();

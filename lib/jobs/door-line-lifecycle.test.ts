@@ -57,7 +57,7 @@ const source = readFileSync('components/jobs/DoorLineWorkspace.tsx', 'utf8');
 assert.match(source, /if \(isSameDoorMode\(editor, nextMode\)\) return;\s*if \(!confirmsGlassDiscard\(\)\) return;/);
 assert.match(source, /newIntakeDoor\(newDoorSession, lines\)/);
 assert.match(source, /newIntakeDoor\(nextSession, nextLines\)/);
-assert.match(source, /replaceDoorLineById\(lines, editingLineId, saved\)/);
+assert.match(source, /replaceDoorLineById\(lines, editingLineId(?: as string)?, saved\)/);
 const blank = newIntakeDoor(session, []);
 assert.deepEqual(blank, { qty: 1, notes: '' });
 assert.equal(rememberNewDoor(session, blank, null), session);

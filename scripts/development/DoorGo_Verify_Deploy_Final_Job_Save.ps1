@@ -27,8 +27,7 @@ if ((git rev-parse HEAD).Trim() -cne $Head -or (git status --porcelain)) { throw
 if ($LASTEXITCODE -ne 0) { throw 'Final isolation verification failed. Nothing deployed.' }
 $DeployOutput = @(& npx.cmd --yes vercel@68.0.0 deploy . --environment preview --project prj_SQaNq0iIXyiBrnoX5HFgbDNGZCqR --scope bigbthebuilder-hues-projects --meta "githubCommitRef=$ExpectedBranch" --meta "githubCommitSha=$Head" --yes)
 if ($LASTEXITCODE -ne 0) { throw 'Preview deployment failed. Do not change identity guards or Production.' }
-$PreviewUrls = @($DeployOutput | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^https://doorgo-new-[a-z0-9]+-bigbthebuilder-hues-projects\.vercel\.app/?
- } | Sort-Object -Unique)
+$PreviewUrls = @($DeployOutput | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '\Ahttps://doorgo-new-[a-z0-9]+-bigbthebuilder-hues-projects\.vercel\.app/?\z' } | Sort-Object -Unique)
 if ($PreviewUrls.Count -ne 1) { throw 'No unique Test Preview URL was returned. No alias changed.' }
 $TestHost = 'doorgo-test-bigbthebuilder-hues-projects.vercel.app'
 & npx.cmd --yes vercel@68.0.0 alias set $PreviewUrls[0] $TestHost --scope bigbthebuilder-hues-projects

@@ -16,6 +16,9 @@ export const SHOP_TIME_ITEMS = {
   ripJamb: ['Rip jamb', 15],
   singleDrill: ['Exterior single drill', 0],
   doubleDrill: ['Exterior double drill', 0],
+  slabOnlyInterior: ['Slab Only interior', 15],
+  slabOnlyExterior: ['Slab Only exterior', 25],
+  slabOnlyMultipoint: ['Slab Only multipoint add-on', 60],
 } as const;
 
 export type ShopTimeItem = keyof typeof SHOP_TIME_ITEMS;
@@ -39,6 +42,17 @@ export function isShopTimeRates(value: unknown): value is ShopTimeRates {
   return entries.length === SHOP_TIME_KEYS.length && entries.every(([key, minutes]) =>
     Object.hasOwn(SHOP_TIME_ITEMS, key) && typeof minutes === 'number' && Number.isSafeInteger(minutes) && minutes >= 0,
   );
+}
+
+export function readShopTimeRates(value: unknown): ShopTimeRates | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const rates = {
+    slabOnlyInterior: LEGACY_SHOP_TIME_RATES.slabOnlyInterior,
+    slabOnlyExterior: LEGACY_SHOP_TIME_RATES.slabOnlyExterior,
+    slabOnlyMultipoint: LEGACY_SHOP_TIME_RATES.slabOnlyMultipoint,
+    ...value,
+  };
+  return isShopTimeRates(rates) ? rates : null;
 }
 
 export type ShopTimeLineBreakdown = {

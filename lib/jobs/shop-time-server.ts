@@ -1,16 +1,18 @@
 import 'server-only';
 import { createAuthenticatedSupabaseServerClient } from '@/lib/supabase/server';
-import { isShopTimeRates, type ShopTimeRates } from './shop-time-rates';
+import { readShopTimeRates, type ShopTimeRates } from './shop-time-rates';
 
 export type PublishedShopTime = { revision: number; rates: ShopTimeRates };
 
 export function parsePublishedShopTime(value: unknown): PublishedShopTime {
   if (!value || typeof value !== 'object' || !('rates' in value) || !('revision' in value)
-      || !isShopTimeRates(value.rates) || typeof value.revision !== 'number'
+      || typeof value.revision !== 'number'
       || !Number.isSafeInteger(value.revision) || value.revision < 0) {
     throw new Error('Invalid Shop Time settings.');
   }
-  return { revision: value.revision, rates: value.rates };
+  const rates = readShopTimeRates(value.rates);
+  if (!rates) throw new Error('Invalid Shop Time rates.');
+  return { revision: value.revision, rates };
 }
 
 export async function loadPublishedShopTime(): Promise<PublishedShopTime> {

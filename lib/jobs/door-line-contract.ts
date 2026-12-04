@@ -310,17 +310,14 @@ export function calculateShopTimeBreakdown(
   const active = lines.filter(line => (line.lineStatus ?? 'Active') === 'Active');
 
   active.forEach((line, index) => {
-    if (isSlabOnly(line)) {
-      unknown.push(`Line ${index + 1}: Slab Only — enter reviewed Shop Hours`);
-      return;
-    }
-
     const mode = String(line.mode ?? '').trim();
     const config = String(line.config ?? '').trim();
-    const composition = mode === 'Exterior' ? parseGlassUnitConfiguration(config) : null;
+    const slabOnly = isSlabOnly(line);
+    const composition = !slabOnly && mode === 'Exterior' ? parseGlassUnitConfiguration(config) : null;
     const exterior = composition?.ok ? composition.value : null;
     const baseItem = mode === 'Interior'
-      ? INTERIOR_SHOP_TIME_ITEMS[config]
+      ? (slabOnly ? 'slabOnlyInterior' : INTERIOR_SHOP_TIME_ITEMS[config])
+      : slabOnly && mode === 'Exterior' ? 'slabOnlyExterior'
       : exterior ? (exterior.door === 'DD' ? 'exteriorDouble' : 'exteriorSingle') : undefined;
 
     if (!baseItem || !Object.hasOwn(rates, baseItem)) {
@@ -340,12 +337,17 @@ export function calculateShopTimeBreakdown(
       if (exterior.hasTransom) add(sides ? 'transomWithSidelights' : 'transom');
     }
     const prep = String(line.prep ?? '').toUpperCase();
-    if (prep === 'MULTI') add(exterior?.door === 'DD' ? 'multipointDouble' : 'multipointSingle');
-    if (exterior && prep === 'STD' && rates.doubleDrill) add('doubleDrill');
-    if (exterior && prep === 'SINGLE' && rates.singleDrill) add('singleDrill');
-    if (line.customSlab === 'RO' && config === 'D') add('cutToRoSingle');
-    if (line.customSlab === 'RO' && config === 'DD') add('cutToRoDouble');
-    if (String(line.ripJamb ?? '').toLowerCase() === 'yes') add('ripJamb');
+    if (slabOnly) {
+      const drilling = prep === 'MTM' ? String(line.slabDrilling ?? '').toUpperCase() : prep;
+      if (drilling === 'MULTI') add('slabOnlyMultipoint');
+    } else {
+      if (prep === 'MULTI') add(exterior?.door === 'DD' ? 'multipointDouble' : 'multipointSingle');
+      if (exterior && prep === 'STD' && rates.doubleDrill) add('doubleDrill');
+      if (exterior && prep === 'SINGLE' && rates.singleDrill) add('singleDrill');
+      if (line.customSlab === 'RO' && config === 'D') add('cutToRoSingle');
+      if (line.customSlab === 'RO' && config === 'DD') add('cutToRoDouble');
+      if (String(line.ripJamb ?? '').toLowerCase() === 'yes') add('ripJamb');
+    }
     const quantity = Math.max(1, Number(line.qty) || 1);
     const minutes = components.reduce((sum, component) => sum + component.minutes, 0) * quantity;
     breakdown.push({ lineNumber: index + 1, quantity, components, minutes });

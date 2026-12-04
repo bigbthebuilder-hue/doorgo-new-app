@@ -43,7 +43,7 @@ for (const mode of ['Interior', 'Exterior'] as const) {
   const labels = prepareDoorLabels({ customer: 'Fixture', bizTrackSalesOrder: 'TEST', lines: [slab] } as NativeJobAggregate, { [slab.lineId]: { selected: true, quantity: '1', doorIds: ['A-1'] } }, false);
   assert.ok(labels.html); assert.match(labels.html, /SLAB ONLY/); assert.match(labels.html, /MTM/);
   assert.doesNotMatch(labels.html, /<strong>Jamb width|<strong>Sill|<strong>Swing/);
-  assert.equal(calculateJ2AShopHours([frame, slab]).shopHoursSource, 'Estimate incomplete');
+  assert.equal(calculateJ2AShopHours([frame, slab]).shopHoursSource, 'Estimated');
   assert.equal(withEffectiveShopHours({ shopHours: 2, shopHoursSource: 'Manual' }, [frame, slab]).shopHours, 2);
 }
 // Stored drilling never becomes valid merely because it is in an inactive field.

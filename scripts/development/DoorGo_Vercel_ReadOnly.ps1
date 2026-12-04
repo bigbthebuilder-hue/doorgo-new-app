@@ -50,7 +50,7 @@ $production = Invoke-DoorGoVercelJson -Arguments @('api','/v13/deployments/doorg
 if ($production.projectId -cne $ProjectId -or $production.target -cne 'production' -or $production.readyState -cne 'READY') { throw 'Production baseline could not be verified.' }
 $productionSha = $production.meta.githubCommitSha
 if (!$productionSha -and $production.gitSource) { $productionSha = $production.gitSource.sha }
-if ($productionSha -cne '663d051c7f1a30ac73910380b70bdb6ee43d4940') { throw 'Production has moved from the reviewed baseline. Stop for review; do not deploy.' }
+if ($productionSha -cne 'd5b32a95ee41a38075ab0f3d2e5e12ab3839601b') { throw 'Production has moved from the reviewed baseline. Stop for review; do not deploy.' }
 $all = Invoke-DoorGoVercelJson -Arguments @('api',("/v10/projects/{0}/env?decrypt=false" -f $ProjectId),'--scope',$Scope)
 if ($null -eq $all.envs) { throw 'Unexpected environment-variable response shape.' }
 $rows = @($all.envs)
@@ -79,9 +79,9 @@ if ($Compare) {
     $before = Get-Content -Raw $baseline | ConvertFrom-Json
     if ($before.projectId -cne $ProjectId -or $before.protectedEnvironmentDigest -cne $protectedDigest -or $before.deploymentProtectionDigest -cne $protectionDigest) { throw 'Another environment scope or protection settings changed. Stop for review.' }
     if ($before.productionCommit -cne $productionSha -or $before.productionDeployment -cne $production.id) {
-        # One reviewed Production transition for the accepted job-line consolidation release.
-        $advanceProductionBaseline = $before.productionCommit -ceq 'abd9ed1e0e1eb7695a91af53c676b01e89046719' -and
-            $productionSha -ceq '663d051c7f1a30ac73910380b70bdb6ee43d4940' -and $production.id -ceq 'dpl_8tk3Kyu1fBwNs1BZwufYPxvWaEJT'
+        # One reviewed Production transition for the accepted Shop Time, Calendar capacity and salesperson release.
+        $advanceProductionBaseline = $before.productionCommit -ceq '663d051c7f1a30ac73910380b70bdb6ee43d4940' -and
+            $productionSha -ceq 'd5b32a95ee41a38075ab0f3d2e5e12ab3839601b' -and $production.id -ceq 'dpl_7P2ptno9eDuWBujaA3xNmtTzi7eB'
         if (!$advanceProductionBaseline) { throw 'Production deployment differs from the reviewed baseline. Stop for review.' }
     }
 } elseif (Test-Path $baseline) {
@@ -98,7 +98,7 @@ if ($RequireTestVariables) {
 }
 if ($advanceProductionBaseline) {
     [IO.File]::WriteAllText($baseline,($report | ConvertTo-Json -Depth 20),[Text.UTF8Encoding]::new($false))
-    Write-Host 'Local baseline advanced to the verified job-line consolidation release.'
+    Write-Host 'Local baseline advanced to the verified Shop Time, Calendar capacity and salesperson release.'
 }
 Write-Host 'READ-ONLY CHECKS PASSED. No hosted settings, data or deployments changed.'
 Write-Host "Project: $($project.name) | $ProjectId | $TeamId"

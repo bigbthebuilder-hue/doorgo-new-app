@@ -1,5 +1,7 @@
 'use client';
 
+import { ManagerSalesStaffWorkspace } from './ManagerSalesStaffWorkspace';
+import type { SalesRoster } from '@/lib/manager/sales-staff-server';
 import { ManagerShopTimeWorkspace } from './ManagerShopTimeWorkspace';
 import type { PublishedShopTime } from '@/lib/jobs/shop-time-server';
 import { useState } from 'react';
@@ -18,10 +20,11 @@ const MANAGER_TABS = [
   { id: 'overrides', label: 'Capacity Overrides' },
 ] as const;
 
-export type ManagerTab = (typeof MANAGER_TABS)[number]['id'] | 'users' | 'shop-time';
+export type ManagerTab = (typeof MANAGER_TABS)[number]['id'] | 'users' | 'shop-time' | 'sales-staff';
 
-export function ManagerTabbedWorkspace({ canEdit, configuration, exceptions, usersAccess, shopTime }: {
+export function ManagerTabbedWorkspace({ canEdit, configuration, exceptions, usersAccess, shopTime, salesRoster }: {
   canEdit: boolean;
+  salesRoster?: SalesRoster | null;
   shopTime?: PublishedShopTime | null;
   configuration: ManagerCapacityConfiguration | null;
   exceptions: ManagerCapacityExceptions | null;
@@ -35,12 +38,14 @@ export function ManagerTabbedWorkspace({ canEdit, configuration, exceptions, use
         {usersAccess && <button aria-pressed={activeTab === 'users'} className="manager-tab" onClick={() => setActiveTab('users')} type="button">Users &amp; Access</button>}
         {configuration && MANAGER_TABS.map(tab => <button aria-pressed={activeTab === tab.id} className="manager-tab" key={tab.id} onClick={() => setActiveTab(tab.id)} type="button">{tab.label}</button>)}
         {shopTime && <button aria-pressed={activeTab === 'shop-time'} className="manager-tab" onClick={() => setActiveTab('shop-time')} type="button">Shop Time</button>}
+        {salesRoster && <button aria-pressed={activeTab === 'sales-staff'} className="manager-tab" onClick={() => setActiveTab('sales-staff')} type="button">Sales staff</button>}
       </nav>
     </header>
     {usersAccess && activeTab === 'users' && <UsersAccessWorkspace {...usersAccess}/>}
+    {salesRoster && activeTab === 'sales-staff' && <ManagerSalesStaffWorkspace roster={salesRoster}/>}
     {shopTime && activeTab === 'shop-time' && <ManagerShopTimeWorkspace initial={shopTime} canEdit={canEdit}/>}
     {!configuration && shopTime && <p className="text-sm" role="status">Staff &amp; Capacity settings are unavailable for this account.</p>}
-    {configuration && activeTab !== 'shop-time' && <ManagerCapacityWorkspace canEdit={canEdit} configuration={configuration}/>}
-    {configuration && exceptions && activeTab !== 'shop-time' && <ManagerCapacityExceptionsWorkspace canEdit={canEdit} data={exceptions} roster={configuration.staff} workweeks={configuration.workweeks}/>}
+    {configuration && activeTab !== 'shop-time' && activeTab !== 'sales-staff' && <ManagerCapacityWorkspace canEdit={canEdit} configuration={configuration}/>}
+    {configuration && exceptions && activeTab !== 'shop-time' && activeTab !== 'sales-staff' && <ManagerCapacityExceptionsWorkspace canEdit={canEdit} data={exceptions} roster={configuration.staff} workweeks={configuration.workweeks}/>}
   </div>;
 }

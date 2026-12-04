@@ -1,3 +1,4 @@
+import { loadSalespersonChoices } from '@/lib/manager/sales-staff-server';
 import { loadPublishedShopTime } from '@/lib/jobs/shop-time-server';
 import { notFound, redirect } from 'next/navigation';
 import { JobHeaderForm } from '@/components/jobs/JobHeaderForm';
@@ -35,9 +36,10 @@ export default async function EditJobPage({
   }
   if (!job) notFound();
 
+  const salespeople = await loadSalespersonChoices();
   return (
     <AppShell hasBottomBar hasTopBar navigation={buildProtectedAppNavigation(access)} scrollOwner="workspace">
-      <JobHeaderForm shopTimeRates={(await loadPublishedShopTime()).rates} canEdit={getPermissionAccess(access, 'jobs') === 'use'} canPermanentlyDelete={getPermissionAccess(access, 'administration') === 'use'} defaultSalesperson="" initialJob={job} inAppShell returnTo={returnTo}/>
+      <JobHeaderForm salespersonChoices={salespeople.names} shopTimeRates={(await loadPublishedShopTime()).rates} canEdit={getPermissionAccess(access, 'jobs') === 'use'} canPermanentlyDelete={getPermissionAccess(access, 'administration') === 'use'} defaultSalesperson="" initialJob={job} inAppShell returnTo={returnTo}/>
     </AppShell>
   );
 }

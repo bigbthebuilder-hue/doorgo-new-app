@@ -14,7 +14,7 @@ import { LegacyJobImportShell } from './LegacyJobImportShell';
 
 type AcceptedReview = Extract<LegacyTransferMappingResult, { ok: true }>;
 
-export function LegacyJobImportReview({ defaultSalesperson, shopTimeRates, inAppShell = false, navigation = [] }: { defaultSalesperson: string; shopTimeRates?: ShopTimeRates; inAppShell?: boolean; navigation?: AppNavigationItem[] }) {
+export function LegacyJobImportReview({ defaultSalesperson, shopTimeRates, salespersonChoices, inAppShell = false, navigation = [] }: { defaultSalesperson: string; shopTimeRates?: ShopTimeRates; salespersonChoices?: string[]; inAppShell?: boolean; navigation?: AppNavigationItem[] }) {
   const [review, setReview] = useState<{ rawPayload: string; result: AcceptedReview } | null>(null);
   const [issues, setIssues] = useState<LegacyTransferIssue[]>([]);
   const [message, setMessage] = useState('');
@@ -40,7 +40,7 @@ export function LegacyJobImportReview({ defaultSalesperson, shopTimeRates, inApp
       sourceSavedAt: result.provenance.sourceSavedAt, exportedAt: result.provenance.exportedAt,
       warnings: result.warnings, blockers: result.blockers, unsupportedFields: result.unsupportedFields,
     };
-    const editor = <JobHeaderForm shopTimeRates={shopTimeRates} canEdit defaultSalesperson={defaultSalesperson} initialDraft={{ header: result.editor.header, lines: result.editor.lines }} initialJob={null} transferReview={context} inAppShell={inAppShell}/>;
+    const editor = <JobHeaderForm salespersonChoices={salespersonChoices} shopTimeRates={shopTimeRates} canEdit defaultSalesperson={defaultSalesperson} initialDraft={{ header: result.editor.header, lines: result.editor.lines }} initialJob={null} transferReview={context} inAppShell={inAppShell}/>;
     return inAppShell ? <LegacyJobImportShell editorActive navigation={navigation}>{editor}</LegacyJobImportShell> : editor;
   }
 

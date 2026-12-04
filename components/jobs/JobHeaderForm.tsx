@@ -111,6 +111,7 @@ export function JobHeaderForm({
   canPermanentlyDelete = false,
   defaultSalesperson,
   shopTimeRates,
+  salespersonChoices,
   initialDraft,
   transferReview,
   inAppShell = false,
@@ -120,6 +121,7 @@ export function JobHeaderForm({
   canEdit: boolean;
   canPermanentlyDelete?: boolean;
   defaultSalesperson: string;
+  salespersonChoices?: string[];
   shopTimeRates?: ShopTimeRates;
   initialDraft?: { header: JobHeaderInput; lines: DoorLineInput[] };
   transferReview?: LegacyTransferReviewContext;
@@ -392,7 +394,11 @@ export function JobHeaderForm({
       controls={<div data-mobile-expanded={jobDetailsOpen} className="app-job-context-fields app-job-shell-fields">
         <label className="app-job-context-field job-shell-customer" htmlFor="customer"><span>Customer</span><input aria-invalid={fieldErrors.customer ? true : undefined} disabled={!canEdit || intakeSaving} id="customer" onChange={(event) => update('customer', event.target.value)} placeholder="Not entered" title={fieldErrors.customer || undefined} value={values.customer}/></label>
         <label className="app-job-context-field job-shell-site" htmlFor="siteAddress"><span>Site / Address</span><input aria-invalid={fieldErrors.siteAddress ? true : undefined} disabled={!canEdit || intakeSaving} id="siteAddress" onChange={(event) => update('siteAddress', event.target.value)} placeholder="Not entered" title={fieldErrors.siteAddress || undefined} value={values.siteAddress}/></label>
-        <label className="app-job-context-field job-shell-salesperson" htmlFor="salesperson"><span>Salesperson</span><input disabled={!canEdit || intakeSaving} id="salesperson" onChange={(event) => update('salesperson', event.target.value)} placeholder="Not assigned" value={values.salesperson}/></label>
+        <label className="app-job-context-field job-shell-salesperson" htmlFor="salesperson"><span>Salesperson</span><select disabled={!canEdit || intakeSaving} id="salesperson" onChange={event => update('salesperson', event.target.value)} value={values.salesperson}>
+          <option value="">Not assigned</option>
+          {values.salesperson && !salespersonChoices?.includes(values.salesperson) && <option value={values.salesperson}>{values.salesperson}</option>}
+          {salespersonChoices?.map(name => <option key={name} value={name}>{name}</option>)}
+        </select></label>
         <label className="app-job-context-field job-shell-sales-order" htmlFor="bizTrackSalesOrder"><span>BizTrack Sales Order</span><input aria-invalid={fieldErrors.bizTrackSalesOrder ? true : undefined} disabled={!canEdit || intakeSaving || Boolean(transferReview)} aria-describedby={fieldErrors.bizTrackSalesOrder || salesOrderChecking ? "sales-order-check" : undefined} className={fieldErrors.bizTrackSalesOrder ? "outline outline-2 outline-rose-600" : undefined} id="bizTrackSalesOrder" onBlur={checkSalesOrder} onChange={(event) => update('bizTrackSalesOrder', event.target.value)} placeholder="Optional" title={salesOrderFieldMessage || undefined} value={values.bizTrackSalesOrder}/>{fieldErrors.bizTrackSalesOrder || salesOrderChecking ? <span id="sales-order-check" role="status" className="job-sales-order-message">{salesOrderChecking ? "Checking Sales Order..." : salesOrderFieldMessage}</span> : null}</label>
         <label className="app-job-context-field job-shell-phone" htmlFor="phone"><span>Phone</span><input autoComplete="tel" disabled={!canEdit || intakeSaving} id="phone" onChange={(event) => update('phone', event.target.value)} placeholder="Not entered" type="tel" value={values.phone}/></label>
         <label className="app-job-context-field job-shell-email" htmlFor="email"><span>Email</span><input aria-invalid={fieldErrors.email ? true : undefined} autoComplete="email" disabled={!canEdit || intakeSaving} id="email" onChange={(event) => update('email', event.target.value)} placeholder="Not entered" title={fieldErrors.email || undefined} type="email" value={values.email}/></label>

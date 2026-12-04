@@ -1,3 +1,4 @@
+import { loadSalespersonChoices } from '@/lib/manager/sales-staff-server';
 import { loadPublishedShopTime } from '@/lib/jobs/shop-time-server';
 import { redirect } from 'next/navigation';
 import { LegacyJobImportReview } from '@/components/jobs/LegacyJobImportReview';
@@ -8,5 +9,6 @@ import { buildProtectedAppNavigation } from '@/lib/app-shell/navigation';
 export default async function ImportLegacyJobPage() {
   const access = await requireDoorGoProtectedAccess();
   if (!canUse(access, 'jobs')) redirect('/account');
-  return <LegacyJobImportReview shopTimeRates={(await loadPublishedShopTime()).rates} defaultSalesperson={access.state === 'active' ? access.profile.displayName : ''} inAppShell navigation={buildProtectedAppNavigation(access)}/>;
+  const salespeople = await loadSalespersonChoices();
+  return <LegacyJobImportReview salespersonChoices={salespeople.names} shopTimeRates={(await loadPublishedShopTime()).rates} defaultSalesperson={salespeople.defaultName} inAppShell navigation={buildProtectedAppNavigation(access)}/>;
 }

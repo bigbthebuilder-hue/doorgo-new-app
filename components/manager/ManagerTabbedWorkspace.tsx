@@ -1,5 +1,7 @@
 'use client';
 
+import { ManagerShopTimeWorkspace } from './ManagerShopTimeWorkspace';
+import type { PublishedShopTime } from '@/lib/jobs/shop-time-server';
 import { useState } from 'react';
 import type { ManagerCapacityConfiguration } from '@/lib/manager/capacity-configuration';
 import type { ManagerCapacityExceptions } from '@/lib/manager/capacity-exceptions';
@@ -16,25 +18,29 @@ const MANAGER_TABS = [
   { id: 'overrides', label: 'Capacity Overrides' },
 ] as const;
 
-export type ManagerTab = (typeof MANAGER_TABS)[number]['id'] | 'users';
+export type ManagerTab = (typeof MANAGER_TABS)[number]['id'] | 'users' | 'shop-time';
 
-export function ManagerTabbedWorkspace({ canEdit, configuration, exceptions, usersAccess }: {
+export function ManagerTabbedWorkspace({ canEdit, configuration, exceptions, usersAccess, shopTime }: {
   canEdit: boolean;
+  shopTime?: PublishedShopTime | null;
   configuration: ManagerCapacityConfiguration | null;
   exceptions: ManagerCapacityExceptions | null;
   usersAccess?: ComponentProps<typeof UsersAccessWorkspace>;
 }) {
-  const [activeTab, setActiveTab] = useState<ManagerTab>(usersAccess ? 'users' : 'staff');
+  const [activeTab, setActiveTab] = useState<ManagerTab>(usersAccess ? 'users' : configuration ? 'staff' : 'shop-time');
   return <div className="app-workspace app-workspace-region manager-tabbed-workspace" data-active-tab={activeTab}>
     <header className="manager-workspace-header">
       <div><h1>Admin</h1><p>Company administration{configuration ? ` · ${configuration.companyLocation}` : ''}</p></div>
       <nav aria-label="Admin sections" className="manager-tabs">
         {usersAccess && <button aria-pressed={activeTab === 'users'} className="manager-tab" onClick={() => setActiveTab('users')} type="button">Users &amp; Access</button>}
         {configuration && MANAGER_TABS.map(tab => <button aria-pressed={activeTab === tab.id} className="manager-tab" key={tab.id} onClick={() => setActiveTab(tab.id)} type="button">{tab.label}</button>)}
+        {shopTime && <button aria-pressed={activeTab === 'shop-time'} className="manager-tab" onClick={() => setActiveTab('shop-time')} type="button">Shop Time</button>}
       </nav>
     </header>
     {usersAccess && activeTab === 'users' && <UsersAccessWorkspace {...usersAccess}/>}
-    {configuration && <ManagerCapacityWorkspace canEdit={canEdit} configuration={configuration}/>}
-    {configuration && exceptions && <ManagerCapacityExceptionsWorkspace canEdit={canEdit} data={exceptions} roster={configuration.staff} workweeks={configuration.workweeks}/>}
+    {shopTime && activeTab === 'shop-time' && <ManagerShopTimeWorkspace initial={shopTime} canEdit={canEdit}/>}
+    {!configuration && shopTime && <p className="text-sm" role="status">Staff &amp; Capacity settings are unavailable for this account.</p>}
+    {configuration && activeTab !== 'shop-time' && <ManagerCapacityWorkspace canEdit={canEdit} configuration={configuration}/>}
+    {configuration && exceptions && activeTab !== 'shop-time' && <ManagerCapacityExceptionsWorkspace canEdit={canEdit} data={exceptions} roster={configuration.staff} workweeks={configuration.workweeks}/>}
   </div>;
 }

@@ -1,3 +1,4 @@
+import { loadPublishedShopTime } from '@/lib/jobs/shop-time-server';
 import { redirect } from 'next/navigation';
 import { JobHeaderForm } from '@/components/jobs/JobHeaderForm';
 import { canUse } from '@/lib/auth/access';
@@ -11,7 +12,7 @@ export default async function NewJobPage() {
 
   return (
     <AppShell hasBottomBar hasTopBar navigation={buildProtectedAppNavigation(access)} scrollOwner="workspace">
-          <JobHeaderForm canEdit defaultSalesperson={access.state === 'active' ? access.profile.displayName : ''} initialJob={null} inAppShell/>
+          <JobHeaderForm shopTimeRates={(await loadPublishedShopTime()).rates} canEdit defaultSalesperson={access.state === 'active' ? access.profile.displayName : ''} initialJob={null} inAppShell/>
     </AppShell>
   );
 }

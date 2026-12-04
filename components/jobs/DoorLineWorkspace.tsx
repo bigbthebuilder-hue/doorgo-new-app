@@ -1,4 +1,6 @@
 'use client';
+
+import { SHOP_TIME_ITEMS, type ShopTimeRates } from '@/lib/jobs/shop-time-rates';
 import { withUnitTBarControl } from '@/lib/jobs/unit-tbar-contract';
 
 import { usesInteriorBottomGap } from '@/lib/jobs/interior-ro-sizing';
@@ -18,7 +20,7 @@ import { useEditedField } from './useEditedField';
 import { DimensionInput } from './DimensionInput';
 import {
   DOOR_HEIGHTS, EXTERIOR_WIDTHS, INTERIOR_WIDTHS, J2A_CONFIGS,
-  CONFIRMED_JOB_LINE_MESSAGE, calculateJ2AShopHours, defaultDoorLine,
+  CONFIRMED_JOB_LINE_MESSAGE, calculateJ2AShopHours, calculateShopTimeBreakdown, defaultDoorLine,
   mergeEquivalentActiveLines, jambWidthChoices, normalizeDoorLineInput, prepAfterHeightChange, prepChoices, parseDoorInches,
 } from '@/lib/jobs/door-line-contract';
 import {
@@ -100,8 +102,8 @@ function Issues({ label, issues, blocker = false }: { label: string; issues: Gla
   return <section aria-label={label} className={`rounded-xl border p-3 ${blocker ? 'border-rose-400 bg-rose-50 text-rose-950 dark:bg-rose-950 dark:text-rose-100' : 'border-amber-400 bg-amber-50 text-amber-950 dark:bg-amber-950 dark:text-amber-100'}`}><p className="font-bold">{blocker ? '⛔' : '⚠'} {label}</p><ul className="mt-1 list-disc pl-5 text-sm">{issues.map((entry, index) => <li key={`${entry.code}:${entry.message}:${index}`}>{entry.message}</li>)}</ul></section>;
 }
 
-function lineShopHours(line: DoorLineInput): string {
-  return String(calculateJ2AShopHours([{ ...line, lineStatus: 'Active' }]).shopHours ?? '—');
+function lineShopHours(line: DoorLineInput, rates?: ShopTimeRates): string {
+  return String(calculateJ2AShopHours([{ ...line, lineStatus: 'Active' }], rates).shopHours ?? '—');
 }
 
 
@@ -127,7 +129,8 @@ const doorLabelFields = [
   { name: 'doorSlabSku', label: 'Door Slab SKU (Optional)' },
 ] as const;
 
-export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit, hingeColor = '', onHingeColorChange, lifecycleStage, calculationOnly = false, onDraftChange, onPersistLines, savePending = false, lastSavedChange, onLineMutation }: {
+export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit, hingeColor = '', onHingeColorChange, lifecycleStage, calculationOnly = false, onDraftChange, onPersistLines, savePending = false, lastSavedChange, onLineMutation, shopTimeRates }: {
+  shopTimeRates?: ShopTimeRates;
   onLineMutation?: (mutation: IntakeMutation) => void;
   onPersistLines?: (lines: DoorLineInput[], mutation: IntakeMutation) => Promise<boolean>;
   savePending?: boolean;
@@ -193,7 +196,7 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
   const messageTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const active = lines.filter((line) => (line.lineStatus ?? 'Active') === 'Active');
   const archived = lines.filter((line) => line.lineStatus === 'Archived');
-  const estimate = useMemo(() => calculateJ2AShopHours(lines), [lines]);
+  const estimate = useMemo(() => calculateShopTimeBreakdown(lines, shopTimeRates), [lines, shopTimeRates]);
   const modeSelected = editor.mode === 'Interior' || editor.mode === 'Exterior';
   const mode = editor.mode === 'Interior' ? 'Interior' : 'Exterior';
   const config = String(editor.config ?? 'D');
@@ -661,7 +664,13 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
     {!calculationOnly ? <aside className="job-lines-pane min-w-0 rounded-lg border border-slate-200 bg-white p-2 shadow-sm dark:border-slate-700 dark:bg-slate-900" id="job-lines-pane">
       <div className="flex flex-wrap items-center justify-between gap-1.5"><div><p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Job Lines</p><h2 className="text-base font-semibold" id="door-lines-heading">{active.length} active · {archived.length} archived</h2></div>{canEdit ? <button className={button} disabled={busy} onClick={merge} type="button">Merge Equivalent</button> : null}</div>
       <p className="mt-1.5 rounded bg-slate-100 px-2 py-1 text-xs dark:bg-slate-800">Shop Hours: {estimate.shopHours ?? '—'} · {estimate.shopHoursSource ?? 'No estimate'}</p>
-      <fieldset disabled={busy} className="contents"><div className="mt-2 grid gap-2">{active.length ? active.map((line, index) => { const presentedLine = withDerivedGlassGeometry(line); const attention = glassLineNeedsAttention(presentedLine); return <article data-last-saved={lastSavedChange && lastSavedChange.lineId === line.lineId && lastSavedChange.quantity === Number(line.qty) || undefined} data-editing={editingLineId !== null && line.lineId === editingLineId || undefined} className="job-line-card min-w-0 rounded-md border border-slate-200 p-2 dark:border-slate-700" key={importedLineRenderKey(line, index)}><div className="flex flex-wrap items-start justify-between gap-1"><h3 className="line-clamp-2 text-sm font-semibold leading-tight">{savedLineTitle(line)}</h3><StatusBadge status={presentedLine.glassCalcStatus}/></div><p className="mt-0.5 truncate text-xs text-slate-600 dark:text-slate-300" title={line.notes ?? undefined}>{`Qty ${String(line.qty)} · Est. shop hours: ${lineShopHours(line)}${line.notes ? ` · ${line.notes}` : ''}`}</p>
+      {shopTimeRates && estimate.breakdown.length > 0 && <details className="mt-1 text-xs">
+        <summary>Shop Time breakdown</summary>
+        <ul className="grid gap-1 px-2 py-1">
+          {estimate.breakdown.map(row => <li key={row.lineNumber}>Line {row.lineNumber} · {row.components.map(c => `${SHOP_TIME_ITEMS[c.item][0]} ${c.minutes} min`).join(' + ')} · Qty {row.quantity} · {row.minutes} min</li>)}
+        </ul>
+      </details>}
+      <fieldset disabled={busy} className="contents"><div className="mt-2 grid gap-2">{active.length ? active.map((line, index) => { const presentedLine = withDerivedGlassGeometry(line); const attention = glassLineNeedsAttention(presentedLine); return <article data-last-saved={lastSavedChange && lastSavedChange.lineId === line.lineId && lastSavedChange.quantity === Number(line.qty) || undefined} data-editing={editingLineId !== null && line.lineId === editingLineId || undefined} className="job-line-card min-w-0 rounded-md border border-slate-200 p-2 dark:border-slate-700" key={importedLineRenderKey(line, index)}><div className="flex flex-wrap items-start justify-between gap-1"><h3 className="line-clamp-2 text-sm font-semibold leading-tight">{savedLineTitle(line)}</h3><StatusBadge status={presentedLine.glassCalcStatus}/></div><p className="mt-0.5 truncate text-xs text-slate-600 dark:text-slate-300" title={line.notes ?? undefined}>{`Qty ${String(line.qty)} · Est. shop hours: ${lineShopHours(line, shopTimeRates)}${line.notes ? ` · ${line.notes}` : ''}`}</p>
         {lastSavedChange && lastSavedChange.lineId === line.lineId && lastSavedChange.quantity === Number(line.qty) ? <p className="mobile-card-change">Last updated · {intakeChangeText(lastSavedChange)}</p> : null}
         {line.doorId ? <p className="mobile-card-door-id">{line.doorId}</p> : null}
         <div className="mobile-quantity-controls"><strong>Qty {String(line.qty)}</strong>{canEdit ? <><button type="button" aria-label={`Decrease quantity for ${line.doorId || 'line ' + line.lineIndex}`} disabled={busy || Number(line.qty) <= 1} onClick={() => adjust(line.lineId, -1)}>−</button><button type="button" aria-label={`Increase quantity for ${line.doorId || 'line ' + line.lineIndex}`} disabled={busy} onClick={() => adjust(line.lineId, 1)}>+</button></> : null}</div>

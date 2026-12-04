@@ -1,5 +1,7 @@
 'use client';
 
+import type { ShopTimeRates } from '@/lib/jobs/shop-time-rates';
+
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
 import { archiveDraftJobAction, checkSalesOrderAction, createDraftJobAction, createTransferredJobAction, deleteDraftJobAction, loadShopDateAvailabilityAction, updateDraftJobAction } from '@/lib/jobs/job-intake-actions';
@@ -108,6 +110,7 @@ export function JobHeaderForm({
   canEdit,
   canPermanentlyDelete = false,
   defaultSalesperson,
+  shopTimeRates,
   initialDraft,
   transferReview,
   inAppShell = false,
@@ -117,6 +120,7 @@ export function JobHeaderForm({
   canEdit: boolean;
   canPermanentlyDelete?: boolean;
   defaultSalesperson: string;
+  shopTimeRates?: ShopTimeRates;
   initialDraft?: { header: JobHeaderInput; lines: DoorLineInput[] };
   transferReview?: LegacyTransferReviewContext;
   inAppShell?: boolean;
@@ -177,7 +181,7 @@ export function JobHeaderForm({
     deliveryDate: values.fulfillmentPlan === 'Delivery' ? values.deliveryDate : null,
     customerPickupDate: values.fulfillmentPlan === 'Customer Pickup' ? values.customerPickupDate : null,
     shopDateSource: values.shopDate.trim() ? 'Manual' : null,
-  }, lines), [values, lifecycleStage, lines, pendingPoNumber]);
+  }, lines, shopTimeRates), [values, lifecycleStage, lines, pendingPoNumber, shopTimeRates]);
   const effectiveShopHours = input.shopHours === null || input.shopHours === undefined ? '' : String(input.shopHours);
   const effectiveShopHoursSource = input.shopHoursSource ?? '';
   const shopDateCapacity = {
@@ -276,10 +280,10 @@ export function JobHeaderForm({
     }
     setMessage(null); setFieldErrors({}); commandId.current ??= globalThis.crypto.randomUUID();
     const result = job
-      ? await updateDraftJobAction({ internalJobId: job.internalJobId, expectedRevision: job.revision, input: withEffectiveShopHours(input, lines), lines, ...(atomicLabels.length ? { labelChanges: atomicLabels } : {}) })
+      ? await updateDraftJobAction({ internalJobId: job.internalJobId, expectedRevision: job.revision, input: withEffectiveShopHours(input, lines, shopTimeRates), lines, ...(atomicLabels.length ? { labelChanges: atomicLabels } : {}) })
       : transferReview
-        ? await createTransferredJobAction({ commandId: commandId.current as string, rawPayload: transferReview.rawPayload, input: withEffectiveShopHours(input, lines), lines })
-        : await createDraftJobAction({ commandId: commandId.current as string, input: withEffectiveShopHours(input, lines), lines });
+        ? await createTransferredJobAction({ commandId: commandId.current as string, rawPayload: transferReview.rawPayload, input: withEffectiveShopHours(input, lines, shopTimeRates), lines })
+        : await createDraftJobAction({ commandId: commandId.current as string, input: withEffectiveShopHours(input, lines, shopTimeRates), lines });
     if (!result.ok) {
       setEarlySalesOrderError(false);
       setMessage({ kind: 'error', text: result.message });
@@ -446,7 +450,7 @@ export function JobHeaderForm({
         </div> : null}
       </div>
 
-      <div className="mt-3"><DoorLineWorkspace onLineMutation={(mutation) => { pendingIntakeMutation.current = mutation; }} onPersistLines={transferReview ? undefined : persistIntakeLines} savePending={isPending || intakeSaving} lastSavedChange={lastIntakeChange} canEdit={canEdit} hingeColor={values.hingeColor} lifecycleStage={lifecycleStage} lines={lines} onChange={setLines} onHingeColorChange={(value) => update('hingeColor', value)} onUnappliedChange={setHasUnappliedLineChanges}/></div>
+      <div className="mt-3"><DoorLineWorkspace shopTimeRates={shopTimeRates} onLineMutation={(mutation) => { pendingIntakeMutation.current = mutation; }} onPersistLines={transferReview ? undefined : persistIntakeLines} savePending={isPending || intakeSaving} lastSavedChange={lastIntakeChange} canEdit={canEdit} hingeColor={values.hingeColor} lifecycleStage={lifecycleStage} lines={lines} onChange={setLines} onHingeColorChange={(value) => update('hingeColor', value)} onUnappliedChange={setHasUnappliedLineChanges}/></div>
 
       {!inAppShell && message ? <p className={`mt-5 rounded-xl p-3 text-sm ${message.kind === 'success' ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100' : 'bg-rose-50 text-rose-900 dark:bg-rose-950 dark:text-rose-100'}`} role="status">{message.text}</p> : null}
       {!inAppShell ? <div className="job-editor-actions flex flex-wrap gap-1 border-t border-slate-200 py-1.5">{bottomActions}</div> : null}

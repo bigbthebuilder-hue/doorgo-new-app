@@ -1,3 +1,4 @@
+import { loadPublishedShopTime } from '@/lib/jobs/shop-time-server';
 import { notFound, redirect } from 'next/navigation';
 import { JobHeaderForm } from '@/components/jobs/JobHeaderForm';
 import { getPermissionAccess, hasAtLeastView } from '@/lib/auth/access';
@@ -36,7 +37,7 @@ export default async function EditJobPage({
 
   return (
     <AppShell hasBottomBar hasTopBar navigation={buildProtectedAppNavigation(access)} scrollOwner="workspace">
-      <JobHeaderForm canEdit={getPermissionAccess(access, 'jobs') === 'use'} canPermanentlyDelete={getPermissionAccess(access, 'administration') === 'use'} defaultSalesperson="" initialJob={job} inAppShell returnTo={returnTo}/>
+      <JobHeaderForm shopTimeRates={(await loadPublishedShopTime()).rates} canEdit={getPermissionAccess(access, 'jobs') === 'use'} canPermanentlyDelete={getPermissionAccess(access, 'administration') === 'use'} defaultSalesperson="" initialJob={job} inAppShell returnTo={returnTo}/>
     </AppShell>
   );
 }

@@ -28,15 +28,9 @@ Passed through the real database routines and actual adapter-generated inputs:
 
 Local compatibility, TypeScript, build, targeted component and actual output tests were already completed; not repeated unnecessarily. Unpriced prehung/slab/frame label samples were pixel-identical to the production baseline. PDF dimensions and raster barcode decoding passed; physical checks remain outstanding.
 
-## Preview isolation and remaining dependency
+## Preview isolation and hosted status
 
-Four variables are configured only for `preview/optional-selling-price`: both Supabase URLs point to Personal Apps, and both public/anonymous key variables use its verified publishable key. The server key remains missing: Vercel's existing sensitive value is write-only and cannot be copied by the connector.
-
-Do not deploy until the owner securely enters Personal Apps `SUPABASE_SERVICE_ROLE_KEY` for this exact Preview branch. Never commit or send it through chat. Recheck all five branch-scoped variables and deployment identity before deployment. Runtime guards reject Production identity, incorrect project/branch, mixed database URLs and unrelated hosts; external sending is disabled and privileged test operations are scoped to approved accounts.
-
-Existing production remains Ready at `dpl_7P2ptno9eDuWBujaA3xNmtTzi7eB` / `d5b32a9`. Existing DoorGo Test alias still resolves to `dpl_BcQuAybqfknEWBPPrjytx2dGELFM` / `00683d8`. Neither deployment was replaced. No new preview URL exists yet.
-
-After secure key entry: publish the separate protected preview, verify real authentication and hosted UI workflows, then request physical print/scanner acceptance. Preserve existing Vercel protection and the established Test alias.
+The owner supplied the branch-specific Personal Apps server key securely. The read-only server authentication gate now passes, and the separate protected Preview is READY. All five variables are scoped to `preview/optional-selling-price`; the existing Test branch and production settings remain unchanged. See [hosted verification and physical acceptance gates](optional-selling-price-preview-verification.md) for the direct URL and browser results.
 
 ## Permanent rollback requirement
 

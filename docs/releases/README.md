@@ -2,6 +2,8 @@
 
 This register links release-specific evidence; source and deployment records establish actual hosted state.
 
+- 2026-12-07 — Optional selling-price protected Preview READY. Personal server authentication, authenticated browser persistence, two-tab stale-revision rejection, explicit clear, consolidation/separation and batch label preview passed. Physical printing/scanning and production authorization remain pending. [Hosted verification](optional-selling-price-preview-verification.md).
+
 - 2026-12-07 — Selling-price diagnostic Preview build stopped at the unchanged key-role isolation guard before any HTTP authentication request or application compilation. No retry or production change. [Diagnostic result](optional-selling-price-hosted-connection-gate.md#authorized-diagnostic-build).
 
 | Release | Application baseline / source | Status / evidence |

@@ -1,0 +1,11 @@
+# Selling-price Preview connection gate — 2026-12-07
+
+All five variables were found scoped to `preview/optional-selling-price`; production/Test settings were not changed. The sensitive server value was not retrieved or logged.
+
+Checkpoint `746de9e30ad1bbe9b1aa9936142bcf198ad4c213` adds a read-only secure-build gate: validate environment identity, then GET the pinned Personal Apps Auth admin endpoint for the existing approved synthetic admin account. No account mutation is performed. The gate runs before application compilation through a deployment-only build-command override.
+
+Vercel deployment `dpl_2byKgSeSwWZoiYXToFkeXmK8bjji` reached ERROR. The gate emitted its sanitized failure message and stopped before `npm run build`. The generic result does not distinguish environment preflight failure from server authentication rejection; it is not proof of a bad secret. No retries, browser checks or further hosted writes were attempted after failure. No usable new Preview was published.
+
+Production remains READY at `dpl_7P2ptno9eDuWBujaA3xNmtTzi7eB` / `d5b32a9`. Existing Test alias remains on READY deployment `dpl_BcQuAybqfknEWBPPrjytx2dGELFM` / `00683d8`. No database changes were made during this connection-check task.
+
+The new gate's narrow mocked checks passed for modern secret header handling, authentication rejection, wrong synthetic account and mixed backend rejection. Previously completed feature tests were not repeated. Next diagnosis should distinguish sanitized environment preflight and HTTP-status outcomes without exposing keys, response bodies or account information; do not redeploy until the failure is understood.

@@ -2,6 +2,8 @@
 
 This register links release-specific evidence; source and deployment records establish actual hosted state.
 
+- 2026-12-07 — Selling-price diagnostic Preview build stopped at the unchanged key-role isolation guard before any HTTP authentication request or application compilation. No retry or production change. [Diagnostic result](optional-selling-price-hosted-connection-gate.md#authorized-diagnostic-build).
+
 | Release | Application baseline / source | Status / evidence |
 | --- | --- | --- |
 | Approved visual refinement | fb9db8b; documentation fb9813a | [Production verification](../visual-refinement/release-acceptance/STATUS.md) |

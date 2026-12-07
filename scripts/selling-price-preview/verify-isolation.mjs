@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {identity,connections,requestHost,testRequest,externalSending,TEST_REF,TEST_BRANCH,PROJECT_ID,TEST_IDS} from '../../lib/environment/contract.mjs';
+const good={VERCEL:'1',VERCEL_PROJECT_ID:PROJECT_ID,VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:TEST_BRANCH,SUPABASE_URL:`https://${TEST_REF}.supabase.co`,NEXT_PUBLIC_SUPABASE_URL:`https://${TEST_REF}.supabase.co`,SUPABASE_SERVICE_ROLE_KEY:'sb_secret_synthetic',NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_synthetic',SUPABASE_ANON_KEY:'sb_publishable_synthetic',VERCEL_URL:'selling-price-example.vercel.app'};
+assert.equal(connections(good),'test');
+for(const patch of [{VERCEL_ENV:'production'},{VERCEL_GIT_COMMIT_REF:'main'},{VERCEL_GIT_COMMIT_REF:'development/doorgo-test-environment'},{VERCEL_PROJECT_ID:'wrong'},{SUPABASE_URL:'https://lwhrhnfnuutpisfpkadb.supabase.co'},{NEXT_PUBLIC_SUPABASE_URL:'https://lwhrhnfnuutpisfpkadb.supabase.co'},{SUPABASE_SERVICE_ROLE_KEY:''}])assert.throws(()=>connections({...good,...patch}));
+requestHost(good,good.VERCEL_URL);assert.throws(()=>requestHost(good,'doorgo-test-bigbthebuilder-hues-projects.vercel.app'));assert.throws(()=>requestHost(good,'doorgo-new-app.vercel.app'));
+assert.throws(()=>externalSending('test'));
+testRequest(`https://${TEST_REF}.supabase.co/rest/v1/rpc/dg_selling_price_contract`,'POST','{}',['dg_selling_price_contract']);
+for(const url of [`https://lwhrhnfnuutpisfpkadb.supabase.co/rest/v1/dg_native_jobs`,`https://${TEST_REF}.supabase.co/rest/v1/unrelated_app`,`https://${TEST_REF}.supabase.co/auth/v1/admin/users/not-allowed`])assert.throws(()=>testRequest(url,'GET','',[]));
+assert.equal(TEST_IDS.length,4);assert.equal(identity(good),'test');
+console.log('PASS: preview-specific identity, Personal-only URLs, wrong/missing settings, existing Test/Production host denial, external sending and unrelated account/endpoint restrictions.');

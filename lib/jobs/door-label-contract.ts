@@ -1,3 +1,4 @@
+import { sellingPrice, sellingPriceDisplay } from './selling-price';
 import { isSlabOnly, preparationDisplay, drillingDisplay } from './slab-only-contract';
 import type { NativeDoorLine, NativeJobAggregate } from './job-intake-types';
 import { doorSizeDisplay } from './door-size-presentation';
@@ -52,6 +53,7 @@ function labelHtml(job: NativeJobAggregate, line: NativeDoorLine, doorId: string
   const joined = (values: (string | null | undefined)[]) => values.filter(value => value?.trim()).join(' · ');
   const fields = [
     ['slab-instructions', isSlabOnly(line) ? joined(['SLAB ONLY', line.prep === 'MTM' ? 'MTM' : '', line.prep === 'MTM' ? drillingDisplay(line.slabDrilling) : preparationDisplay(line)]) : ''],
+    ['selling-price', sellingPriceDisplay(line.sellingPrice)],
     ['door-id', doorId], ['description', line.doorType],
     ['size-swing', joined([doorSizeDisplay(line, true), line.hand])],
     ['configuration-jamb', joined([line.config, isSlabOnly(line) ? '' : line.jambWidth])],
@@ -199,6 +201,7 @@ const labelLayoutScript = String.raw`(function layoutDoorLabels() {
 
 export function prepareDoorLabels(job: NativeJobAggregate, selection: LabelSelection, omitNotes: boolean) {
   const selected = job.lines.filter((line) => line.lineStatus === 'Active' && selection[line.lineId]?.selected);
+  if (selected.some(line => !sellingPrice(line.sellingPrice).ok)) return { error: 'Correct the selling price before printing labels.' };
   const count = selected.reduce((sum, line) => sum + Number(selection[line.lineId].quantity), 0);
   const salesOrder = job.bizTrackSalesOrder?.trim();
   const jobReference = job.doorGoReference?.trim();
@@ -226,6 +229,7 @@ export function prepareDoorLabels(job: NativeJobAggregate, selection: LabelSelec
     'h2{font-size:var(--customer-size,calc(32pt * var(--scale)));line-height:1.05;margin:.03in 0 0}' +
     '.details{flex-shrink:0;font-size:calc(20pt * var(--scale));line-height:1.08}' +
     'p{margin:0 0 .04in}.door-id{font-size:var(--id-size,calc(32pt * var(--scale)));font-weight:800;line-height:1.04;margin:.04in 0 .06in}.description{font-size:28pt;font-weight:800;line-height:1.06;margin-bottom:.06in}.size-swing{font-size:calc(22pt * var(--scale))}.configuration-jamb{font-size:calc(20pt * var(--scale))}' +
+    '.selling-price{font-size:32pt;font-weight:800;line-height:1.05;margin:.03in 0 .06in}' +
     '.slab-instructions{font-size:14pt;line-height:1.1;font-weight:700}.address{font-size:var(--address-size,calc(18pt * var(--scale)))}.notes{font-size:11pt;line-height:1.15;margin-top:.05in}.page-reference{font:11pt/1.1 Arial,sans-serif;margin-top:.03in}' +
     '.compact-label .details>p{margin:0 0 .015in}.compact-label .details>.notes{margin-top:.02in}.compact-label header{padding:.035in .055in;margin-bottom:.025in}' +
     'footer{margin-top:auto;padding-top:.04in;text-align:center;font:16pt/1.1 monospace;flex-shrink:0}' +

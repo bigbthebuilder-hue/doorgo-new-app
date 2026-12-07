@@ -109,6 +109,8 @@ export type NativeDoorLine = {
   individualDoorIds?: string[];
   productCode?: string | null;
   doorSlabSku?: string | null;
+  sellingPriceExpected?: string | null; // Server-returned CAS baseline; not an editable field.
+  sellingPrice?: string | null; // Optional per-unit dollars, canonical decimal text.
   qty: number;
   roWidth: string | null;
   roHeight: string | null;

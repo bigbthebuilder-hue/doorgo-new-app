@@ -1,3 +1,4 @@
+import { sellingPrice } from './selling-price';
 import { LEGACY_SHOP_TIME_RATES, type ShopTimeItem, type ShopTimeLineBreakdown, type ShopTimeRates } from './shop-time-rates';
 import { combineDoorIds, canCombineDoorIds } from './individual-door-ids';
 import { unitTBarControl, withUnitTBarControl } from './unit-tbar-contract';
@@ -150,6 +151,8 @@ export function normalizeDoorLineInput(input: DoorLineInput): DoorLineValidation
   const width = text(input.width);
   const height = text(input.height);
   const errors: Record<string, string> = {};
+  const price = sellingPrice(input.sellingPrice);
+  if (price.ok === false) errors.sellingPrice = price.message;
   const slabOnly = isSlabOnly(input);
   const bottomGap = gapUnderDoor(input.gapUnderDoor);
   if (usesInteriorBottomGap(input) && !bottomGap.ok) errors.gapUnderDoor = 'Enter a valid Gap Under Door in inches.';
@@ -256,7 +259,7 @@ export function normalizeDoorLineInput(input: DoorLineInput): DoorLineValidation
       // Presentation uses sillChoice; only construction can select special geometry.
       sill: noJamb && !slabOnly ? null : normalizeConstruction(input.construction) === 'standard' ? text(input.sill) ?? 'STD' : sillChoice(input),
       weatherstrip: mode === 'Interior' ? null : text(input.weatherstrip),
-      hingeType: slabOnly ? text(input.hingeType) : hingeType.ok ? hingeType.value : null, notes: text(input.notes), individualDoorIds: Array.isArray(input.individualDoorIds) ? [...input.individualDoorIds] : [], doorId: text(input.doorId), productCode: typeof input.productCode === 'string' ? input.productCode || null : null, doorSlabSku: typeof input.doorSlabSku === 'string' ? input.doorSlabSku || null : null, qty: quantity,
+      hingeType: slabOnly ? text(input.hingeType) : hingeType.ok ? hingeType.value : null, notes: text(input.notes), individualDoorIds: Array.isArray(input.individualDoorIds) ? [...input.individualDoorIds] : [], doorId: text(input.doorId), productCode: typeof input.productCode === 'string' ? input.productCode || null : null, sellingPrice: price.ok ? price.value : null, sellingPriceExpected: input.sellingPriceExpected ?? null, doorSlabSku: typeof input.doorSlabSku === 'string' ? input.doorSlabSku || null : null, qty: quantity,
       roWidth: !slabOnly && (noJamb || patio) ? null : text(input.roWidth), roHeight: !slabOnly && config === 'PKT' ? null : roHeight,
       material, doorThickness: text(input.doorThickness),
       doubleDoorSizing: input.doubleDoorSizing ? structuredClone(input.doubleDoorSizing) : null,
@@ -400,6 +403,7 @@ export function doorLineEquivalenceKey(line: DoorLineInput): string {
     supplyType: line.supplyType ?? 'prehung', slabDrilling: line.slabDrilling ?? '', framePreparation: line.framePreparation ?? null, slabPreparation: line.slabPreparation ?? null,
     unitTBarControl: unitTBarControl(line),
     prepSource: line.prepSource === 'automatic' ? 'automatic' : 'manual',
+    sellingPrice: (() => { const price = sellingPrice(line.sellingPrice); return price.ok ? price.value : String(line.sellingPrice); })(),
     productCode: line.productCode ?? '',
     doorSlabSku: line.doorSlabSku ?? '',
     construction: normalizeConstruction(line.construction),

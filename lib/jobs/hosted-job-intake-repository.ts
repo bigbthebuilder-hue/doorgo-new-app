@@ -33,8 +33,8 @@ function fromRow(row:unknown,fields:readonly string[]):Record<string,unknown>{
 function fromLineRow(row: unknown): Record<string, unknown> {
   const mapped = fromRow(row, serverLineFields);
   const storedCalc = mapped.glassCalc as NativeDoorLine['glassCalc'];
-  const { tBarControl, interiorBottomGap, slabSupply, slabDrilling, framePreparation, slabPreparation, intakeReceipt, prepControl, labelDoorId, labelProductCode, labelSlabSku, labelIndividualDoorIds, ...geometry } = storedCalc ?? {};
-  const calc = tBarControl === undefined && labelDoorId === undefined && labelProductCode === undefined && labelIndividualDoorIds === undefined && labelSlabSku === undefined && prepControl === undefined && intakeReceipt === undefined && interiorBottomGap === undefined && slabSupply === undefined && slabDrilling === undefined && framePreparation === undefined && slabPreparation === undefined ? storedCalc : Object.keys(geometry).length ? geometry : null;
+  const { tBarControl, interiorBottomGap, slabSupply, slabDrilling, framePreparation, slabPreparation, intakeReceipt, prepControl, labelDoorId, labelProductCode, labelSlabSku, labelIndividualDoorIds, sellingPrice: storedSellingPrice, ...geometry } = storedCalc ?? {};
+  const calc = storedSellingPrice === undefined && tBarControl === undefined && labelDoorId === undefined && labelProductCode === undefined && labelIndividualDoorIds === undefined && labelSlabSku === undefined && prepControl === undefined && intakeReceipt === undefined && interiorBottomGap === undefined && slabSupply === undefined && slabDrilling === undefined && framePreparation === undefined && slabPreparation === undefined ? storedCalc : Object.keys(geometry).length ? geometry : null;
   mapped.glassCalc = calc;
   if (typeof tBarControl === 'string') {
     try { const value = JSON.parse(tBarControl); if ((value?.source === 'automatic' || value?.source === 'manual') && (value.size === '1.5' || value.size === '2.25')) mapped.unitTBarControl = value; } catch { /* Preserve legacy explicit sizes if provenance is absent or malformed. */ }
@@ -51,6 +51,8 @@ function fromLineRow(row: unknown): Record<string, unknown> {
   mapped.intakeChange = intakeChange(intakeReceipt);
   mapped.prepSource = prepControl === 'automatic' ? 'automatic' : 'manual';
   mapped.individualDoorIds = individualDoorIds(labelIndividualDoorIds);
+  mapped.sellingPrice = typeof storedSellingPrice === 'string' ? storedSellingPrice : null;
+  mapped.sellingPriceExpected = mapped.sellingPrice;
   mapped.doorId = typeof labelDoorId === 'string' ? labelDoorId : null;
   mapped.doorSlabSku = typeof labelSlabSku === 'string' ? labelSlabSku : null;
   mapped.productCode = typeof labelProductCode === 'string' ? labelProductCode : null;
@@ -62,7 +64,7 @@ function createHeaderPayload(input:JobHeaderInput,defaultSalesperson:string|null
   return mapFields({...normalized.value,lifecycleStage:input.lifecycleStage},headerFields,true);
 }
 function headerPayload(input:JobHeaderInput):Record<string,unknown>{return mapFields(input,headerFields,true);}
-function linePayload(input:DoorLineInput,index:number):Record<string,unknown>{
+function linePayload(input:DoorLineInput,index:number, priceUpdate = false):Record<string,unknown>{
   const lineId=typeof input.lineId==='string'?input.lineId:'';
   if(lineId&&!isUuid(lineId))throw new JobIntakeFailure('validation_failed',`Door line ${index+1}: A new door line must have a valid UUID identity.`,{[`lines.${index}.lineId`]:'A new door line must have a valid UUID identity.'});
   const normalized=normalizeDoorLineInput(input);
@@ -76,7 +78,11 @@ function linePayload(input:DoorLineInput,index:number):Record<string,unknown>{
   const tBarGeometry = normalized.value.unitTBarControl ? { ...(receiptGeometry ?? {}), tBarControl: JSON.stringify(normalized.value.unitTBarControl) } : receiptGeometry;
   const gapGeometry = normalized.value.gapUnderDoor && normalized.value.gapUnderDoor !== '1"' ? { ...(tBarGeometry ?? {}), interiorBottomGap: normalized.value.gapUnderDoor } : tBarGeometry;
   const baseGeometry = normalized.value.slabPreparation ? { ...(gapGeometry ?? {}), slabPreparation: JSON.stringify(normalized.value.slabPreparation) } : gapGeometry;
-  const geometry = normalized.value.supplyType === 'slab-only' ? { ...(baseGeometry ?? {}), slabSupply: 'slab-only', ...(normalized.value.slabDrilling ? { slabDrilling: normalized.value.slabDrilling } : {}), ...(normalized.value.framePreparation ? { framePreparation: JSON.stringify(normalized.value.framePreparation) } : {}) } : baseGeometry;
+  const supplyGeometry = normalized.value.supplyType === 'slab-only' ? { ...(baseGeometry ?? {}), slabSupply: 'slab-only', ...(normalized.value.slabDrilling ? { slabDrilling: normalized.value.slabDrilling } : {}), ...(normalized.value.framePreparation ? { framePreparation: JSON.stringify(normalized.value.framePreparation) } : {}) } : baseGeometry;
+  const hasPrice = normalized.value.sellingPrice != null || normalized.value.sellingPriceExpected != null;
+  const geometry = hasPrice ? { ...(supplyGeometry ?? {}), ...(priceUpdate
+    ? { sellingPriceChange: { expected: normalized.value.sellingPriceExpected ?? null, value: normalized.value.sellingPrice ?? null } }
+    : { sellingPrice: normalized.value.sellingPrice }) } : supplyGeometry;
   // Line metadata travels through the existing JSON field, as construction does.
   const { doorId, productCode, doorSlabSku, individualDoorIds: copyIds } = normalized.value;
   const glassCalc = doorId || productCode || doorSlabSku || copyIds?.length ? {
@@ -91,6 +97,9 @@ function linePayload(input:DoorLineInput,index:number):Record<string,unknown>{
 function unavailable(){return new JobIntakeFailure('unavailable','Hosted Job Intake is temporarily unavailable.');}
 function failure(error:RpcError):JobIntakeFailure{
   const message=`${error.message??''} ${error.details??''}`.toLowerCase();
+  if (message.includes('selling_price.stale_price')) return new JobIntakeFailure('stale_revision', 'This selling price changed in another session. Reload the job before saving.');
+  if (message.includes('selling_price.invalid_price')) return new JobIntakeFailure('validation_failed', 'Enter a valid selling price with at most two decimal places.');
+  if (message.includes('selling_price.')) return new JobIntakeFailure('validation_failed', 'Reload the current DoorGo version and review the priced lines before changing quantities or merging.');
   if (message.includes('native_job.stale_labels')) return new JobIntakeFailure('stale_revision', 'These door labels changed in another session. Reload the job before saving them again.');
   const mappings:[string,ConstructorParameters<typeof JobIntakeFailure>[0]][]=[
     ['authentication_required','authentication_required'],['active_profile_required','active_profile_required'],
@@ -181,21 +190,24 @@ export function createHostedJobIntakeRepository(options:HostedRepositoryOptions)
     },listPage,
     async findById(internalJobId){try{return aggregate(await call('dg_get_native_job',{p_internal_job_id:internalJobId,p_include_archived:false}));}catch(error){if(error instanceof JobIntakeFailure&&error.code==='not_found')return null;throw error;}},
     async create(command:CreateJobHeaderCommand){
-      return aggregate(await call('dg_create_native_job',{p_command_id:command.commandId,p_origin:'native',p_legacy_job_id:null,p_legacy_identifier_kind:null,p_header:createHeaderPayload(command.input,command.defaultSalesperson),p_lines:(command.lines??[]).map(linePayload)}));
+      if (command.lines?.some(line => line.sellingPrice != null)) { if (await call('dg_selling_price_contract',{}) !== 1) throw unavailable(); }
+      return aggregate(await call('dg_create_native_job',{p_command_id:command.commandId,p_origin:'native',p_legacy_job_id:null,p_legacy_identifier_kind:null,p_header:createHeaderPayload(command.input,command.defaultSalesperson),p_lines:(command.lines??[]).map((line,index)=>linePayload(line,index))}));
     },
     async createTransferred(command:CreateTransferredJobCommand){
+      if (command.lines.some(line => line.sellingPrice != null)) { if (await call('dg_selling_price_contract',{}) !== 1) throw unavailable(); }
       const provenance=command.provenance;
       return aggregate(await call('dg_create_transferred_native_job',{
         p_command_id:command.commandId,
         p_provenance:{direction:provenance.direction,source_system:provenance.sourceSystem,source_job_state:provenance.sourceJobState,transfer_schema:provenance.transferSchema,transfer_version:provenance.transferVersion,source_identifier_kind:provenance.sourceIdentifierKind,source_identifier_value:provenance.sourceIdentifierValue,source_saved_at:provenance.sourceSavedAt,exported_at:provenance.exportedAt,source_fingerprint:provenance.sourceFingerprint},
         p_header:createHeaderPayload(command.input,command.defaultSalesperson),
-        p_lines:command.lines.map(linePayload),
+        p_lines:command.lines.map((line,index)=>linePayload(line,index)),
       }));
     },
     async update(command:UpdateJobHeaderCommand){
       const lines=command.lines??(await this.findById(command.internalJobId))?.lines;
       if(!lines)throw new JobIntakeFailure('not_found','The requested job was not found.');
-      return aggregate(await call(command.labelChanges?.length ? 'dg_update_native_job_with_labels' : 'dg_update_native_job',{p_internal_job_id:command.internalJobId,p_expected_revision:command.expectedRevision,p_header:headerPayload(command.input),p_lines:lines.map(linePayload),...(command.labelChanges?.length ? {p_label_changes:command.labelChanges} : {})}));
+      if (lines.some(line => line.sellingPrice != null || line.sellingPriceExpected != null)) { if (await call('dg_selling_price_contract',{}) !== 1) throw unavailable(); }
+      return aggregate(await call(command.labelChanges?.length ? 'dg_update_native_job_with_labels' : 'dg_update_native_job',{p_internal_job_id:command.internalJobId,p_expected_revision:command.expectedRevision,p_header:headerPayload(command.input),p_lines:lines.map((line,index)=>linePayload(line,index,true)),...(command.labelChanges?.length ? {p_label_changes:command.labelChanges} : {})}));
     },
     async archive(command:ArchiveJobCommand){return aggregate(await call('dg_archive_native_job',{p_internal_job_id:command.internalJobId,p_expected_revision:command.expectedRevision,p_reason:command.reason}));},
     async deletePermanently(command){

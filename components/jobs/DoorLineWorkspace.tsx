@@ -127,6 +127,7 @@ const doorLabelFields = [
   { name: 'doorId', label: 'Door ID' },
   { name: 'productCode', label: 'Product Code' },
   { name: 'doorSlabSku', label: 'Door Slab SKU (Optional)' },
+  { name: 'sellingPrice', label: 'Selling Price (per unit, optional)' },
 ] as const;
 
 export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit, hingeColor = '', onHingeColorChange, lifecycleStage, calculationOnly = false, onDraftChange, onPersistLines, savePending = false, lastSavedChange, onLineMutation, shopTimeRates }: {
@@ -309,7 +310,7 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
     setEditor((current) => {
       const defaults = editingLineId === null ? newDoorFromSession(nextSession, nextMode) : defaultDoorLine(nextMode);
       const automatic = current.prepSource === 'automatic' || (current.mode !== 'Exterior' && current.mode !== 'Interior');
-      return { ...defaults, gapUnderDoor: current.gapUnderDoor, supplyType: current.supplyType, slabPreparation: current.slabPreparation, slabDrilling: current.slabDrilling, framePreparation: current.framePreparation, ...(isSlabOnly(current) ? { hand: current.hand } : {}), prep: automatic ? defaults.prep : current.prep, prepSource: automatic ? 'automatic' : 'manual', lineId: current.lineId, lineIndex: current.lineIndex, lineStatus: current.lineStatus, qty: current.qty, notes: current.notes, doorId: current.doorId, productCode: current.productCode, doorSlabSku: current.doorSlabSku, individualDoorIds: current.individualDoorIds, ...(editingLineId !== null ? { doorType: current.doorType, hingeType: hingeTypeAfterModeChange(nextMode, 'D', current.hingeType) } : {}) };
+      return { ...defaults, gapUnderDoor: current.gapUnderDoor, supplyType: current.supplyType, slabPreparation: current.slabPreparation, slabDrilling: current.slabDrilling, framePreparation: current.framePreparation, ...(isSlabOnly(current) ? { hand: current.hand } : {}), prep: automatic ? defaults.prep : current.prep, prepSource: automatic ? 'automatic' : 'manual', lineId: current.lineId, lineIndex: current.lineIndex, lineStatus: current.lineStatus, qty: current.qty, notes: current.notes, doorId: current.doorId, productCode: current.productCode, doorSlabSku: current.doorSlabSku, sellingPrice: current.sellingPrice, sellingPriceExpected: current.sellingPriceExpected, individualDoorIds: current.individualDoorIds, ...(editingLineId !== null ? { doorType: current.doorType, hingeType: hingeTypeAfterModeChange(nextMode, 'D', current.hingeType) } : {}) };
     }); setRipMode(false); setFieldErrors({}); setOverrideReason(''); setCalculationStatus(null); setExplicitGlassDetailNeeded(false); clearWorkspaceMessage();
   }
 
@@ -355,9 +356,9 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
   }
 
   function labelInput({ name, label }: typeof doorLabelFields[number]) {
-    return <label className="grid gap-1 text-sm font-semibold" key={name} data-label-field={name}>{label}<input className={control}
+    return <label className="grid gap-1 text-sm font-semibold" key={name} data-label-field={name}>{label}<input inputMode={name === 'sellingPrice' ? 'decimal' : undefined} className={control}
               onChange={(event) => editingLineId === null ? set(name, event.target.value) : changeDoorLabelField(editingLineId, name, event.target.value)}
-              value={String(editor[name] ?? '')}/></label>;
+              value={String(editor[name] ?? '')}/>{fieldErrors[name] ? <span className="text-xs text-red-700">{fieldErrors[name]}</span> : null}</label>;
   }
 
   function resetEditor() {
@@ -677,7 +678,7 @@ export function DoorLineWorkspace({ lines, onChange, onUnappliedChange, canEdit,
         {attention.length && !hasVisibleStatus(presentedLine.glassCalcStatus) ? <p className="mt-1 text-xs font-bold text-amber-800 dark:text-amber-200">⚠ Needs Attention</p> : null}
         <MobileIntakeSection enabled={Boolean(onPersistLines)} title="Identifiers & details" summary={line.doorId || undefined}>
         {doorLabelFields.map(({ name, label }) => canEdit ? (
-          <label className="mt-1 grid gap-1 text-xs font-semibold" key={name} data-label-field={name}>{label}<input className={control}
+          <label className="mt-1 grid gap-1 text-xs font-semibold" key={name} data-label-field={name}>{label}<input inputMode={name === 'sellingPrice' ? 'decimal' : undefined} className={control}
             onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.blur(); } }} onChange={(event) => changeDoorLabelField(line.lineId, name, event.target.value)} value={line[name] ?? ''}/></label>
         ) : line[name] ? <p className="mt-1 text-xs" key={name}>{label}: {line[name]}</p> : null)}
         <details className="mt-1 text-sm"><summary>Individual Door IDs</summary>{canEdit ? <div className="flex gap-2 flex-wrap"><button className={button} type="button" onClick={() => { if (canChangeAnotherLine()) setCopyAction({ line, action: 'add' }); }}>Add identified door</button><button className={button} type="button" disabled={Number(line.qty) < 2} onClick={() => { if (canChangeAnotherLine()) setCopyAction({ line, action: 'split' }); }}>Edit individual door</button></div> : null}

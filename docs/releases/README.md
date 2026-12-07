@@ -8,3 +8,5 @@ This register links release-specific evidence; source and deployment records est
 | MC-01 dedicated phone Calendar | fb9813a → 4d67262 (PR #10) | Deployed; runtime Ready / Production / Current verified. Physical phone/live-edit acceptance pending. [Release record](mc01-mobile-calendar.md) |
 
 Earlier release evidence remains in the existing release documents; this register does not retroactively certify unverified historical deployments.
+
+- 2026-12-07 — Optional selling price: production-based compatibility probe reproduced silent price omission by the current client. Approved protection and feature implemented/tested locally, including legacy preservation, explicit clear, transaction rollback and 4 × 6 samples. Hosted migration, preview and production remain unapplied. [Gate report](optional-selling-price-compatibility.md).

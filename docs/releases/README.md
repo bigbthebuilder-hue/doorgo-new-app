@@ -9,4 +9,4 @@ This register links release-specific evidence; source and deployment records est
 
 Earlier release evidence remains in the existing release documents; this register does not retroactively certify unverified historical deployments.
 
-- 2026-12-07 — Optional selling price: local/hosted/visual/physical acceptance confirmed by owner; independent production release authorized. Tested database protection installed in Commercial Apps; application publication and runtime verification recorded in the [production release record](optional-selling-price-production.md). Database protection is permanent across application rollback.
+- 2026-12-07 — Optional selling price RELEASED independently from `d5b32a9` as `8c000d9`; verified Ready / Production / Current. Tested database protection installed in Commercial Apps; read-only production smoke checks passed and DoorGo Test preserved. Local/hosted/visual/physical acceptance confirmed by owner. [Production release record](optional-selling-price-production.md). Database protection is permanent across application rollback.

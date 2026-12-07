@@ -1,6 +1,6 @@
 # Optional selling price — local implementation and release gate
 
-Status: implemented and tested LOCALLY on `feature/optional-selling-price`, based on production `d5b32a95ee41a38075ab0f3d2e5e12ab3839601b`. No hosted SQL, deployment, environment, main branch or existing Test alias change is authorized or performed. This supersedes the initial compatibility hold; visual and physical acceptance remain pending.
+Historical local compatibility evidence, based on production `d5b32a95ee41a38075ab0f3d2e5e12ab3839601b`. Subsequent hosted, visual and physical acceptance passed and the owner authorized independent production release on 2026-12-07. See the [current production release record](optional-selling-price-production.md). The local-only statements below describe the original test stage; the permanent rollback requirements remain in force.
 
 ## Approved behaviour
 

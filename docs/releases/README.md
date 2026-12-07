@@ -9,4 +9,4 @@ This register links release-specific evidence; source and deployment records est
 
 Earlier release evidence remains in the existing release documents; this register does not retroactively certify unverified historical deployments.
 
-- 2026-12-07 — Optional selling price: production-based compatibility probe reproduced silent price omission by the current client. Approved protection and feature implemented/tested locally, including legacy preservation, explicit clear, transaction rollback and 4 × 6 samples. Hosted migration, preview and production remain unapplied. [Gate report](optional-selling-price-compatibility.md).
+- 2026-12-07 — Optional selling price: local/hosted/visual/physical acceptance confirmed by owner; independent production release authorized. Tested database protection installed in Commercial Apps; application publication and runtime verification recorded in the [production release record](optional-selling-price-production.md). Database protection is permanent across application rollback.

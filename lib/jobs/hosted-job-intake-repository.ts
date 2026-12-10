@@ -97,6 +97,10 @@ function linePayload(input:DoorLineInput,index:number, priceUpdate = false):Reco
 function unavailable(){return new JobIntakeFailure('unavailable','Hosted Job Intake is temporarily unavailable.');}
 function failure(error:RpcError):JobIntakeFailure{
   const message=`${error.message??''} ${error.details??''}`.toLowerCase();
+  if (message.includes('native_job.renumber_conflict')) return new JobIntakeFailure('duplicate_biztrack_sales_order', 'That Sales Order is already used by another order or Calendar booking. Review the conflicting record before saving.');
+  if (message.includes('native_job.renumber_family_review')) return new JobIntakeFailure('validation_failed', 'This job has other established order portions. Their Sales Order family must be reviewed before renumbering.');
+  if (message.includes('native_job.renumber_link_review')) return new JobIntakeFailure('validation_failed', 'The linked order identity needs review before this Sales Order can be changed or cleared. No changes were saved.');
+  if (message.includes('native_job.renumber_invalid')) return new JobIntakeFailure('validation_failed', 'Enter a numeric BizTrack Sales Order.');
   if (message.includes('selling_price.stale_price')) return new JobIntakeFailure('stale_revision', 'This selling price changed in another session. Reload the job before saving.');
   if (message.includes('selling_price.invalid_price')) return new JobIntakeFailure('validation_failed', 'Enter a valid selling price with at most two decimal places.');
   if (message.includes('selling_price.')) return new JobIntakeFailure('validation_failed', 'Reload the current DoorGo version and review the priced lines before changing quantities or merging.');

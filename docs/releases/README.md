@@ -1,5 +1,7 @@
 # DoorGo release register
 
+- 2026-12-08 — DG-02 guarded header Sales Order renumbering prepared on independent production-based branch. Synthetic local database/adapter checks, TypeScript and production build passed; hosted migration, Preview acceptance and production release remain pending. [Implementation record](dg02-sales-order-renumbering.md).
+
 This register links release-specific evidence; source and deployment records establish actual hosted state.
 
 | Release | Application baseline / source | Status / evidence |

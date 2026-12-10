@@ -1,5 +1,9 @@
 # 05 — Calendar and production workflows
 
+## DG-02 — prepared Sales Order renumbering
+
+The existing Job header Save can atomically update established portion/family and booking identities through a private trigger, without moving appointments or changing completion. Existing Calendar identity editing remains read-only. Narrow renumber-only guards prevent creation of replacement completed appointments when dates are unchanged; the general DG-03 synchronization behavior is outside scope. See [local evidence and conservative backorder limits](../releases/dg02-sales-order-renumbering.md). No hosted migration/deployment has been applied.
+
 ## Calendar View visibility correction — prepared 2026-11-02
 
 Source base: `f9bbaa02019fe6a0bd2853e85423aa75b8934646` on `main`; the current approved shared-Calendar requirements supersede historical descriptions below. This is not hosted-state verification.

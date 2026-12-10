@@ -1,5 +1,9 @@
 # 06 — Testing and development guide
 
+## DG-02 targeted verification
+
+`node scripts/verify-dg02-adapter.mjs` verifies the existing Save protocol/error handling. `scripts/verify-dg02-database.mjs` reuses the preserved synthetic Test catalog in disposable PGlite, adds production price protection, then applies DG-02 and verifies linked identity preservation, conflicts, permissions, revision/CAS rollback and completed appointment handling. No hosted credentials or connection are accepted. See [commands, results and remaining hosted acceptance](../releases/dg02-sales-order-renumbering.md).
+
 ## Coordinated password-security release
 
 See the [operator cutover runbook](../password-security-cutover-runbook.md) for the nine-file SQL order, same-session acknowledgements, old-writer pause, compatible deployment, six-workflow acceptance and fail-closed recovery. Prepared from `8ff5ab2`; owner-supplied hosted structural checks are not runtime verification. No migration or deployment is performed by this documentation.

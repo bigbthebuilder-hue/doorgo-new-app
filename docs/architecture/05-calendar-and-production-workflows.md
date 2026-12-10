@@ -183,3 +183,8 @@ MC-01 header acceptance refinement: Calendar-owned Search/Layers controls portal
 ## DG-04 / DG-05 Shop Time candidate
 
 DG-04/05 candidate: shared Shop Time adds configurable 96-inch leaf minutes; manual overrides remain authoritative. New/edit saves use existing calculation/synchronization only. No bulk job updates, dates/moves or completion changes. See ../releases/dg04-dg05-shop-time.md.
+
+
+## DG-01 / DG-03 allocation foundation
+
+DG-01/DG-03 foundation: local accounting and a candidate completed-Save creation guard are tested; no Calendar allocation UI/writes or carry policy is enabled. Actual Carry lacks per-job membership; reconciliation and double-count prevention need owner direction before integrated implementation. See ../production-allocations/IMPLEMENTATION.md.

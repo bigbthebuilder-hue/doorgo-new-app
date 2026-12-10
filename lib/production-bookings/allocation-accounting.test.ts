@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {allocationSummary,splitAllocation,partiallyCompleteAllocation,type Allocation} from './allocation-accounting';
+const monday: Allocation = {id:'first',jobId:'TEST JOB',hours:11,date:'2026-12-07',position:1024,revision:2,state:'outstanding'};
+const snapshot=JSON.stringify(monday);
+const [complete,remaining]=partiallyCompleteAllocation(monday,2,7,'remainder');
+assert.equal(complete.hours,7);assert.equal(remaining.hours,4);
+const thursday={...remaining,date:'2026-12-10',position:2048,revision:1};
+assert.equal(complete.date,'2026-12-07');
+assert.deepEqual(allocationSummary('TEST JOB',11,[complete,thursday]),{totalHours:11,completedHours:7,outstandingHours:4,differenceHours:0,needsReview:false});
+const [two,otherTwo]=splitAllocation(thursday,1,2,'again');
+assert.equal(allocationSummary('TEST JOB',11,[complete,two,otherTwo]).differenceHours,0);
+assert.equal(JSON.stringify(monday),snapshot,'accounting never mutates input/history');
+assert.throws(()=>splitAllocation(complete,3,1,'bad'),/not_outstanding/);
+assert.throws(()=>splitAllocation(thursday,0,2,'bad'),/stale_revision/);
+for(const h of [0,4,5,-1,NaN,Infinity,0.001])assert.throws(()=>splitAllocation(thursday,1,h,'bad'));
+assert.throws(()=>allocationSummary('TEST JOB',11,[complete,complete]),/invalid_identity/);
+assert.throws(()=>allocationSummary('OTHER JOB',11,[complete]),/invalid_identity/);
+assert.equal(allocationSummary('TEST JOB',9,[complete,thursday]).differenceHours,-2);
+assert.equal(allocationSummary('TEST JOB',13,[complete,thursday]).differenceHours,2);
+assert.equal(allocationSummary('TEST JOB',11,[{...monday,state:'completed'}]).outstandingHours,0);
+// Recovery accounting only: retiring the experimental hour preserves its record but excludes it.
+assert.deepEqual(allocationSummary('TEST JOB',11,[{...monday,hours:1,state:'retired'}, {...monday,id:'canonical',hours:11}]),{totalHours:11,completedHours:0,outstandingHours:11,differenceHours:0,needsReview:false});
+console.log('PASS allocation accounting: 7/11+4/11, repeated splits, preservation, stale/invalid input, discrepancy reporting and synthetic recovery totals. No database/UI integration claimed.');

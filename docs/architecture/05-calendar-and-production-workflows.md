@@ -188,3 +188,6 @@ DG-04/05 candidate: shared Shop Time adds configurable 96-inch leaf minutes; man
 ## DG-01 / DG-03 managed allocations (local candidate)
 
 Managed booking allocations, revisioned plan/started state, atomic commands, carry coverage and legacy-writer guards are implemented locally. Dates/hours are retained when job totals change. No hosted migration/deployment has occurred. See [implementation, verification and rollback](../production-allocations/IMPLEMENTATION.md) for ownership, permissions, compatibility boundaries and remaining acceptance.
+
+
+Consolidated architecture follow-up: the approved signed-adjustment/allocation-only target and verified legacy transition gate are recorded in [CONSOLIDATED-TRANSITION](../production-allocations/CONSOLIDATED-TRANSITION.md). Pure proposal tests and corrected completion fixtures are implemented; runtime integration and retirement are not complete. The existing candidate remains held.

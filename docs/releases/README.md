@@ -22,3 +22,5 @@ Earlier release evidence remains in the existing release documents; this registe
 - 2026-12-10 — DG-01/DG-03 local foundation from 9609f68: tested accounting and candidate completed-Save guard; implementation incomplete pending estimate-reconciliation and Actual Carry decisions. No hosted changes or release. [Checkpoint scope](../production-allocations/IMPLEMENTATION.md).
 
 - 2026-12-10 — DG-01/DG-03 integrated local candidate continued from 6f78093. Synthetic allocation/carry/recovery and build checks passed; browser/hosted concurrency pending. Deployment hold retained. [Package and limitations](../production-allocations/IMPLEMENTATION.md).
+
+- 2026-12-10 — Consolidated production follow-up: pure signed-adjustment proposals and completion-fixture correction; read-only checkpoint/permission/legacy data review. Legacy implicit-completion transition decision pending. No runtime integration, hosted writes or release. [Transition gate](../production-allocations/CONSOLIDATED-TRANSITION.md).

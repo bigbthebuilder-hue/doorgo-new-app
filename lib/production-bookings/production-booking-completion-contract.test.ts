@@ -41,6 +41,7 @@ const access = (
   },
   permissionRows: [
     ...(level ? [{ permission_key: 'production', access_level: level }] : []),
+    ...(level === 'use' ? ['calendar', 'jobs', 'production_checkpoints'].map(permission_key => ({ permission_key, access_level: 'use' as const })) : []),
     ...extras,
   ],
 });

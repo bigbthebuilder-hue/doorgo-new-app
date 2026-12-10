@@ -1,3 +1,4 @@
+import {createTrustedReadOnlySupabaseClient} from '@/lib/supabase/trusted-read-server';
 import { loadSalespersonChoices } from '@/lib/manager/sales-staff-server';
 import { loadPublishedShopTime } from '@/lib/jobs/shop-time-server';
 import { notFound, redirect } from 'next/navigation';
@@ -37,9 +38,13 @@ export default async function EditJobPage({
   if (!job) notFound();
 
   const salespeople = await loadSalespersonChoices();
+  const reader=createTrustedReadOnlySupabaseClient();
+  const [planResult,historyResult]=await Promise.all([reader.from('dg_production_plans').select('job_id').eq('job_id',internalJobId).maybeSingle(),reader.from('dg_production_bookings').select('booking_id').eq('linked_internal_job_id',internalJobId).not('completed_at','is',null).is('deleted_at',null).is('cancelled_at',null).limit(1)]);
+  const productionPlan=planResult.data||historyResult.data?.length;
+  if(planResult.error||historyResult.error)throw new Error('Production planning state could not be loaded.');
   return (
     <AppShell hasBottomBar hasTopBar navigation={buildProtectedAppNavigation(access)} scrollOwner="workspace">
-      <JobHeaderForm salespersonChoices={salespeople.names} shopTimeRates={(await loadPublishedShopTime()).rates} canEdit={getPermissionAccess(access, 'jobs') === 'use'} canPermanentlyDelete={getPermissionAccess(access, 'administration') === 'use'} defaultSalesperson="" initialJob={job} inAppShell returnTo={returnTo}/>
+      <JobHeaderForm productionAllocated={Boolean(productionPlan)} salespersonChoices={salespeople.names} shopTimeRates={(await loadPublishedShopTime()).rates} canEdit={getPermissionAccess(access, 'jobs') === 'use'} canPermanentlyDelete={getPermissionAccess(access, 'administration') === 'use'} defaultSalesperson="" initialJob={job} inAppShell returnTo={returnTo}/>
     </AppShell>
   );
 }

@@ -52,6 +52,7 @@ export function normalizeProductionBoard(
 
     return {
       bookingId: row.booking_id,
+      allocation:row.allocation,
       type: isDoorGoLinked ? 'doorgo_linked' : 'biztrack_only',
       typeLabel: isDoorGoLinked ? 'DoorGo-linked' : 'BizTrack-only',
       productionDate: row.production_date,
@@ -64,7 +65,7 @@ export function normalizeProductionBoard(
       customer: linkedJob?.native_customer?.trim() || linkedJob?.customer || null,
       siteAddress: linkedJob?.site_address ?? null,
       jobId: row.job_id,
-      internalJobId: linkedJob?.internal_job_id ?? null,
+      internalJobId: row.linked_internal_job_id ?? linkedJob?.internal_job_id ?? null,
       nativeSalesOrder: linkedJob?.native_sales_order ?? null,
       calendarId: row.calendar_id,
       calendarEventId: row.calendar_event_id,

@@ -40,7 +40,7 @@ export async function loadProductionBoardReadOnly(params: {
     supabase
       .from('dg_production_bookings')
       .select(`
-        booking_id,
+        booking_id,linked_internal_job_id,
         job_id,
         calendar_id,
         calendar_event_id,
@@ -78,8 +78,8 @@ export async function loadProductionBoardReadOnly(params: {
     supabase
       .from('dg_production_bookings')
       .select(`
-        booking_id, job_id, calendar_id, calendar_event_id, title, production_date,
-        day_order, shop_hours, salesperson, status, schedule_status, booking_kind,
+        booking_id,linked_internal_job_id, job_id, calendar_id, calendar_event_id, title, production_date,
+        linked_internal_job_id,day_order, shop_hours, salesperson, status, schedule_status, booking_kind,
         board_visible, all_day, calendar_sync_state, source, source_system, locked,
         completed_at, cancelled_at, deleted_at, created_at, updated_at, mirrored_at
       `)
@@ -159,6 +159,25 @@ export async function loadProductionBoardReadOnly(params: {
     });
   }
 
+  const allocationJobIds=[...new Set(bookingRows.map(row=>row.linked_internal_job_id).filter((v):v is string=>Boolean(v)))];
+  for(let offset=0;offset<allocationJobIds.length;offset+=100){
+    const ids=allocationJobIds.slice(offset,offset+100);
+    const [plans,jobs,allocations]=await Promise.all([
+      supabase.from('dg_production_plans').select('job_id,revision,total_hours,started_at').in('job_id',ids),
+      supabase.from('dg_native_jobs').select('internal_job_id,revision,shop_hours').in('internal_job_id',ids),
+      supabase.from('dg_production_bookings').select('linked_internal_job_id,shop_hours,completed_at').in('linked_internal_job_id',ids).is('deleted_at',null).is('cancelled_at',null).eq('booking_kind','production').eq('status','active').eq('schedule_status','confirmed').or('board_visible.is.null,board_visible.eq.true'),
+    ]);
+    if(plans.error||jobs.error||allocations.error)throw new Error('Production allocation metadata could not be loaded.');
+    for(const row of bookingRows.filter(row=>ids.includes(row.linked_internal_job_id??''))){
+      const job=(jobs.data??[]).find(j=>j.internal_job_id===row.linked_internal_job_id);if(!job)continue;
+      const plan=(plans.data??[]).find(p=>p.job_id===row.linked_internal_job_id);
+      const siblings=(allocations.data??[]).filter(b=>b.linked_internal_job_id===row.linked_internal_job_id);
+      const completedHours=Math.round(siblings.filter(b=>b.completed_at).reduce((n,b)=>n+Number(b.shop_hours??0),0)*100)/100;
+      const outstandingHours=Math.round(siblings.filter(b=>!b.completed_at).reduce((n,b)=>n+Number(b.shop_hours??0),0)*100)/100;
+      const totalHours=Number(job.shop_hours??0);
+      row.allocation={managed:Boolean(plan),planRevision:Number(plan?.revision??0),jobRevision:Number(job.revision),totalHours,completedHours,outstandingHours,differenceHours:Math.round((totalHours-completedHours-outstandingHours)*100)/100,startedAt:plan?.started_at??null};
+    }
+  }
   const productionBoard=normalizeProductionBoard(bookingRows, jobRows, capacityRows, {
     startDate: params.boardStart,
     endDateExclusive: params.boardEndExclusive,

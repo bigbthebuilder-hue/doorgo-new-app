@@ -1,7 +1,11 @@
 import type { DailyCapacitySource } from './capacity-types';
 import type { ProductionBoardDayState } from './date-utils';
 
+export type ProductionAllocationMeta={managed:boolean;planRevision:number;jobRevision:number;totalHours:number;completedHours:number;outstandingHours:number;differenceHours:number;startedAt:string|null};
+
 export type ProductionBookingRow = {
+  linked_internal_job_id?:string|null;
+  allocation?:ProductionAllocationMeta;
   booking_id: string;
   job_id: string | null;
   calendar_id: string | null;
@@ -39,6 +43,7 @@ export type DoorGoJobRow = {
 };
 
 export type ProductionBoardCard = {
+  allocation?:ProductionAllocationMeta;
   bookingId: string;
   recordKind?: 'production' | 'calendar_item' | 'staff_away' | 'capacity_exception';
   calendarItemType?: 'delivery' | 'customer_pickup' | 'note' | 'staff_away' | 'closure' | 'holiday' | 'special_day';

@@ -286,6 +286,7 @@ export function mapProductionBookingMoveError(error: unknown): ProductionBooking
   const message = isRecord(error) && typeof error.message === 'string'
     ? error.message.trim()
     : '';
+  if(message==='production_allocations.managed_plan')return{ok:false,code:'ineligible_booking',message:'This item has production allocations. Use its Calendar allocation actions; do not count these hours again in Actual Carry.'};
   for (const code of Object.keys(errorMessages) as (keyof typeof errorMessages)[]) {
     if (message === `production_booking_move.${code}`) {
       return productionBookingMoveFailure(code);

@@ -13,13 +13,17 @@ export const PRODUCTION_COMPLETION_REVALIDATE_PATHS = [
   '/production-checkpoints',
 ] as const;
 
+export type ManagedCompletionVersion={jobId:string;expectedRevision:number;jobRevision:number;updatedAt:string};
+
 export type CompleteProductionBookingRequest = {
+  allocation?:ManagedCompletionVersion;
   commandId: string;
   bookingId: string;
   expectedProductionDate: string;
 };
 
 export type ReopenProductionBookingRequest = {
+  allocation?:ManagedCompletionVersion;
   commandId: string;
   bookingId: string;
   expectedProductionDate: string;
@@ -215,6 +219,7 @@ export function mapProductionBookingCompletionError(error: unknown): ProductionB
   const message = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string'
     ? error.message.trim()
     : '';
+  if(message==='production_allocations.managed_plan')return{ok:false,code:'ineligible_booking',message:'This item has production allocations. Use its Calendar allocation actions; do not count these hours again in Actual Carry.'};
   const prefix = 'production_booking_completion.';
   if (!message.startsWith(prefix)) return productionBookingCompletionFailure('unavailable');
   const code = message.slice(prefix.length) as ProductionBookingCompletionErrorCode;

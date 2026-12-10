@@ -153,3 +153,12 @@ function recalculateDay(day: ProductionBoardDay, card: ProductionBoardCard, dire
     overloadHours: balance === null || missingShopHoursCount > 0 ? null : Math.max(0, -balance),
   };
 }
+
+/** Restore the moved item's neighbours without overwriting newer cards' relative priority. */
+export function calendarUndoInsertionBefore(original:string[],movedId:string,current:string[]):string|undefined{
+ const originalIndex=original.indexOf(movedId);if(originalIndex<0)return undefined;
+ const available=current.filter(id=>id!==movedId);
+ const next=original.slice(originalIndex+1).find(id=>available.includes(id));if(next)return next;
+ const previous=original.slice(0,originalIndex).reverse().find(id=>available.includes(id));
+ return previous?available[available.indexOf(previous)+1]:available[0];
+}

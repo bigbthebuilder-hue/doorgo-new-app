@@ -1,6 +1,6 @@
 import { calendarOrderCards, calendarRecordKey } from './calendar-items';
 import assert from 'node:assert/strict';
-import { beginCalendarCardDrag, calendarDayDropTarget, canRestoreCalendarOrder, clampCalendarDetailPosition, getCalendarMoveRequirements, insertCalendarCardLocally, isActiveCalendarDragOrigin, moveCalendarBookingLocally, needsAttentionDismissal, placeCalendarBookingLocally, reorderBookingIds, reorderCalendarDayLocally, resolveExpandedCalendarInteraction, shouldDismissQuickAdd, shouldExpandCollapsedCalendarCard, viewportAnchorAdjustment } from './interaction';
+import { calendarUndoInsertionBefore, beginCalendarCardDrag, calendarDayDropTarget, canRestoreCalendarOrder, clampCalendarDetailPosition, getCalendarMoveRequirements, insertCalendarCardLocally, isActiveCalendarDragOrigin, moveCalendarBookingLocally, needsAttentionDismissal, placeCalendarBookingLocally, reorderBookingIds, reorderCalendarDayLocally, resolveExpandedCalendarInteraction, shouldDismissQuickAdd, shouldExpandCollapsedCalendarCard, viewportAnchorAdjustment } from './interaction';
 import type { ProductionBoardCard, ProductionBoardDay, ProductionBoardViewModel } from '../production-board/types';
 
 assert.deepEqual(reorderBookingIds(['a', 'b', 'c'], 'c', 'a', true), ['c', 'a', 'b']);
@@ -108,3 +108,7 @@ assert.equal(shouldExpandCollapsedCalendarCard({dayDate:'2026-08-25',expandedDat
 assert.equal(shouldExpandCollapsedCalendarCard({dayDate:'2026-08-25',expandedDate:null,interactiveChild:true,dragGesture:false}),false);
 
 console.log('Calendar interaction tests passed');
+
+assert.equal(calendarUndoInsertionBefore(["a","m","b"],"m",["a","new","b"]),"b");
+assert.equal(calendarUndoInsertionBefore(["a","m"],"m",["a","new"]),"new");
+assert.equal(calendarUndoInsertionBefore(["m","b"],"m",["new","b"]),"b");

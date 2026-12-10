@@ -322,6 +322,6 @@ The archived production-client probe reproduces old JSON loss without network ac
 DG-04/05 targeted verification: node scripts/verify-door-entry-consolidation.mjs; DOORGO_LOCAL_PGLITE_MODULE=<installed PGlite module> node scripts/verify-dg04-dg05-database.mjs; npx tsc --noEmit; npm run build -- --webpack. Actual breakdown component test: playwright-desktop-shell.config.ts shop-time-allowances.spec.tsx (local browser unavailable). See ../releases/dg04-dg05-shop-time.md for compatibility and acceptance limits.
 
 
-## DG-01 / DG-03 allocation foundation
+## DG-01 / DG-03 managed allocations (local candidate)
 
-DG-01/DG-03 foundation commands/results and limitations: ../production-allocations/IMPLEMENTATION.md. Pure accounting and disposable PostgreSQL completed-Save guard tests passed; TypeScript passed. No integrated A–E/browser/build/hosted acceptance is claimed.
+Managed booking allocations, revisioned plan/started state, atomic commands, carry coverage and legacy-writer guards are implemented locally. Dates/hours are retained when job totals change. No hosted migration/deployment has occurred. See [implementation, verification and rollback](../production-allocations/IMPLEMENTATION.md) for ownership, permissions, compatibility boundaries and remaining acceptance.

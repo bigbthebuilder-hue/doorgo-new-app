@@ -20,3 +20,5 @@ Earlier release evidence remains in the existing release documents; this registe
 - 2026-12-10 — DG-04/05 RELEASED independently from eb151dc as 4258f21. Reviewed compatible extension installed in Commercial Apps; all prior rates/records/security and Test environment preserved. New height default 5 minutes verified read-only. Ready / Production / Current and smoke checks passed. [Production evidence and rollback](dg04-dg05-production.md).
 
 - 2026-12-10 — DG-01/DG-03 local foundation from 9609f68: tested accounting and candidate completed-Save guard; implementation incomplete pending estimate-reconciliation and Actual Carry decisions. No hosted changes or release. [Checkpoint scope](../production-allocations/IMPLEMENTATION.md).
+
+- 2026-12-10 — DG-01/DG-03 integrated local candidate continued from 6f78093. Synthetic allocation/carry/recovery and build checks passed; browser/hosted concurrency pending. Deployment hold retained. [Package and limitations](../production-allocations/IMPLEMENTATION.md).

@@ -13,3 +13,13 @@ Release sequence: verify Commercial Apps baseline and rollback definitions, appl
 Rollback: retained Personal Apps package at accepted checkpoint; captured production-specific package in supabase/rollback/20261208000000_dg02_production_rollback.sql. Do not execute without reviewed targeting and rollback authorization. Application rollback may retain DG-02 database compatibility. Permanent selling-price protection must never be removed by application or DG-02 rollback.
 
 Hosted outcome is recorded below after production verification.
+
+## Verified production outcome
+
+Applied only 20261208000000_atomic_sales_order_renumbering.sql to verified Commercial Apps lwhrhnfnuutpisfpkadb. Before/after row hashes for all jobs, lines, Calendar items and production bookings were identical. Table/RLS/grant metadata, writer/price definitions and existing routine owners/ACLs/config were unchanged. Both pre-migration synchronization definitions exactly matched the accepted Personal Apps baseline. The new trigger is enabled; its empty-search-path SECURITY DEFINER helper is owned by postgres and executable only by postgres, not anon/authenticated/service_role.
+
+Application release 944f1b4d9c70c1622d1b7d0372cedc34df6a9dfe deployed automatically through the existing Vercel project as dpl_2WddQiDdskHPpHSexPHucNCwWx2k. Verified Ready, target Production, current https://doorgo-new-app.vercel.app alias, no alias error. Login and PWA manifest returned HTTP 200 from the released deployment, normal DoorGo identity and no TEST banner. Unauthenticated Jobs access was also checked; no customer record was saved or altered.
+
+Established DoorGo Test remains on dpl_BcQuAybqfknEWBPPrjytx2dGELFM / 00683d834907934b250aab5d709a113f7680e518. Personal Apps and protected acceptance Preview were not modified during this production release. No Vercel variables, protection settings, Auth settings or permissions changed.
+
+The documentation-only evidence checkpoint introduces no further application changes. Completed local/hosted/physical acceptance was not rerun. No outstanding release blocker; exact simultaneous lock contention remains unverified as explicitly accepted by the owner. Actual Vectis and Crown Isle were not modified. The owner will correct Vectis through the existing header Save workflow.

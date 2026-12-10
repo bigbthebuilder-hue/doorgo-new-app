@@ -1,5 +1,7 @@
 # DG-02 — Sales Order renumbering (prepared locally)
 
+Production release authorized and verified on 2026-12-10. The local preparation/pending-authorization statements below describe the earlier implementation stage and are superseded by [production release evidence](dg02-production.md). Hosted acceptance is preserved at checkpoint 455e1a6; owner accepted independent-browser revision protection. Actual Vectis correction remains for the owner through normal header Save; no real job was changed by the release.
+
 Baseline: production `c25fa90f145a3629a7885a1c8b9601f42f7dd6d1`. Branch: `feature/dg02-sales-order-renumbering`. Local implementation complete; isolated hosted acceptance authorized on 2026-12-10. Actual Vectis correction and all production changes remain unauthorized. DG-01/DG-03 are outside scope. Hosted results are tracked separately.
 
 ## Existing Save, one transaction

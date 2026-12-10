@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-10",
+  "scope": "Personal Apps synthetic DG-02 acceptance only",
+  "productionBaseline": "c25fa90f145a3629a7885a1c8b9601f42f7dd6d1",
+  "featureCommit": "96c8871412e88681fa725bde18378bf3ce0f0fa1",
+  "previewSource": "dbf3c22c40b879440e6a8029fba16af349b7faa3",
+  "deploymentId": "dpl_2barNE1fNnHo9uGuWHWP1MPA8adA",
+  "url": "https://doorgo-new-pnatueqq2-bigbthebuilder-hues-projects.vercel.app",
+  "database": [
+    "Different backend sessions and approved Editor A/B roles: stale revisions rejected",
+    "Job conflict rejected",
+    "Late label CAS failure left aggregate unchanged",
+    "Exactly four successful renumber audit events; failed saves appended none"
+  ],
+  "migration": "20261208000000_atomic_sales_order_renumbering.sql",
+  "syntheticJobId": "bffc9c0e-ce7e-40ce-90c9-7cd695a609e7",
+  "conflictJobId": "dc7742c6-9e8a-40b5-8e8b-57b7d183d1f9",
+  "finalSalesOrder": "2044820",
+  "finalRevision": 6,
+  "po": [
+    "21904"
+  ],
+  "deliveryDate": "2027-01-07",
+  "checks": {
+    "so": true,
+    "po": true,
+    "revision": true,
+    "jobPreserved": true,
+    "linesPreserved": true,
+    "calendarPreserved": true,
+    "productionPreserved": true,
+    "portionPreserved": true,
+    "completionHistoryPreserved": true
+  },
+  "preexistingRowsAndPermissionsUnchanged": true,
+  "serverCredentialGate": "PERSONAL SERVER AUTHENTICATION PASSED: read-only approved test-account lookup.",
+  "browser": [
+    "Secure sign-in successful",
+    "Header 21904 -> 2044820 Save and fresh reload",
+    "Conflicting SO blocked before Save",
+    "Stale revision Save rejected with visible message",
+    "Fresh revision correction saved/reopened at revision 6"
+  ],
+  "sessionResults": [
+    {
+      "ok": true,
+      "so": "9999140",
+      "pid": 3619067,
+      "ended": "2026-12-10T15:55:11.127216+00:00",
+      "started": "2026-12-10T15:55:09.060415+00:00",
+      "revision": 4
+    },
+    {
+      "ok": false,
+      "pid": 3619068,
+      "ended": "2026-12-10T15:55:15.576587+00:00",
+      "error": "native_job.stale_revision",
+      "started": "2026-12-10T15:55:15.570992+00:00"
+    },
+    {
+      "ok": false,
+      "pid": 3619074,
+      "ended": "2026-12-10T15:55:49.515234+00:00",
+      "error": "native_job.stale_revision",
+      "started": "2026-12-10T15:55:49.509479+00:00"
+    },
+    {
+      "ok": true,
+      "so": "9999120",
+      "pid": 3619071,
+      "ended": "2026-12-10T15:55:44.640585+00:00",
+      "started": "2026-12-10T15:55:32.60894+00:00",
+      "revision": 5
+    }
+  ],
+  "limitations": [
+    "Connector serialized submitted requests; actual simultaneous lock contention remains a manual acceptance check.",
+    "SQL sessions use authenticated database roles/JWT claims; only the normal browser sign-in is a real hosted HTTP login."
+  ],
+  "productionUnchanged": true,
+  "existingTestAliasUnchanged": true,
+  "productionAuthorized": false
+}

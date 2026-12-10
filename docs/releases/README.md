@@ -1,5 +1,7 @@
 # DoorGo release register
 
+- 2026-12-10 — DG-02 migration applied to isolated Personal Apps; protected Preview Ready. Authenticated synthetic Save/reopen, linked-record preservation, conflicts, stale-session rejection and late-failure atomic rollback passed. Simultaneous browser-session contention remains manual acceptance. Production and established Test alias unchanged. [Hosted evidence and remaining acceptance](dg02-sales-order-renumbering.md#hosted-acceptance--december-10-2026). No production release authorized.
+
 - 2026-12-08 — DG-02 guarded header Sales Order renumbering prepared on independent production-based branch. Synthetic local database/adapter checks, TypeScript and production build passed; hosted migration, Preview acceptance and production release remain pending. [Implementation record](dg02-sales-order-renumbering.md).
 
 This register links release-specific evidence; source and deployment records establish actual hosted state.

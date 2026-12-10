@@ -1,4 +1,4 @@
-# DG-02 — Sales Order renumbering (prepared locally)
+# DG-02 — Sales Order renumbering (isolated hosted acceptance)
 
 Baseline: production `c25fa90f145a3629a7885a1c8b9601f42f7dd6d1`. Branch: `feature/dg02-sales-order-renumbering`. Local implementation complete; isolated hosted acceptance authorized on 2026-12-10. Actual Vectis correction and all production changes remain unauthorized. DG-01/DG-03 are outside scope. Hosted results are tracked separately.
 
@@ -28,7 +28,7 @@ The portion/family checks concern genuine BizTrack fulfillment/backorder identit
 
 `supabase/migrations/20261208000000_atomic_sales_order_renumbering.sql` adds one private trigger/helper and narrowly patches the two existing synchronization routines. No new tables/columns or historical rewrites. Unexpected security contracts/source anchors abort the whole migration. Writer signatures, owners/grants, price protection and identity-guard definitions are unchanged.
 
-The existing normal header payload, including older clients, gains the database correction. Application changes only explain conflict/review errors. Apply only after hosted approval and target-definition review. Reuse established Personal Apps isolation through a separate Preview overlay; keep test infrastructure out of this production feature branch and preserve the existing Test alias. No new public RPC allowlist entry is needed. No hosted changes are authorized by this local preparation.
+The existing normal header payload, including older clients, gains the database correction. Application changes only explain conflict/review errors. Hosted test authorization on December 10 allowed the reviewed migration in Personal Apps only. A separate protected Preview overlay keeps test infrastructure out of the production feature commit and preserves the established Test alias. No new public RPC allowlist entry is needed. Production changes remain unauthorized.
 
 ## Verification results
 
@@ -40,9 +40,21 @@ The existing normal header payload, including older clients, gains the database 
 
 The local database uses established synthetic Auth stand-ins; PGlite serializes connections. Hosted authentication, independent PostgreSQL-session concurrency and real browser Save/reopen are not claimed. Previously completed acceptance suites/root-cause investigations were not repeated.
 
-## Remaining acceptance and rollout
+## Hosted acceptance — December 10, 2026
 
-After approval: verify/apply the migration to isolated Personal Apps, prepare a protected Preview with the established branch/project/database guards, and test synthetic normal header Save/reopen, conflicts and two-session races. Preserve the existing DoorGo Test alias. Production migration/deployment and correction of actual Vectis remain separately unauthorized.
+The exact prepared migration was applied only to Personal Apps (`pxklvpkngpyglrgiwmwy`) after checking target routines and isolation. Existing writer/price contracts, ACLs, unrelated routines, tables/RLS/grants and pre-existing Job/line/Calendar/production row hashes were unchanged. No shared Auth settings, accounts, credentials or environment variables were changed.
+
+Protected Preview: https://doorgo-new-pnatueqq2-bigbthebuilder-hues-projects.vercel.app — Ready, deployment `dpl_2barNE1fNnHo9uGuWHWP1MPA8adA`, source `dbf3c22c40b879440e6a8029fba16af349b7faa3`. Reused the existing protected `preview/optional-selling-price` acceptance lane and its Personal Apps variables; Git automatic deployment stays disabled. The prior immutable selling-price deployment remains available. Established `doorgo-test` alias remains on `dpl_BcQuAybqfknEWBPPrjytx2dGELFM`. Production remains Ready at `c25fa90` / `dpl_nE3bX4shEynUH77Ktq4HXUritBNR`.
+
+The production-only feature tree is preserved in commit `96c8871412e88681fa725bde18378bf3ce0f0fa1`, an ancestor of the safe Preview branch. A raw feature branch ref was not published because its inherited generic Preview settings would not provide the test isolation overlay. Preserve this separation for any future production release.
+
+Authenticated browser acceptance used fresh synthetic Job `bffc9c0e-ce7e-40ce-90c9-7cd695a609e7` (TEST DG02 Vectis - Synthetic), not actual Vectis. Normal header Save changed 21904 to 2044820, and a fresh reload confirmed persistence. PO 21904, January 7 delivery, completed January 5 production booking, all internal IDs, quantities, per-copy/retained identifiers, barcodes, selling price 125.50, geometry and completion history were preserved. The job finishes at SO 2044820, revision 6 after the session tests. A separate synthetic conflict Job owns 9999160; UI validation refused it and the database also rejected it.
+
+Two distinct PostgreSQL sessions under existing Editor A/B identities each tested the same expected revision: one save succeeded and the other returned `native_job.stale_revision`. A deliberately stale real browser session likewise displayed the reload/review conflict message. A late label CAS failure and an SO conflict left the complete Job/link aggregate unchanged. Four successful renumbers appended four audit events; failed saves added none.
+
+The connector serialized parallel requests, including a test that held its transaction for 12 seconds. Therefore **simultaneous lock contention is not certified**. SQL checks used authenticated-role JWT claims, not two independent browser HTTP logins. Remaining manual acceptance: two signed-in browser sessions at the same revision, save competing SO corrections simultaneously, confirm one winner/one reload conflict and unchanged linked identities. Use only the synthetic Job and return it to SO 2044820.
+
+Sanitized evidence is in [dg02-hosted-acceptance.json](dg02-hosted-acceptance.json). Captured pre-migration test synchronization definitions and scoped, unexecuted rollback are in `supabase/rollback/20261208000000_dg02_test_rollback.sql`. No production migration/deployment or actual Vectis correction is authorized. No DG-01/DG-03 implementation was started.
 
 ## Rollback
 

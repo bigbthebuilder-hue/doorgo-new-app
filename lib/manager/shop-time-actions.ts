@@ -1,5 +1,4 @@
 'use server';
-
 import { revalidatePath } from 'next/cache';
 import { canUse } from '@/lib/auth/access';
 import { getCurrentDoorGoAccess } from '@/lib/auth/current-access';
@@ -15,7 +14,7 @@ export async function publishShopTime(revision: number, rates: unknown): Promise
     return { ok: false, message: 'Enter whole, nonnegative minutes for every allowance.' };
   }
   const client = await createAuthenticatedSupabaseServerClient();
-  const { data, error } = await client.rpc('dg_publish_shop_time_rates', { p_expected_revision: revision, p_rates: rates });
+  const { data, error } = await client.rpc('dg_publish_shop_time_rates_with_height', { p_expected_revision: revision, p_rates: rates });
   if (error) {
     return { ok: false, message: error.message.includes('shop_time.stale_revision')
       ? 'Someone published newer rates. Reload this page before publishing again.'

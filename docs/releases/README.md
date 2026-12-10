@@ -14,3 +14,5 @@ This register links release-specific evidence; source and deployment records est
 Earlier release evidence remains in the existing release documents; this register does not retroactively certify unverified historical deployments.
 
 - 2026-12-07 — Optional selling price RELEASED independently from `d5b32a9` as `8c000d9`; verified Ready / Production / Current. Tested database protection installed in Commercial Apps; read-only production smoke checks passed and DoorGo Test preserved. Local/hosted/visual/physical acceptance confirmed by owner. [Production release record](optional-selling-price-production.md). Database protection is permanent across application rollback.
+
+- 2026-12-10 — DG-04/05 Shop Time independent candidate from eb151dc: configurable 8-foot allowance and verified reuse of existing slab-only/MTM rates. Local checks passed; protected hosted acceptance only; no production release. [Scope and evidence](dg04-dg05-shop-time.md).

@@ -315,3 +315,8 @@ Prepared from fb9813a; no deployment. Run `npx playwright test -c playwright-pho
 ## Optional selling-price local verification
 
 The archived production-client probe reproduces old JSON loss without network access. The approved local extension and feature now have a disposable PostgreSQL transaction/rollback suite, adapter and domain tests, four desktop/tablet/phone browser cases, production build and an actual-generator 9-page label review. The label verifier requires exact unpriced pixels and unchanged barcode SVGs against `d5b32a9`; independent 203-dpi raster decoding and physical acceptance are distinguished. The local commands do not perform hosted SQL or deployment. Hosted and physical acceptance were subsequently confirmed before explicit production release authorization; see [production release record](../releases/optional-selling-price-production.md). See the [runbook and commands](../releases/optional-selling-price-compatibility.md) for externally installed local PGlite fixture requirements and release boundaries.
+
+
+## DG-04 / DG-05 Shop Time candidate
+
+DG-04/05 targeted verification: node scripts/verify-door-entry-consolidation.mjs; DOORGO_LOCAL_PGLITE_MODULE=<installed PGlite module> node scripts/verify-dg04-dg05-database.mjs; npx tsc --noEmit; npm run build -- --webpack. Actual breakdown component test: playwright-desktop-shell.config.ts shop-time-allowances.spec.tsx (local browser unavailable). See ../releases/dg04-dg05-shop-time.md for compatibility and acceptance limits.

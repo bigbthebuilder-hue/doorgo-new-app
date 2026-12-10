@@ -178,3 +178,8 @@ Baseline fb9813a. [PhoneCalendar](../../components/calendar/PhoneCalendar.tsx) p
 Phone Production editing uses the existing DateOnlyPicker/capacity projection. `loadCalendarDateAvailability` verifies Calendar Use and an editable current snapshot through the existing authenticated RPC before supplying a server-derived exclusion ID to `loadShopDateIndicators`. It returns day-level statuses only; advisory colours, closures, unknown-hour handling and saves retain existing authority. Site-address fields are projected from existing authorized native/legacy read results. No tables, migrations, RPC definitions or permission grants changed. See [review and release scope](../mc01/REVIEW.md).
 
 MC-01 header acceptance refinement: Calendar-owned Search/Layers controls portal into the existing AppShell phone navigation node and are removed with Calendar unmount; React context/action ownership stays in CalendarWorkspace. Date and day-information popovers are local presentation state. Booking repositories, selected-day/scroll retention, capacity projection and mutation paths remain unchanged. `docs/mc01/HEADER-DENSITY.json` records same-viewport before/after measurements.
+
+
+## DG-04 / DG-05 Shop Time candidate
+
+DG-04/05 candidate: shared Shop Time adds configurable 96-inch leaf minutes; manual overrides remain authoritative. New/edit saves use existing calculation/synchronization only. No bulk job updates, dates/moves or completion changes. See ../releases/dg04-dg05-shop-time.md.

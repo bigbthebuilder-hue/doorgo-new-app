@@ -5,7 +5,7 @@ import { unitTBarControl, withUnitTBarControl } from './unit-tbar-contract';
 import { usesInteriorBottomGap, gapUnderDoor } from './interior-ro-sizing';
 import { isSlabOnly, SLAB_DRILLING } from './slab-only-contract';
 import { intakeChange } from './mobile-intake';
-import { customSlabAxis, hasCustomSlabAxis, SLAB_SIZING_MODES } from './slab-sizing-contract';
+import { customSlabAxis, hasCustomSlabAxis, slabAxisInput, SLAB_SIZING_MODES } from './slab-sizing-contract';
 import { normalizeConstruction, validConstruction, sillChoice } from './construction-contract';
 import {
   JobIntakeFailure,
@@ -14,7 +14,7 @@ import {
   type JobHeaderInput,
   type NativeDoorLine,
 } from './job-intake-types';
-import { validateDoubleDoorSizing } from './double-door-sizing-contract';
+import { customDoubleDoorSlabs, validateDoubleDoorSizing } from './double-door-sizing-contract';
 import { SHOP_DIMENSION_FORMAT_HELP, parseStoredShopDimension } from './dimension-contract';
 import { isGlassConfiguration, normalizeGlassDomainFields } from './glass-geometry-contract';
 import { calculateNonGlassFrameCut } from './non-glass-frame-cut-contract';
@@ -333,6 +333,12 @@ export function calculateShopTimeBreakdown(
       components.push({ item, count, minutes: rates[item] * count });
     };
     add(baseItem);
+    // Reuse stored shop dimensions; custom slab height takes precedence over the preset.
+    // Quantity is applied below, once, after counting the leaves in each unit.
+    const doorHeight = parseStoredShopDimension(line.customSlab === 'RO' ? calculateNonGlassFrameCut(line).values?.finalSlabHeight.inches : customDoubleDoorSlabs(line.doubleDoorSizing)?.height ?? slabAxisInput(line, 'height'));
+    if (doorHeight.ok && doorHeight.inches === 96 && String(line.doorType ?? '').trim().toLowerCase() !== 'frame only') {
+      add('eightFootDoor', hasDoubleDoorCore(config) || config === 'B.P.' ? 2 : 1);
+    }
     if (exterior) {
       const sides = totalSidelightCount(exterior);
       if (sides > 0) add('firstSidelight');

@@ -19,6 +19,7 @@ export const SHOP_TIME_ITEMS = {
   slabOnlyInterior: ['Slab Only interior', 15],
   slabOnlyExterior: ['Slab Only exterior', 25],
   slabOnlyMultipoint: ['Slab Only multipoint add-on', 60],
+  eightFootDoor: ['8′ door allowance, per individual door', 5],
 } as const;
 
 export type ShopTimeItem = keyof typeof SHOP_TIME_ITEMS;
@@ -47,6 +48,7 @@ export function isShopTimeRates(value: unknown): value is ShopTimeRates {
 export function readShopTimeRates(value: unknown): ShopTimeRates | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const rates = {
+    eightFootDoor: LEGACY_SHOP_TIME_RATES.eightFootDoor,
     slabOnlyInterior: LEGACY_SHOP_TIME_RATES.slabOnlyInterior,
     slabOnlyExterior: LEGACY_SHOP_TIME_RATES.slabOnlyExterior,
     slabOnlyMultipoint: LEGACY_SHOP_TIME_RATES.slabOnlyMultipoint,

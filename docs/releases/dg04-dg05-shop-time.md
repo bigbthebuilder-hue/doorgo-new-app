@@ -1,5 +1,5 @@
-# DG-04 / DG-05 — Shop Time (test candidate)
-Baseline: eb151dcd2b1324d87f0d362d6dd6346999d92379. Independent feature/dg04-dg05-shop-time package. No production release authorized.
+# DG-04 / DG-05 — Shop Time
+Baseline: eb151dcd2b1324d87f0d362d6dd6346999d92379. Independent feature/dg04-dg05-shop-time package. Owner completed manual acceptance and authorized production release on 2026-12-10. Earlier test-stage restrictions below are superseded by [verified production release](dg04-dg05-production.md).
 
 DG-04 adds eightFootDoor, default 5 whole minutes, to the existing Shop Time settings. One rate applies to interior/exterior and slab-only/MTM doors. Standard or custom stored height must equal 96 inches; rough-opening sizing uses the shared final slab height. Double-door cores and bypass pairs count two leaves per unit; other configurations one. Sidelights/transoms do not increase leaf count. A free-text Frame Only description receives no height adder. Existing manufacturing/machining/multipoint components stack once, then line quantity multiplies once. Archived/merged lines remain excluded.
 

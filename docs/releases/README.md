@@ -16,3 +16,5 @@ Earlier release evidence remains in the existing release documents; this registe
 - 2026-12-07 — Optional selling price RELEASED independently from `d5b32a9` as `8c000d9`; verified Ready / Production / Current. Tested database protection installed in Commercial Apps; read-only production smoke checks passed and DoorGo Test preserved. Local/hosted/visual/physical acceptance confirmed by owner. [Production release record](optional-selling-price-production.md). Database protection is permanent across application rollback.
 
 - 2026-12-10 — DG-04/05 Shop Time independent candidate from eb151dc: configurable 8-foot allowance and verified reuse of existing slab-only/MTM rates. Local checks passed; protected hosted acceptance only; no production release. [Scope and evidence](dg04-dg05-shop-time.md).
+
+- 2026-12-10 — DG-04/05 RELEASED independently from eb151dc as 4258f21. Reviewed compatible extension installed in Commercial Apps; all prior rates/records/security and Test environment preserved. New height default 5 minutes verified read-only. Ready / Production / Current and smoke checks passed. [Production evidence and rollback](dg04-dg05-production.md).

@@ -1,3 +1,5 @@
+import { serverEnvironment } from '../lib/environment/server';
+const testEnvironment = serverEnvironment() === 'test';
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -13,9 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DoorGo",
+  title: testEnvironment ? "DoorGo Test" : "DoorGo",
   description: "Door Shop Operations",
-  applicationName: "DoorGo",
+  applicationName: testEnvironment ? "DoorGo Test" : "DoorGo",
   icons: {
     icon: [
       { url: "/brand/v2/doorgo-app-32.png", type: "image/png", sizes: "32x32" },
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/brand/v2/doorgo-app-180.png", sizes: "180x180", type: "image/png" }],
   },
-  appleWebApp: { capable: true, title: "DoorGo", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: testEnvironment ? "DoorGo Test" : "DoorGo", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { themeColor: "#F3EFE8" };
@@ -38,7 +40,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">{testEnvironment && <div className="doorgo-test-banner" role="status">TEST ENVIRONMENT · Synthetic data only · External sending disabled</div>}{children}</body>
     </html>
   );
 }

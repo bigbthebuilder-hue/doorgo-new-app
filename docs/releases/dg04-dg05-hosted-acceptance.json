@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-10",
+  "featureCommit": "5c13b4fb2b32875c5a6f24c4539deea74547a4dc",
+  "sourceCommit": "fda78d8799ceceaf10219a1d1ff7cef34600b8f5",
+  "productionBaseline": "eb151dcd2b1324d87f0d362d6dd6346999d92379",
+  "previewUrl": "https://doorgo-new-59cge24ha-bigbthebuilder-hues-projects.vercel.app",
+  "deploymentId": "dpl_D1Z9rdi1frm4hqBfGp88kJVFF1aW",
+  "database": "pxklvpkngpyglrgiwmwy",
+  "migration": "20261210000000_eight_foot_shop_time.sql",
+  "state": "READY",
+  "serverConnectionGatePassed": true,
+  "legacyPublishPreservesConfiguredHeight": true,
+  "hostedRatePublishTest": "7-minute rate published then older-client omission preserved 7; entire test transaction rolled back",
+  "syntheticJob": {
+    "id": "45a5088d-734f-4b4c-846b-d455f6fa3e00",
+    "reference": "DG-000016",
+    "quantity": 16,
+    "height": 96,
+    "baseMinutes": 240,
+    "heightMinutes": 80,
+    "totalMinutes": 320,
+    "roundedShopHours": 5.25,
+    "price": "125.50",
+    "appointments": 0
+  },
+  "preservation": {
+    "rateHash": true,
+    "jobHash": true,
+    "lineHash": true,
+    "calendarHash": true,
+    "productionHash": true
+  },
+  "productionUnchanged": true,
+  "establishedTestAliasUnchanged": true,
+  "localChecks": {
+    "calculationConsolidationOutputs": "passed",
+    "databaseCompatibility": "passed",
+    "typescript": "passed",
+    "productionBuild": "passed",
+    "browser": "blocked: missing /usr/lib/chromium/chromium; component bundle compiled"
+  },
+  "remaining": [
+    "Authenticated browser Settings publish/reload and Job Lines visual acceptance",
+    "Standard/8-foot interior/exterior, slab-only/MTM/multipoint and double practical examples",
+    "Confirm retained quarter-hour total rounding is acceptable alongside exact component minutes"
+  ],
+  "releaseAuthorized": false
+}

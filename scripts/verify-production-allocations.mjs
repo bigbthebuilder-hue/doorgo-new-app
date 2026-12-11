@@ -92,7 +92,7 @@ ALTER FUNCTION public.dg_create_transferred_native_job_before_hour_model(uuid,js
 ${functions.map(f=>f.definition.trimEnd()+';\nREVOKE ALL ON FUNCTION '+f.signature+' FROM PUBLIC,anon,authenticated,service_role;\n'+f.grants.map(g=>'GRANT EXECUTE ON FUNCTION '+f.signature+' TO '+g.grantee+(g.is_grantable?' WITH GRANT OPTION':'')+';').join('\n')).join('\n')}
 DROP FUNCTION public.dg_apply_production_hours(uuid,numeric,numeric,jsonb,boolean),public.dg_check_production_balance(),public.dg_audit_production_hours();
 DROP TABLE public.dg_production_hour_events;
-ALTER TABLE public.dg_native_jobs DROP CONSTRAINT dg_production_hour_model,DROP COLUMN production_calculated_hours,DROP COLUMN production_adjustment;
+ALTER TABLE public.dg_native_jobs DROP CONSTRAINT dg_production_hour_model,DROP COLUMN production_calculated_hours,DROP COLUMN production_adjustment,DROP COLUMN production_rate_revision;
 ALTER TABLE public.dg_production_bookings DROP COLUMN legacy_assumed_completed;
 COMMIT;
 `;

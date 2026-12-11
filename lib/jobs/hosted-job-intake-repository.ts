@@ -17,7 +17,7 @@ type HostedRepositoryOptions={client:NativeJobRpcClient|(()=>Promise<NativeJobRp
 
 const headerFields=['bizTrackSalesOrder','lifecycleStage','customer','siteAddress','phone','email','salesperson','notes','hingeColor','shopHours','shopHoursSource','poNumbers','fulfillmentPlan','deliveryDate','customerPickupDate','shopDate','shopDateSource'] as const;
 const lineFields=['lineId','lineIndex','lineStatus','mode','doorType','config','width','height','customSlab','customSlabWidth','customSlabHeight','hand','prep','glass','jambWidth','jambType','sill','weatherstrip','hingeType','notes','qty','roWidth','roHeight','material','doorThickness','ripJamb','glassCalcStatus','glassWorkorderDetail','vendorCopyText','glassWarnings','glassBlockers','glassOverride','glassUnits','glassCalc','sidelightType','sidelightGlass','transomGlass','sidelightMeasurementLeft','sidelightMeasurementRight','panelSidelightWidth','panelSidelights','sidelightSpecifications','transomTBarSize','transomGlassTypeCode','transomCustomGlassDescription','includeDiagramOnWorkOrder'] as const;
-const serverJobFields=['productionCalculatedHours','productionAdjustment','internalJobId','doorGoReference','bizTrackSalesOrder','customer','siteAddress','phone','email','salesperson','lifecycleStage','notes','hingeColor','shopHours','shopHoursSource','poNumbers','fulfillmentPlan','deliveryDate','customerPickupDate','shopDate','shopDateSource','createdAt','updatedAt','revision','createdByUserId','updatedByUserId','origin','visibleIdentifier','visibleIdentifierKind','legacyJobId','legacyIdentifierKind','transferSourceSystem','transferSchema','transferVersion','transferSourceIdentifierKind','transferSourceIdentifierValue','transferSourceSavedAt','transferExportedAt','transferSourceFingerprint','archivedAt','archivedByUserId','archiveReason'] as const;
+const serverJobFields=['productionRateRevision','productionCalculatedHours','productionAdjustment','internalJobId','doorGoReference','bizTrackSalesOrder','customer','siteAddress','phone','email','salesperson','lifecycleStage','notes','hingeColor','shopHours','shopHoursSource','poNumbers','fulfillmentPlan','deliveryDate','customerPickupDate','shopDate','shopDateSource','createdAt','updatedAt','revision','createdByUserId','updatedByUserId','origin','visibleIdentifier','visibleIdentifierKind','legacyJobId','legacyIdentifierKind','transferSourceSystem','transferSchema','transferVersion','transferSourceIdentifierKind','transferSourceIdentifierValue','transferSourceSavedAt','transferExportedAt','transferSourceFingerprint','archivedAt','archivedByUserId','archiveReason'] as const;
 const serverLineFields=[...lineFields,'createdAt','updatedAt','createdByUserId','updatedByUserId'] as const;
 const snake=(value:string)=>value==='bizTrackSalesOrder'?'biztrack_sales_order':value.replace(/[A-Z]/g,(letter)=>`_${letter.toLowerCase()}`);
 
@@ -61,7 +61,7 @@ export function fromLineRow(row: unknown): Record<string, unknown> {
 function createHeaderPayload(input:JobHeaderInput,defaultSalesperson:string|null):Record<string,unknown>{
   const normalized=normalizeJobHeaderInput(input,defaultSalesperson);
   if(normalized.ok===false)throw new JobIntakeFailure('validation_failed',normalized.message,normalized.fieldErrors);
-  return {...mapFields({...normalized.value,lifecycleStage:input.lifecycleStage},headerFields,true),...(typeof input.productionCalculatedHours==='number'?{production_model:{calculated:input.productionCalculatedHours}}:{})};
+  return {...mapFields({...normalized.value,lifecycleStage:input.lifecycleStage},headerFields,true),...(typeof input.productionCalculatedHours==='number'?{production_model:{calculated:input.productionCalculatedHours,rateRevision:input.productionRateRevision}}:{})};
 }
 function headerPayload(input:JobHeaderInput):Record<string,unknown>{return {...mapFields(input,headerFields,true),...(input.productionModel?{production_model:input.productionModel}:{})};}
 function linePayload(input:DoorLineInput,index:number, priceUpdate = false):Record<string,unknown>{
@@ -96,6 +96,10 @@ function linePayload(input:DoorLineInput,index:number, priceUpdate = false):Reco
 }
 function unavailable(){return new JobIntakeFailure('unavailable','Hosted Job Intake is temporarily unavailable.');}
 function failure(error:RpcError):JobIntakeFailure{
+  const hourError=String(error.message??'');
+  if(hourError==='production_hours.stale_rates')return new JobIntakeFailure('validation_failed','Shop Time settings changed. Reload and review before saving.');
+  if(hourError==='production_hours.stale_plan'||hourError==='production_hours.stale_item')return new JobIntakeFailure('stale_revision','Production changed in another session. Reload and review before saving.');
+  if(hourError.startsWith('production_hours.'))return new JobIntakeFailure('validation_failed','Production hours could not be reconciled safely. Existing hours and dates have been kept; review the production items before saving.');
   const message=`${error.message??''} ${error.details??''}`.toLowerCase();
   if (message.includes('native_job.renumber_conflict')) return new JobIntakeFailure('duplicate_biztrack_sales_order', 'That Sales Order is already used by another order or Calendar booking. Review the conflicting record before saving.');
   if (message.includes('native_job.renumber_family_review')) return new JobIntakeFailure('validation_failed', 'This job has other established order portions. Their Sales Order family must be reviewed before renumbering.');

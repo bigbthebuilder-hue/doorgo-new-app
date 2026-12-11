@@ -115,7 +115,7 @@ export function JobHeaderForm({ productionAllocated=false,
   canEdit,
   canPermanentlyDelete = false,
   defaultSalesperson,
-  shopTimeRates,
+  shopTimeRates,shopTimeRevision,
   salespersonChoices,
   initialDraft,
   transferReview,
@@ -129,6 +129,7 @@ export function JobHeaderForm({ productionAllocated=false,
   salespersonChoices?: string[];
   productionAllocated?:boolean;
   shopTimeRates?: ShopTimeRates;
+  shopTimeRevision?:number;
   initialDraft?: { header: JobHeaderInput; lines: DoorLineInput[] };
   transferReview?: LegacyTransferReviewContext;
   inAppShell?: boolean;
@@ -185,6 +186,7 @@ export function JobHeaderForm({ productionAllocated=false,
 
   const input = useMemo<JobHeaderInput>(() => withEffectiveShopHours({
     ...values,
+    productionRateRevision:shopTimeRevision,
     productionAdjustment:values.productionAdjustment??(job&&job.shopHoursSource==='Manual'&&job.shopHours!==null?job.shopHours-(withEffectiveShopHours({shopHoursSource:''},job.lines,shopTimeRates).shopHours??job.shopHours):0),
     poNumbers: poNumbersFromText(pendingPoNumber),
     lifecycleStage,
@@ -192,7 +194,7 @@ export function JobHeaderForm({ productionAllocated=false,
     deliveryDate: values.fulfillmentPlan === 'Delivery' ? values.deliveryDate : null,
     customerPickupDate: values.fulfillmentPlan === 'Customer Pickup' ? values.customerPickupDate : null,
     shopDateSource: values.shopDate.trim() ? 'Manual' : null,
-  }, lines, shopTimeRates), [values, lifecycleStage, lines, pendingPoNumber, shopTimeRates]);
+  }, lines, shopTimeRates), [values, lifecycleStage, lines, pendingPoNumber, shopTimeRates,shopTimeRevision]);
   const effectiveShopHours = input.shopHours === null || input.shopHours === undefined ? '' : String(input.shopHours);
   const effectiveShopHoursSource = input.shopHoursSource ?? '';
   const shopDateCapacity = {
@@ -292,12 +294,13 @@ export function JobHeaderForm({ productionAllocated=false,
     setMessage(null); setFieldErrors({}); commandId.current ??= globalThis.crypto.randomUUID();
     let productionModel:JobHeaderInput['productionModel'];
     if(job){
-      const review=await loadProductionHourReview(job.internalJobId);
+      let review:Awaited<ReturnType<typeof loadProductionHourReview>>;
+      try{review=await loadProductionHourReview(job.internalJobId);}catch{setMessage({kind:'error',text:'Production review is unavailable. Your edits have been kept.'});return null;}
       if(!review){setMessage({kind:'error',text:'Production could not be reviewed. No changes saved.'});return null;}
-      productionModel={calculated:Number(input.productionCalculatedHours),planRevision:review.planRevision??undefined};
+      productionModel={calculated:Number(input.productionCalculatedHours),rateRevision:shopTimeRevision,planRevision:review.planRevision??undefined};
       if(review.planRevision!==null && review.total!==Number(input.shopHours)){
         const confirmed=await new Promise<JobHeaderInput['productionModel']|null>(resolve=>{hourResolution.current=resolve;setHourReview({review,calculated:Number(input.productionCalculatedHours),desired:Number(input.shopHours)});});
-        if(!confirmed)return null;productionModel=confirmed;
+        if(!confirmed)return null;productionModel={...confirmed,rateRevision:shopTimeRevision};
       }
     }
     const result = job

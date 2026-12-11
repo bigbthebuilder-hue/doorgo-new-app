@@ -1,5 +1,6 @@
 'use server';
 
+import {shopTimeRevisionMatches} from './shop-time-rates';
 import { loadPublishedShopTime } from './shop-time-server';
 
 import { revalidatePath } from 'next/cache';
@@ -109,7 +110,9 @@ export async function createDraftJobAction(request: {
     const access = await getCurrentDoorGoAccess();
     actionWriteCheck(access);
     assertConfirmedJobActiveLineInvariant(request.input.lifecycleStage, request.lines ?? []);
-    const job = await createJobWithAccess(access, { ...request, input: withEffectiveShopHours(request.input, request.lines ?? [], (await loadPublishedShopTime()).rates) });
+    const published=await loadPublishedShopTime();
+    if(!shopTimeRevisionMatches(request.input.productionRateRevision,published.revision))throw new JobIntakeFailure('validation_failed','Shop Time settings changed. Reload and review before saving.');
+    const job=await createJobWithAccess(access,{...request,input:withEffectiveShopHours({...request.input,productionRateRevision:published.revision},request.lines??[],published.rates)});
     revalidatePath('/jobs');
     return { ok: true, job };
   } catch (error) {
@@ -139,7 +142,9 @@ export async function createTransferredJobAction(request: {
   try {
     const access = await getCurrentDoorGoAccess();
     actionWriteCheck(access);
-    const job = await createTransferredJobWithAccess(access, { ...request, input: withEffectiveShopHours(request.input, request.lines, (await loadPublishedShopTime()).rates) });
+    const published=await loadPublishedShopTime();
+    if(!shopTimeRevisionMatches(request.input.productionRateRevision,published.revision))throw new JobIntakeFailure('validation_failed','Shop Time settings changed. Reload and review before saving.');
+    const job=await createTransferredJobWithAccess(access,{...request,input:withEffectiveShopHours({...request.input,productionRateRevision:published.revision},request.lines,published.rates)});
     revalidatePath('/jobs');
     return { ok: true, job };
   } catch (error) {
@@ -158,7 +163,9 @@ export async function updateDraftJobAction(request: {
     const access = await getCurrentDoorGoAccess();
     actionWriteCheck(access);
     assertConfirmedJobActiveLineInvariant(request.input.lifecycleStage, request.lines ?? []);
-    const rates=(await loadPublishedShopTime()).rates;
+    const published=await loadPublishedShopTime();
+    if(!shopTimeRevisionMatches(request.input.productionRateRevision,published.revision))throw new JobIntakeFailure('validation_failed','Shop Time settings changed. Reload and review before saving.');
+    const rates=published.rates;
     const current=await findJobWithAccess(access,request.internalJobId);
     let adjustment=request.input.productionAdjustment;
     if(adjustment===undefined&&current){
@@ -170,7 +177,7 @@ export async function updateDraftJobAction(request: {
     const effective=withEffectiveShopHours({...request.input,...(typeof adjustment==='number'?{productionAdjustment:adjustment}:{})},request.lines??[],rates);
     if(effective.productionCalculatedHours===null)throw new JobIntakeFailure('validation_failed','A reliable manufacturing estimate is required before converting this job to adjusted hours. Saved hours and dates have been kept.');
     if(request.input.productionModel&&request.input.productionModel.calculated!==effective.productionCalculatedHours)throw new JobIntakeFailure('validation_failed','Shop Time settings changed. Review the updated production hours before saving.');
-    const input={...effective,productionModel:{...request.input.productionModel,calculated:Number(effective.productionCalculatedHours)}};
+    const input={...effective,productionModel:{...request.input.productionModel,calculated:Number(effective.productionCalculatedHours),rateRevision:published.revision}};
     const job=await updateJobWithAccess(access,{...request,input});
     revalidatePath('/jobs');
     revalidatePath(`/jobs/${job.internalJobId}/edit`);

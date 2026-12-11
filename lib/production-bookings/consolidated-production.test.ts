@@ -23,3 +23,8 @@ assert.equal(board.days.find(d=>d.date==='2026-12-09')!.remainingHours,4);
 const withAggregate=normalizeProductionBoard(rows,[],[capacity],{...params,checkpoints:[{productionDate:'2026-12-09',openingCarryHours:100,checkpointId:'TEST'} as never]});
 assert.deepEqual(withAggregate,board,'retired aggregate values cannot affect workload');
 console.log('PASS consolidated recalculation, signed adjustments, legacy/explicit completion, overdue visibility and capacity without aggregate carry.');
+
+import {shopTimeRevisionMatches} from '../jobs/shop-time-rates';
+assert.equal(shopTimeRevisionMatches(3,4),false,'same total does not make an outdated reviewed settings revision safe');
+assert.equal(shopTimeRevisionMatches(4,4),true);
+assert.equal(shopTimeRevisionMatches(undefined,4),true,'legacy callers use freshly loaded rates');

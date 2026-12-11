@@ -63,3 +63,8 @@ export type ShopTimeLineBreakdown = {
   components: { item: ShopTimeItem; count: number; minutes: number }[];
   minutes: number;
 };
+
+/** Old callers may omit a reviewed revision; interactive editors pass the loaded revision. */
+export function shopTimeRevisionMatches(reviewed:unknown,published:number):boolean{
+ return reviewed===undefined||(Number.isSafeInteger(reviewed)&&Number(reviewed)>=0&&reviewed===published);
+}

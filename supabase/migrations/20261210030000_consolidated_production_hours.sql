@@ -1,7 +1,7 @@
 -- Local candidate only. Apply after the managed allocation package, never standalone.
 BEGIN;
 SET LOCAL lock_timeout='5s';
-ALTER TABLE public.dg_native_jobs ADD COLUMN production_calculated_hours numeric(10,2), ADD COLUMN production_adjustment numeric(10,2);
+ALTER TABLE public.dg_native_jobs ADD COLUMN production_calculated_hours numeric(10,2), ADD COLUMN production_adjustment numeric(10,2), ADD COLUMN production_rate_revision bigint CHECK(production_rate_revision>=0);
 ALTER TABLE public.dg_native_jobs ADD CONSTRAINT dg_production_hour_model CHECK (
  (production_calculated_hours IS NULL AND production_adjustment IS NULL) OR
  (production_calculated_hours>=0 AND production_adjustment IS NOT NULL AND shop_hours=production_calculated_hours+production_adjustment));
@@ -91,6 +91,7 @@ BEGIN
  IF auth.uid() IS NULL OR NOT EXISTS(SELECT 1 FROM public.dg_user_profiles WHERE user_id=auth.uid() AND active AND NOT must_change_password) OR NOT EXISTS(SELECT 1 FROM public.dg_user_permissions WHERE user_id=auth.uid() AND permission_key='jobs' AND access_level='use') THEN RAISE EXCEPTION 'native_job.permission_required'; END IF;
  SELECT * INTO j FROM public.dg_native_jobs WHERE internal_job_id=p_internal_job_id AND archived_at IS NULL FOR UPDATE;
  IF NOT FOUND OR j.revision<>p_expected_revision THEN RAISE EXCEPTION 'native_job.stale_revision'; END IF;
+ PERFORM 1 FROM public.dg_production_bookings WHERE linked_internal_job_id=p_internal_job_id ORDER BY booking_id FOR UPDATE;
  has_plan:=EXISTS(SELECT 1 FROM public.dg_production_plans WHERE job_id=p_internal_job_id);
  IF model IS NULL THEN
   IF j.production_calculated_hours IS NOT NULL THEN RAISE EXCEPTION 'production_hours.updated_client_required'; END IF;
@@ -98,6 +99,13 @@ BEGIN
  END IF;
  IF has_plan AND (model->>'planRevision')::bigint IS DISTINCT FROM (SELECT revision FROM public.dg_production_plans WHERE job_id=p_internal_job_id) THEN RAISE EXCEPTION 'production_hours.stale_plan'; END IF;
  INSERT INTO public.dg_production_allocation_context VALUES(txid_current(),p_internal_job_id);
+ IF NOT has_plan AND EXISTS(SELECT 1 FROM public.dg_production_bookings WHERE linked_internal_job_id=p_internal_job_id AND booking_kind='production' AND deleted_at IS NULL AND cancelled_at IS NULL) THEN
+  IF (model->>'planRevision')::bigint IS DISTINCT FROM 0 THEN RAISE EXCEPTION 'production_hours.stale_plan';END IF;
+  UPDATE public.dg_production_bookings SET allocation_managed=true WHERE linked_internal_job_id=p_internal_job_id AND NOT allocation_managed;
+  INSERT INTO public.dg_production_plans(job_id,total_hours) VALUES(p_internal_job_id,COALESCE(j.shop_hours,0));
+  has_plan:=true;
+ END IF;
+ IF model ? 'rateRevision' AND (model->>'rateRevision')::bigint IS DISTINCT FROM (public.dg_load_shop_time_rates_with_height()->>'revision')::bigint THEN RAISE EXCEPTION 'production_hours.stale_rates';END IF;
  -- Temporarily clear the model while the retained writer updates the legacy header. Full transaction rollback protects failure.
  UPDATE public.dg_native_jobs SET production_calculated_hours=NULL,production_adjustment=NULL WHERE internal_job_id=p_internal_job_id;
  result:=public.dg_update_native_job_before_hour_model(p_internal_job_id,p_expected_revision,p_header-'production_model',p_lines);
@@ -105,6 +113,7 @@ BEGIN
  UPDATE public.dg_native_jobs SET shop_hours=j.shop_hours WHERE internal_job_id=p_internal_job_id;
  PERFORM public.dg_apply_production_hours(p_internal_job_id,(model->>'calculated')::numeric,(p_header->>'shop_hours')::numeric,model->'changes',(model->>'confirmed')::boolean);
  INSERT INTO public.dg_production_hour_events(job_id,actor_id,before_model,after_model) SELECT p_internal_job_id,auth.uid(),jsonb_build_object('total',j.shop_hours,'calculated',j.production_calculated_hours,'adjustment',j.production_adjustment),jsonb_build_object('total',x.shop_hours,'calculated',x.production_calculated_hours,'adjustment',x.production_adjustment) FROM public.dg_native_jobs x WHERE internal_job_id=p_internal_job_id AND ROW(x.shop_hours,x.production_calculated_hours,x.production_adjustment) IS DISTINCT FROM ROW(j.shop_hours,j.production_calculated_hours,j.production_adjustment);
+ UPDATE public.dg_native_jobs SET production_rate_revision=(model->>'rateRevision')::bigint WHERE internal_job_id=p_internal_job_id;
  DELETE FROM public.dg_production_allocation_context WHERE tx=txid_current();
  RETURN (SELECT jsonb_build_object('job',to_jsonb(x),'lines',result->'lines') FROM public.dg_native_jobs x WHERE internal_job_id=p_internal_job_id);
 END;$f$;
@@ -118,9 +127,10 @@ DECLARE result jsonb; id uuid; c numeric;
 BEGIN
  result:=public.dg_create_native_job_before_hour_model(p_command_id,p_origin,p_legacy_job_id,p_legacy_identifier_kind,p_header-'production_model',p_lines);
  id:=(result->'job'->>'internal_job_id')::uuid;c:=(p_header->'production_model'->>'calculated')::numeric;
- IF c IS NOT NULL THEN
+ IF c IS NOT NULL AND (SELECT production_calculated_hours IS NULL FROM public.dg_native_jobs WHERE internal_job_id=id) THEN
+ IF (p_header->'production_model') ? 'rateRevision' AND (p_header->'production_model'->>'rateRevision')::bigint IS DISTINCT FROM (public.dg_load_shop_time_rates_with_height()->>'revision')::bigint THEN RAISE EXCEPTION 'production_hours.stale_rates';END IF;
  IF c<0 THEN RAISE EXCEPTION 'production_hours.reliable_estimate_required'; END IF;
- UPDATE public.dg_native_jobs SET production_calculated_hours=c,production_adjustment=shop_hours-c WHERE internal_job_id=id AND production_calculated_hours IS NULL;
+ UPDATE public.dg_native_jobs SET production_calculated_hours=c,production_adjustment=shop_hours-c,production_rate_revision=(p_header->'production_model'->>'rateRevision')::bigint WHERE internal_job_id=id AND production_calculated_hours IS NULL;
  UPDATE public.dg_production_bookings SET allocation_managed=true WHERE linked_internal_job_id=id AND booking_kind='production' AND deleted_at IS NULL AND cancelled_at IS NULL AND NOT allocation_managed;
  INSERT INTO public.dg_production_plans(job_id,total_hours) SELECT id,j.shop_hours FROM public.dg_native_jobs j WHERE internal_job_id=id AND j.shop_hours IS NOT NULL AND EXISTS(SELECT 1 FROM public.dg_production_bookings WHERE linked_internal_job_id=id AND deleted_at IS NULL AND cancelled_at IS NULL) ON CONFLICT DO NOTHING;
  result:=jsonb_set(result,'{job}',(SELECT to_jsonb(j) FROM public.dg_native_jobs j WHERE internal_job_id=id));
@@ -135,9 +145,10 @@ DECLARE result jsonb; id uuid; c numeric;
 BEGIN
  result:=public.dg_create_transferred_native_job_before_hour_model(p_command_id,p_provenance,p_header-'production_model',p_lines);
  id:=(result->'job'->>'internal_job_id')::uuid;c:=(p_header->'production_model'->>'calculated')::numeric;
- IF c IS NOT NULL THEN
+ IF c IS NOT NULL AND (SELECT production_calculated_hours IS NULL FROM public.dg_native_jobs WHERE internal_job_id=id) THEN
+ IF (p_header->'production_model') ? 'rateRevision' AND (p_header->'production_model'->>'rateRevision')::bigint IS DISTINCT FROM (public.dg_load_shop_time_rates_with_height()->>'revision')::bigint THEN RAISE EXCEPTION 'production_hours.stale_rates';END IF;
  IF c<0 THEN RAISE EXCEPTION 'production_hours.reliable_estimate_required'; END IF;
- UPDATE public.dg_native_jobs SET production_calculated_hours=c,production_adjustment=shop_hours-c WHERE internal_job_id=id AND production_calculated_hours IS NULL;
+ UPDATE public.dg_native_jobs SET production_calculated_hours=c,production_adjustment=shop_hours-c,production_rate_revision=(p_header->'production_model'->>'rateRevision')::bigint WHERE internal_job_id=id AND production_calculated_hours IS NULL;
  UPDATE public.dg_production_bookings SET allocation_managed=true WHERE linked_internal_job_id=id AND booking_kind='production' AND deleted_at IS NULL AND cancelled_at IS NULL AND NOT allocation_managed;
  INSERT INTO public.dg_production_plans(job_id,total_hours) SELECT id,j.shop_hours FROM public.dg_native_jobs j WHERE internal_job_id=id AND j.shop_hours IS NOT NULL AND EXISTS(SELECT 1 FROM public.dg_production_bookings WHERE linked_internal_job_id=id AND deleted_at IS NULL AND cancelled_at IS NULL) ON CONFLICT DO NOTHING;
  result:=jsonb_set(result,'{job}',(SELECT to_jsonb(j) FROM public.dg_native_jobs j WHERE internal_job_id=id));
@@ -173,7 +184,8 @@ $str$;
  a:=' IF p_operation=''start'' THEN';
  z:=' IF p_operation IN(''edit'',''add'',''retire'') AND j.production_calculated_hours IS NULL THEN
   IF NOT (p_input ? ''initialCalculatedHours'') OR (p_input->>''initialCalculatedHours'')::numeric<0 OR (p_input->>''initialCalculatedHours'')::numeric>99999999.99 THEN RAISE EXCEPTION ''production_hours.reliable_estimate_required'';END IF;
-  UPDATE public.dg_native_jobs SET production_calculated_hours=(p_input->>''initialCalculatedHours'')::numeric,production_adjustment=shop_hours-(p_input->>''initialCalculatedHours'')::numeric WHERE internal_job_id=p_job_id RETURNING * INTO j;
+  IF (p_input->>''initialRateRevision'') IS NOT NULL AND (p_input->>''initialRateRevision'')::bigint IS DISTINCT FROM (public.dg_load_shop_time_rates_with_height()->>''revision'')::bigint THEN RAISE EXCEPTION ''production_hours.stale_rates'';END IF;
+  UPDATE public.dg_native_jobs SET production_calculated_hours=(p_input->>''initialCalculatedHours'')::numeric,production_adjustment=shop_hours-(p_input->>''initialCalculatedHours'')::numeric,production_rate_revision=(p_input->>''initialRateRevision'')::bigint WHERE internal_job_id=p_job_id RETURNING * INTO j;
  END IF;
  IF p_operation=''start'' THEN';
  d:=replace(d,a,z);

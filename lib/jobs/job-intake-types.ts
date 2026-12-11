@@ -166,6 +166,7 @@ export type NativeJobHeader = {
   shopHours: number | null;
   shopHoursSource: string | null;
   productionCalculatedHours?: number | null;
+  productionRateRevision?: number | null;
   productionAdjustment?: number | null;
   poNumbers: string[];
   fulfillmentPlan: string | null;
@@ -225,7 +226,8 @@ export type JobHeaderInput = Partial<Record<keyof JobHeaderFields, unknown>> & {
   lifecycleStage?: unknown;
   productionAdjustment?: number | null;
   productionCalculatedHours?: number | null;
-  productionModel?: {calculated:number;planRevision?:number;confirmed?:boolean;changes?:{id:string;updatedAt:string;hours:number;date?:string;closedAcknowledged?:boolean}[]};
+  productionRateRevision?: number | null;
+  productionModel?: {calculated:number;rateRevision?:number;planRevision?:number;confirmed?:boolean;changes?:{id:string;updatedAt:string;hours:number;date?:string;closedAcknowledged?:boolean}[]};
 };
 
 export type CreateJobHeaderCommand = {

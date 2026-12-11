@@ -12,9 +12,10 @@ export default async function NewJobPage() {
   if (!canUse(access, 'jobs')) redirect('/account');
 
   const salespeople = await loadSalespersonChoices();
+  const publishedShopTime=await loadPublishedShopTime();
   return (
     <AppShell hasBottomBar hasTopBar navigation={buildProtectedAppNavigation(access)} scrollOwner="workspace">
-          <JobHeaderForm salespersonChoices={salespeople.names} shopTimeRates={(await loadPublishedShopTime()).rates} canEdit defaultSalesperson={salespeople.defaultName} initialJob={null} inAppShell/>
+          <JobHeaderForm salespersonChoices={salespeople.names} shopTimeRates={publishedShopTime.rates} shopTimeRevision={publishedShopTime.revision} canEdit defaultSalesperson={salespeople.defaultName} initialJob={null} inAppShell/>
     </AppShell>
   );
 }

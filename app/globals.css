@@ -1281,3 +1281,5 @@ body {
 /* Shares the existing Save action row; no reserved status space. */
 .job-unsaved-hint { color: #94600c; font-size: .75rem; line-height: 1.2; align-self: center; }
 .dark .job-unsaved-hint { color: #f2c36a; }
+
+.app-shell-version { flex: none; align-self: center; padding: .35rem 0; color: var(--app-color-border); font-size: .6rem; line-height: 1.2; font-weight: 400; white-space: nowrap; }

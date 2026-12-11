@@ -37,3 +37,8 @@ Before provisioning, obtain a dashboard session and read the existing Exposed sc
 
 ### Controls and usage
 Starting owner-reported allowance: five-hour 99%, weekly 49%, credits 0. Ending counters are unavailable; no consumption percentages inferred. No purchases. No hosted schema, data, Auth, API configuration, environment, deployment or other-app writes occurred. Documentation and exact patch preservation only; no application runtime change, so no TypeScript/build/application suite was repeated. Whitespace and exact patch hashes checked. Prior evidence remains prior evidence, not new hosted acceptance.
+
+
+## Resumed after dashboard sign-in
+
+Dashboard configuration verified: public and graphql_public exposed; literature_private not exposed; extra search path public/extensions; automatic new-table exposure enabled. No API setting changed during inspection. Dedicated acceptance routing/side-effect guards and reproducible schema preparation are now implemented locally. TypeScript, routing contracts, scoped lint and production build passed. Public-table row/count fingerprints captured before provisioning. Schema provisioning/API grant checks, fallback, candidate migrations and hosted tests remain next.

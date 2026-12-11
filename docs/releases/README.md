@@ -18,3 +18,6 @@ Earlier release evidence remains in the existing release documents; this registe
 - 2026-12-10 — DG-04/05 Shop Time independent candidate from eb151dc: configurable 8-foot allowance and verified reuse of existing slab-only/MTM rates. Local checks passed; protected hosted acceptance only; no production release. [Scope and evidence](dg04-dg05-shop-time.md).
 
 - 2026-12-10 — DG-04/05 RELEASED independently from eb151dc as 4258f21. Reviewed compatible extension installed in Commercial Apps; all prior rates/records/security and Test environment preserved. New height default 5 minutes verified read-only. Ready / Production / Current and smoke checks passed. [Production evidence and rollback](dg04-dg05-production.md).
+
+## VER-01 v1.0.0 — authorized independent production release
+Resumed from f2e126d; owner confirms desktop, physical phone/menu and installed Preview PWA acceptance. Production baseline verified READY at 9609f68 / dpl_B7BdA8wZRM16tWLktg8q7VUWadtg. Release contains only version label/CSS/constant, focused component cases and documentation. Preview configuration, guards and schema experiments excluded. No migrations or customer writes. DG-01/DG-03 remain held. Final deployment evidence follows in the release record.

@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useLinkStatus } from 'next/link';
 import { isAppNavigationItemActive, type AppNavigationIcon, type AppNavigationItem } from '@/lib/app-shell/navigation';
 import { GuardedLink } from './UnsavedChangesGuard';
+import { APP_VERSION } from '@/lib/app-shell/version';
 
 export function DesktopNav({ items }: { items: AppNavigationItem[] }) {
   const pathname = usePathname();
@@ -27,6 +28,7 @@ export function DesktopNav({ items }: { items: AppNavigationItem[] }) {
           </GuardedLink>
         );
       })}
+      <small className="app-shell-version">{APP_VERSION}</small>
     </nav>
   );
 }

@@ -1,5 +1,11 @@
 # 06 — Testing and development guide
 
+## December 11 package gates
+
+See [controlled-package evidence](../releases/2026-12-11-controlled-packages.md). Reuse the `c958454` candidate's completed local verification. Shared Test records are incompatible after production-hour adoption: old client Saves intentionally fail, and a schema-retaining rollback needs a compatible application. Preserve stable Test and stop before candidate migration on its tables.
+
+VER-01 checks: `npx tsc --noEmit`, scoped ESLint, `npm run build`, `git diff --check`; browser `npx playwright test -c playwright-desktop-shell.config.ts tests/desktop-shell/version.spec.tsx --workers=1`. Browser cases compiled but did not execute because Chromium is absent; official download returned HTTP 403. Physical PWA/owner visual acceptance remains pending. No dependency changes were made.
+
 ## DG-02 targeted verification
 
 `node scripts/verify-dg02-adapter.mjs` verifies the existing Save protocol/error handling. `scripts/verify-dg02-database.mjs` reuses the preserved synthetic Test catalog in disposable PGlite, adds production price protection, then applies DG-02 and verifies linked identity preservation, conflicts, permissions, revision/CAS rollback and completed appointment handling. No hosted credentials or connection are accepted. See [commands, results and remaining hosted acceptance](../releases/dg02-sales-order-renumbering.md).

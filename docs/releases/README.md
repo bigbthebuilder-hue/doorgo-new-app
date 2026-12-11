@@ -1,5 +1,7 @@
 # DoorGo release register
 
+- 2026-12-11 — Controlled packages: residual Test reconciliation performed; DG-01/DG-03 held by old-client incompatibility after adoption, not a proven paid-branching requirement. VER-01 implemented independently on local production-based branch, TS/build/lint/whitespace passed; browser/PWA/deployed acceptance blocked or pending. DG-06 current production RPC and authenticated Calendar show 2027 capacity; owner closure pending. No hosted changes or release. [Evidence, checkpoints and precise remaining gates](2026-12-11-controlled-packages.md).
+
 - 2026-12-10 — DG-02 Sales Order renumbering RELEASED independently from c25fa90 as 944f1b4. Reviewed migration applied to Commercial Apps with unchanged existing rows, permissions and selling-price protection. Ready / Production / Current verified; read-only smoke checks passed. Owner accepted independent browser-session stale-revision protection; exact simultaneous lock contention remains unverified. Existing Test deployment and actual Vectis/Crown Isle records preserved. [Production evidence and retained rollback](dg02-production.md).
 
 - 2026-12-08 — DG-02 guarded header Sales Order renumbering prepared on independent production-based branch. Synthetic local database/adapter checks, TypeScript and production build passed; hosted migration, Preview acceptance and production release remain pending. [Implementation record](dg02-sales-order-renumbering.md).

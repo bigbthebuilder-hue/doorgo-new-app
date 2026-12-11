@@ -1,5 +1,9 @@
 # 01 — Application overview
 
+## VER-01 candidate version display
+
+Production-based `9609f68` continuation: [DesktopNav](../../components/app-shell/DesktopNav.tsx) shares the build-time [version constant](../../lib/app-shell/version.ts) between desktop navigation and the existing PhoneNavigation hamburger. Only the version is visible. No DB, permission, scheduling or calculation dependency is added. `v1.0.0-rc.1` is a local candidate identity; deployed production remains unversioned. Bump the constant for every distinct released build and record source/deployment/migration/rollback evidence in the [release register](../releases/README.md). Device/PWA and deployed correctness are not established by compilation. See [verification status](../releases/2026-12-11-controlled-packages.md).
+
 Verified against commit `3bc781fdca657b47919f9707bab4b8a6b47b02cc` (`Restore complete Calendar production identity`) on `main`, 2026-10-13. Verification was repository inspection only: no hosted access, test execution, deployment, or applied-migration audit. See the [reference index](README.md) for authority and scope.
 
 ## Stack and application boundary

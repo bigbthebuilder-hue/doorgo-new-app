@@ -1,5 +1,9 @@
 # 05 — Calendar and production workflows
 
+## DG-06 current hosted observation — December 11
+
+Read-only production RPC returned all 365 days of 2027 with no unknown capacity, 251 positive days and maximum 15.5h. Existing authenticated Calendar displayed January/February capacity and Jan 1 closure. Future missing ledger rows are resolved by `load_effective_daily_capacity`, not bulk insertion. The earlier symptom is currently not reproducible; no new fix or configuration change is claimed. Expected configured total and original device/view remain owner checks. [Exact evidence and limits](../releases/2026-12-11-controlled-packages.md).
+
 ## DG-02 — prepared Sales Order renumbering
 
 The existing Job header Save can atomically update established portion/family and booking identities through a private trigger, without moving appointments or changing completion. Existing Calendar identity editing remains read-only. Narrow renumber-only guards prevent creation of replacement completed appointments when dates are unchanged; the general DG-03 synchronization behavior is outside scope. See [local evidence and conservative backorder limits](../releases/dg02-sales-order-renumbering.md). No hosted migration/deployment has been applied.

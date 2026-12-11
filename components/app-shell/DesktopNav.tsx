@@ -10,6 +10,7 @@ export function DesktopNav({ items }: { items: AppNavigationItem[] }) {
   const pathname = usePathname();
   return (
     <nav className="app-shell-nav" aria-label="DoorGo application navigation">
+      <small className="app-shell-version">{APP_VERSION}</small>
       {items.map((item) => {
         const active = isAppNavigationItemActive(pathname, item);
         return (
@@ -28,7 +29,6 @@ export function DesktopNav({ items }: { items: AppNavigationItem[] }) {
           </GuardedLink>
         );
       })}
-      <small className="app-shell-version">{APP_VERSION}</small>
     </nav>
   );
 }

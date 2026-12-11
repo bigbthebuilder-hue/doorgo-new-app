@@ -32,3 +32,7 @@ Allocation browser test (one) and final-save/mobile-intake browser tests (13) we
 5. Desktop/tablet/phone and PWA visual/functional acceptance; labels/work orders/per-copy IDs/barcodes; no checkpoint/carry entry in normal navigation. Validate synthetic Crown Isle recovery only. Real customer corrections, production migration and deployment require separate explicit authorization.
 
 No hosted migration/deployment, main merge, environment change or customer write occurred. The hold remains active.
+
+## Hosted acceptance attempt — 2026-12-11
+
+Isolated hosted acceptance is now authorized; production release remains prohibited. Production/candidate/Test checkpoints were verified unchanged. Provisioning an isolated Supabase branch failed because branching requires Pro or above; only default-main registration metadata appeared, not an isolated child database. No candidate migration or deployment was performed. Browser setup and hosted technical/rollback acceptance remain pending. See [downloadable blocker report](dg01-dg03-hosted-acceptance-blocker.md). Earlier local evidence is retained, not repeated.

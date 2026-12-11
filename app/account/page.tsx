@@ -49,8 +49,8 @@ export default async function AccountPage({
             <h2 className="account-section-heading account-permissions-heading">Module permissions</h2>
             <table className="account-permissions-table">
               <thead><tr><th>Module</th><th>Access</th></tr></thead>
-              <tbody>{DOORGO_PERMISSION_KEYS.map((key) => (
-                <tr key={key}><td className="capitalize">{key === 'production_checkpoints' ? 'Production checkpoints' : key}</td><td>{getPermissionAccess(access, key)}</td></tr>
+              <tbody>{DOORGO_PERMISSION_KEYS.filter(key => key !== 'production_checkpoints').map((key) => (
+                <tr key={key}><td className="capitalize">{key}</td><td>{getPermissionAccess(access, key)}</td></tr>
               ))}</tbody>
             </table>
           </>

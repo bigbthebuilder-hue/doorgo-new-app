@@ -58,11 +58,14 @@ BEGIN
 END;$$;
 -- Unscheduled stock quotation: atomic create persists the model without a production obligation.
 DO $$DECLARE result jsonb; repeat jsonb; id uuid; cmd uuid:=extensions.gen_random_uuid(); h jsonb:='{"customer":"TEST Unscheduled Stock","lifecycle_stage":"Draft","shop_hours":4,"shop_hours_source":"Manual","production_model":{"calculated":3}}';lines jsonb:='[{"line_id":"d0640000-0000-4000-8000-000000000001","line_index":1,"line_status":"Active","mode":"Interior","config":"D","width":"30","height":"80","qty":1,"door_type":"TEST Door"}]'; BEGIN
+ h:=jsonb_set(h,'{production_model,rateRevision}',public.dg_load_shop_time_rates_with_height()->'revision');
  result:=public.dg_create_native_job(cmd,'native',NULL,NULL,h,lines);id:=(result->'job'->>'internal_job_id')::uuid;
+ IF result->'job'->'production_rate_revision' IS DISTINCT FROM h->'production_model'->'rateRevision' THEN RAISE EXCEPTION 'Calculation settings revision lost';END IF;
  IF (result->'job'->>'production_adjustment')::numeric<>1 THEN RAISE EXCEPTION 'Quote adjustment lost';END IF;
  IF EXISTS(SELECT 1 FROM public.dg_production_bookings WHERE linked_internal_job_id=id AND deleted_at IS NULL) THEN RAISE EXCEPTION 'Unscheduled quote consumed production';END IF;
  repeat:=public.dg_create_native_job(cmd,'native',NULL,NULL,h,lines);
  IF (repeat->'job'->>'internal_job_id')::uuid<>id THEN RAISE EXCEPTION 'Create retry duplicated quote';END IF;
+ IF repeat->'job'->'production_calculated_hours' IS DISTINCT FROM result->'job'->'production_calculated_hours' THEN RAISE EXCEPTION 'Create retry lost calculation metadata';END IF;
 END;$$;
 -- No outstanding items: a confirmed new dated item is required and keeps completed history unchanged.
 BEGIN;
@@ -80,3 +83,31 @@ BEGIN
  IF (SELECT sum(shop_hours) FROM public.dg_production_bookings WHERE linked_internal_job_id='d0610000-0000-4000-8000-000000000001' AND deleted_at IS NULL AND cancelled_at IS NULL AND completed_at IS NOT NULL)<>done THEN RAISE EXCEPTION 'New production changed completed history';END IF;
 END;$$;
 COMMIT;
+-- Settings revision protection is independent of whether rounded hours changed.
+DO $$DECLARE j jsonb; h jsonb; lines jsonb; rate bigint; BEGIN
+ j:=public.dg_get_native_job('d0610000-0000-4000-8000-000000000001',false);
+ rate:=(public.dg_load_shop_time_rates_with_height()->>'revision')::bigint;
+ SELECT jsonb_agg(value-ARRAY['internal_job_id','created_at','updated_at','created_by_user_id','updated_by_user_id']) INTO lines FROM jsonb_array_elements(j->'lines');
+ h:=jsonb_build_object('shop_hours',j->'job'->'shop_hours','production_model',jsonb_build_object('calculated',j->'job'->'production_calculated_hours','rateRevision',rate+1,'planRevision',(SELECT revision FROM public.dg_production_plans WHERE job_id='d0610000-0000-4000-8000-000000000001')));
+ BEGIN
+  PERFORM public.dg_update_native_job('d0610000-0000-4000-8000-000000000001',(j->'job'->>'revision')::bigint,h,lines);
+  RAISE EXCEPTION 'Stale Shop Time revision accepted';
+ EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'production_hours.stale_rates' THEN RAISE;END IF;END;
+ IF public.dg_get_native_job('d0610000-0000-4000-8000-000000000001',false) IS DISTINCT FROM j THEN RAISE EXCEPTION 'Stale settings changed job';END IF;
+END;$$;
+-- A committed allocation retry ignores changed server-derived adoption metadata only.
+BEGIN;
+DO $$DECLARE b public.dg_production_bookings%ROWTYPE; rev bigint; cmd uuid:=extensions.gen_random_uuid(); payload jsonb; result jsonb; retry jsonb; BEGIN
+ SELECT * INTO b FROM public.dg_production_bookings WHERE linked_internal_job_id='d0610000-0000-4000-8000-000000000001' AND completed_at IS NULL AND deleted_at IS NULL AND cancelled_at IS NULL LIMIT 1;
+ SELECT revision INTO rev FROM public.dg_production_plans WHERE job_id=b.linked_internal_job_id;
+ payload:=jsonb_build_object('bookingId',b.booking_id,'updatedAt',b.updated_at,'jobRevision',(SELECT revision FROM public.dg_native_jobs WHERE internal_job_id=b.linked_internal_job_id),'hours',b.shop_hours+1,'hoursConfirmed',true,'initialCalculatedHours',11,'initialRateRevision',0);
+ result:=public.dg_change_production_allocation(cmd,b.linked_internal_job_id,rev,'edit',payload);
+ retry:=public.dg_change_production_allocation(cmd,b.linked_internal_job_id,rev,'edit',payload||'{"initialCalculatedHours":12,"initialRateRevision":999}');
+ IF result IS DISTINCT FROM retry THEN RAISE EXCEPTION 'Committed allocation retry changed result';END IF;
+ BEGIN
+  PERFORM public.dg_change_production_allocation(cmd,b.linked_internal_job_id,rev,'edit',payload||'{"hours":99}');
+  RAISE EXCEPTION 'Changed user command accepted';
+ EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'production_allocations.command_conflict' THEN RAISE;END IF;END;
+ IF (SELECT count(*) FROM public.dg_production_allocation_events WHERE command_id=cmd)<>1 THEN RAISE EXCEPTION 'Retry duplicated audit';END IF;
+END;$$;
+ROLLBACK;

@@ -33,6 +33,9 @@ for (const width of [360, 412]) {
     const saved = await page.evaluate(() => (globalThis as FixtureGlobal).mobileIntakeFixture.job);
     expect(saved.lines.map(line => line.doorId)).toEqual([null, 'B']);
     expect(saved.shopHours).toBe(calculateJ2AShopHours(saved.lines).shopHours);
+    const request=await page.evaluate(()=>(globalThis as FixtureGlobal).mobileIntakeFixture.requests[0]);
+    expect(request.input.productionModel?.calculated).toBe(calculateJ2AShopHours(request.lines).shopHours);
+    expect(request.input.productionModel?.calculated).toBe(request.input.productionCalculatedHours);
     expect(saved.lines[0].individualDoorIds).toEqual(['A-1', 'A-2', '', 'Retained']);
     await component.unmount();
     const reopened = await mount(<MobileJobIntakeHarness job={saved}/>);

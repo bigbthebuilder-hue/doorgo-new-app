@@ -27,7 +27,7 @@ export function permissionIssues(grants: DoorGoPermissionMap): string[] {
   if (grants.jobs === 'view' && (!grants.calendar || grants.calendar === 'none')) issues.push('Jobs View requires Calendar View or Use.');
   if (grants.production !== grants.production_checkpoints ||
       grants.production === 'view' || grants.production_checkpoints === 'view') {
-    issues.push('Production Board and Production Checkpoints must both be None or both be Use.');
+    issues.push('Production access must be None or Use with matching compatibility grants.');
   }
   if (grants.production === 'use' && (grants.jobs !== 'use' || grants.calendar !== 'use')) {
     issues.push('Production Use requires Jobs Use and Calendar Use.');

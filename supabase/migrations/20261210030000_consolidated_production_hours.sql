@@ -162,6 +162,9 @@ DO $patch$
 DECLARE d text; a text; z text;
 BEGIN
  d:=pg_get_functiondef('public.dg_change_production_allocation(uuid,uuid,bigint,text,jsonb)'::regprocedure);
+ -- Server-derived adoption metadata can change after a committed response is lost.
+ -- Retry identity remains bound to the user's command, actor, job and reviewed versions.
+ d:=replace(d,$old$'input',p_input,'revision'$old$,$new$'input',p_input-ARRAY['initialCalculatedHours','initialRateRevision'],'revision'$new$);
  a:='  -- Potential overlap only when work crosses a positive confirmed Actual Carry boundary.';
  z:='  -- Changed workload invalidates inherited coverage; same-day order never touches it.';
  IF strpos(d,a)=0 OR strpos(d,z)=0 THEN RAISE EXCEPTION 'production_hours.unexpected_allocation_source'; END IF;

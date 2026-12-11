@@ -1,10 +1,6 @@
 import { createTrustedReadOnlySupabaseClient } from '@/lib/supabase/trusted-read-server';
 import { enrichCalendarLinkedFulfillmentNotes } from '@/lib/calendar/linked-fulfillment-notes';
 import { createJobIntakeRepository } from '@/lib/jobs/job-intake-repository';
-import {
-  loadConfirmedCheckpointsInRange,
-  loadLatestConfirmedCheckpointOnOrBefore,
-} from '@/lib/production-flow/checkpoint-queries';
 import {getCurrentDateInTimeZone} from './date-utils';
 import { loadDailyCapacityReadOnly } from './capacity-queries';
 import { normalizeProductionBoard } from './normalize';

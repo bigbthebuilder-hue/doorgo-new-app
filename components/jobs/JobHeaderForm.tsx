@@ -292,19 +292,20 @@ export function JobHeaderForm({ productionAllocated=false,
       return null;
     }
     setMessage(null); setFieldErrors({}); commandId.current ??= globalThis.crypto.randomUUID();
+    const saveInput=withEffectiveShopHours(input,lines,shopTimeRates);
     let productionModel:JobHeaderInput['productionModel'];
     if(job){
       let review:Awaited<ReturnType<typeof loadProductionHourReview>>;
       try{review=await loadProductionHourReview(job.internalJobId);}catch{setMessage({kind:'error',text:'Production review is unavailable. Your edits have been kept.'});return null;}
       if(!review){setMessage({kind:'error',text:'Production could not be reviewed. No changes saved.'});return null;}
-      productionModel={calculated:Number(input.productionCalculatedHours),rateRevision:shopTimeRevision,planRevision:review.planRevision??undefined};
-      if(review.planRevision!==null && review.total!==Number(input.shopHours)){
-        const confirmed=await new Promise<JobHeaderInput['productionModel']|null>(resolve=>{hourResolution.current=resolve;setHourReview({review,calculated:Number(input.productionCalculatedHours),desired:Number(input.shopHours)});});
+      productionModel={calculated:Number(saveInput.productionCalculatedHours),rateRevision:shopTimeRevision,planRevision:review.planRevision??undefined};
+      if(review.planRevision!==null && review.total!==Number(saveInput.shopHours)){
+        const confirmed=await new Promise<JobHeaderInput['productionModel']|null>(resolve=>{hourResolution.current=resolve;setHourReview({review,calculated:Number(saveInput.productionCalculatedHours),desired:Number(saveInput.shopHours)});});
         if(!confirmed)return null;productionModel={...confirmed,rateRevision:shopTimeRevision};
       }
     }
     const result = job
-      ? await updateDraftJobAction({ internalJobId: job.internalJobId, expectedRevision: job.revision, input: {...withEffectiveShopHours(input, lines, shopTimeRates),productionModel}, lines, ...(atomicLabels.length ? { labelChanges: atomicLabels } : {}) })
+      ? await updateDraftJobAction({ internalJobId: job.internalJobId, expectedRevision: job.revision, input: {...saveInput,productionModel}, lines, ...(atomicLabels.length ? { labelChanges: atomicLabels } : {}) })
       : transferReview
         ? await createTransferredJobAction({ commandId: commandId.current as string, rawPayload: transferReview.rawPayload, input: withEffectiveShopHours(input, lines, shopTimeRates), lines })
         : await createDraftJobAction({ commandId: commandId.current as string, input: withEffectiveShopHours(input, lines, shopTimeRates), lines });

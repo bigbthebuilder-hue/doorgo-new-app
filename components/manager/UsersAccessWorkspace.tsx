@@ -131,8 +131,8 @@ function PermissionFields({ permissions, setPermissions, readOnly }: { permissio
   const issues = permissionIssues(permissions);
   return <div className="admin-permissions">{issues.length ? <p role="status">{issues.join(' ')}</p> : null}
   {permissions.administration === 'use' ? <p>Administration Use grants full effective access.</p> : null}
-  {DOORGO_PERMISSION_KEYS.map(key => <fieldset key={key} disabled={readOnly}><legend>{MODULE_LABELS[key]}</legend><div className="admin-access-levels">
+  {DOORGO_PERMISSION_KEYS.filter(key => key !== 'production_checkpoints').map(key => <fieldset key={key} disabled={readOnly}><legend>{MODULE_LABELS[key]}</legend><div className="admin-access-levels">
     {(['none', 'view', 'use'] as const).filter(level => level !== 'view' ||
-      (key !== 'administration' && key !== 'production' && key !== 'production_checkpoints')).map(level => <label key={level} data-selected={(permissions[key] ?? 'none') === level}><input type="radio" name={`permission-${key}`} value={level} checked={(permissions[key] ?? 'none') === level} onChange={() => setPermissions(changeModulePermission(permissions, key, level))}/>{level[0].toUpperCase() + level.slice(1)}</label>)}
+      (key !== 'administration' && key !== 'production')).map(level => <label key={level} data-selected={(permissions[key] ?? 'none') === level}><input type="radio" name={`permission-${key}`} value={level} checked={(permissions[key] ?? 'none') === level} onChange={() => setPermissions(changeModulePermission(permissions, key, level))}/>{level[0].toUpperCase() + level.slice(1)}</label>)}
   </div></fieldset>)}</div>;
 }

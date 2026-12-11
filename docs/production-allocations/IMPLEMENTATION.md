@@ -1,5 +1,7 @@
 # DG-01 / DG-03 — managed production allocations
 
+**Historical precursor:** The integrated consolidated candidate supersedes the discrepancy-pool, carry-warning and pending-transition behavior below. See [current implementation](CONSOLIDATED-TRANSITION.md) and [final candidate evidence](../releases/consolidated-production-candidate.md). Earlier verification remains evidence only for unchanged components.
+
 Prepared locally from production `9609f68`, continuing accepted foundation `6f78093`. Feature branch: `feature/dg01-dg03-production-allocations`. Deployment remains disabled in vercel.json. No hosted database, customer record, main branch or deployment changed.
 
 ## Implemented behaviour

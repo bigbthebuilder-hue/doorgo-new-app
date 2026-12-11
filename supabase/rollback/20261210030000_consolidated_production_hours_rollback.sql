@@ -1240,6 +1240,6 @@ GRANT EXECUTE ON FUNCTION dg_change_production_allocation(uuid,uuid,bigint,text,
 GRANT EXECUTE ON FUNCTION dg_change_production_allocation(uuid,uuid,bigint,text,jsonb) TO authenticated;
 DROP FUNCTION public.dg_apply_production_hours(uuid,numeric,numeric,jsonb,boolean),public.dg_check_production_balance(),public.dg_audit_production_hours();
 DROP TABLE public.dg_production_hour_events;
-ALTER TABLE public.dg_native_jobs DROP CONSTRAINT dg_production_hour_model,DROP COLUMN production_calculated_hours,DROP COLUMN production_adjustment;
+ALTER TABLE public.dg_native_jobs DROP CONSTRAINT dg_production_hour_model,DROP COLUMN production_calculated_hours,DROP COLUMN production_adjustment,DROP COLUMN production_rate_revision;
 ALTER TABLE public.dg_production_bookings DROP COLUMN legacy_assumed_completed;
 COMMIT;

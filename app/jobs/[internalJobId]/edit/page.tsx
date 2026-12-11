@@ -39,7 +39,7 @@ export default async function EditJobPage({
 
   const salespeople = await loadSalespersonChoices();
   const reader=createTrustedReadOnlySupabaseClient();
-  const [planResult,historyResult]=await Promise.all([reader.from('dg_production_plans').select('job_id').eq('job_id',internalJobId).maybeSingle(),reader.from('dg_production_bookings').select('booking_id').eq('linked_internal_job_id',internalJobId).not('completed_at','is',null).is('deleted_at',null).is('cancelled_at',null).limit(1)]);
+  const [planResult,historyResult]=await Promise.all([reader.from('dg_production_plans').select('job_id').eq('job_id',internalJobId).maybeSingle(),reader.from('dg_production_bookings').select('booking_id').eq('linked_internal_job_id',internalJobId).or('completed_at.not.is.null,legacy_assumed_completed.eq.true').is('deleted_at',null).is('cancelled_at',null).limit(1)]);
   const productionPlan=planResult.data||historyResult.data?.length;
   if(planResult.error||historyResult.error)throw new Error('Production planning state could not be loaded.');
   return (

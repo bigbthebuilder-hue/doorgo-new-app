@@ -76,14 +76,14 @@ export function normalizeProductionBoard(
       sourceSystem: row.source_system,
       bookingKind: row.booking_kind,
       locked: row.locked === true,
-      completedAt: row.completed_at ?? null,
+      completedAt: row.completed_at ?? (row.legacy_assumed_completed&&row.production_date?row.production_date+'T00:00:00Z':null),
       updatedAt: row.updated_at ?? null,
     };
   });
 
   const cardsByDate = new Map<string, ProductionBoardCard[]>();
   const needsAttentionCards = cards
-    .filter((card) => card.productionDate === null)
+    .filter((card) => card.productionDate === null || (!card.completedAt && card.productionDate<(params.today??getCurrentDateInTimeZone('America/Vancouver'))))
     .sort((left, right) => (left.dayOrder ?? 0) - (right.dayOrder ?? 0));
 
   for (const card of cards) {
@@ -117,15 +117,6 @@ export function normalizeProductionBoard(
   const calculationStartDate = params.calculationStartDate ?? params.startDate;
   const checkpointsByDate = new Map<string, ConfirmedFlowCheckpoint>();
 
-  for (const checkpoint of params.checkpoints ?? []) {
-    if (checkpointsByDate.has(checkpoint.productionDate)) {
-      throw new Error(
-        `Multiple confirmed production flow checkpoints found for ${checkpoint.productionDate}`,
-      );
-    }
-
-    checkpointsByDate.set(checkpoint.productionDate, checkpoint);
-  }
   const flowByDate = new Map<
     string,
     Pick<
@@ -158,129 +149,8 @@ export function normalizeProductionBoard(
       | 'weekendBookingException'
     >
   >();
-  let carry: number | null =
-    calculationStartDate === PRODUCTION_FLOW_BASELINE_DATE
-      ? PRODUCTION_FLOW_BASELINE_OPENING_CARRY
-      : null;
-  let unresolvedReason: ProductionFlowUnresolvedReason | null =
-    carry === null ? 'before_baseline' : null;
-  let checkpointAuthorityEstablished = false;
-
-  for (
-    let date = calculationStartDate;
-    date < params.endDateExclusive;
-    date = addDaysToDateOnly(date, 1)
-  ) {
-    if (
-      date === PRODUCTION_FLOW_BASELINE_DATE &&
-      !checkpointAuthorityEstablished
-    ) {
-      carry = PRODUCTION_FLOW_BASELINE_OPENING_CARRY;
-      unresolvedReason = null;
-    }
-
-    const dateCards = cardsByDate.get(date) ?? [];
-    const checkpoint = checkpointsByDate.get(date) ?? null;
-    const plannedStartsKnown = dateCards.every((card) => card.shopHoursKnown);
-    const plannedStarts = plannedStartsKnown
-      ? dateCards.reduce((sum, card) => sum + (card.shopHours ?? 0), 0)
-      : null;
-    let calculatedOpeningCarry = carry;
-    if (
-      checkpoint &&
-      date === calculationStartDate &&
-      calculatedOpeningCarry === null
-    ) {
-      calculatedOpeningCarry = checkpoint.calculatedOpeningCarrySnapshot;
-    }
-    const actualOpeningCarry = checkpoint?.openingCarryHours ?? null;
-    const authoritativeOpeningCarry =
-      actualOpeningCarry ?? calculatedOpeningCarry;
-    const openingCarryIn = authoritativeOpeningCarry;
-    const openingCarryKnown = openingCarryIn !== null;
-    if (checkpoint) {
-      unresolvedReason = null;
-      checkpointAuthorityEstablished = true;
-    }
-    const flowLoad =
-      openingCarryKnown && plannedStartsKnown
-        ? openingCarryIn + (plannedStarts ?? 0)
-        : null;
-    const capacity = capacityByDate.get(date) ?? null;
-    const dayOfWeek = new Date(`${date}T00:00:00Z`).getUTCDay();
-    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-    const isClosure = capacity?.isClosed || capacity?.source === 'closure';
-    const implicitWeekendCapacity = isWeekend && capacity === null;
-    const availableCapacity =
-      isClosure || implicitWeekendCapacity
-        ? 0
-        : capacity?.availableHours ?? null;
-    const capacityKnown =
-      Boolean(isClosure) ||
-      implicitWeekendCapacity ||
-      (capacity !== null &&
-        capacity.source !== 'unknown' &&
-        availableCapacity !== null);
-    let endingCarryOut: number | null = null;
-    let openFlowCapacity: number | null = null;
-    let dayReason: ProductionFlowUnresolvedReason | null = null;
-
-    if (!plannedStartsKnown) {
-      dayReason = 'missing_shop_hours';
-    } else if (!openingCarryKnown) {
-      dayReason = unresolvedReason === 'before_baseline' ? 'before_baseline' : 'upstream_unresolved';
-    } else if (
-      capacityKnown &&
-      availableCapacity !== null &&
-      flowLoad !== null
-    ) {
-      endingCarryOut = Math.max(0, flowLoad - availableCapacity);
-      openFlowCapacity = Math.max(0, availableCapacity - flowLoad);
-    } else if (flowLoad === 0) {
-      endingCarryOut = 0;
-      dayReason = null;
-    } else {
-      dayReason = 'unknown_capacity';
-    }
-
-    carry = endingCarryOut;
-    unresolvedReason = dayReason;
-    flowByDate.set(date, {
-      plannedStarts,
-      plannedStartsKnown,
-      openingCarryIn,
-      openingCarryKnown,
-      calculatedOpeningCarry,
-      actualOpeningCarry,
-      authoritativeOpeningCarry,
-      adjustmentHours: checkpoint
-        ? checkpoint.adjustmentHoursSnapshot ??
-          (calculatedOpeningCarry === null
-            ? null
-            : checkpoint.openingCarryHours - calculatedOpeningCarry)
-        : null,
-      hasActualCarryCheckpoint: checkpoint !== null,
-      checkpointId: checkpoint?.checkpointId ?? null,
-      checkpointProductionDate: checkpoint?.productionDate ?? null,
-      checkpointRevisionNumber: checkpoint?.revisionNumber ?? null,
-      checkpointRecordedAt: checkpoint?.recordedAt ?? null,
-      checkpointRecordedByUserId: checkpoint?.recordedByUserId ?? null,
-      checkpointConfirmedAt: checkpoint?.confirmedAt ?? null,
-      checkpointConfirmedByUserId: checkpoint?.confirmedByUserId ?? null,
-      checkpointActorType: checkpoint?.actorType ?? null,
-      checkpointSourceSystem: checkpoint?.sourceSystem ?? null,
-      checkpointNote: checkpoint?.note ?? null,
-      checkpointCalculationVersion: checkpoint?.calculationVersion ?? null,
-      flowLoad,
-      endingCarryOut,
-      openFlowCapacity,
-      flowStatus: endingCarryOut === null ? 'unresolved' : 'resolved',
-      flowUnresolvedReason: dayReason,
-      weekendBookingException:
-        dateCards.length > 0 && isWeekend,
-    });
-  }
-
+  // Aggregate carry is retired. These deprecated projection fields are neutral;
+  // workload comes only from identifiable outstanding booking rows.
   const days: ProductionBoardDay[] = visibleDates.map((date) => {
     const sortedCards = (cardsByDate.get(date) ?? []).sort((a, b) =>
       (a.dayOrder ?? Number.MAX_SAFE_INTEGER) - (b.dayOrder ?? Number.MAX_SAFE_INTEGER)
@@ -288,10 +158,10 @@ export function normalizeProductionBoard(
       || a.bookingId.localeCompare(b.bookingId),
     );
     const missingShopHoursCount = sortedCards.filter(
-      (card) => !card.shopHoursKnown,
+      (card) => !card.completedAt && !card.shopHoursKnown,
     ).length;
     const totalKnownShopHours = sortedCards.reduce(
-      (sum, card) => sum + (card.shopHoursKnown ? card.shopHours ?? 0 : 0),
+      (sum, card) => sum + (!card.completedAt && card.shopHoursKnown ? card.shopHours ?? 0 : 0),
       0,
     );
 
@@ -352,8 +222,8 @@ export function normalizeProductionBoard(
         flowLoad: null,
         endingCarryOut: null,
         openFlowCapacity: null,
-        flowStatus: 'unresolved' as const,
-        flowUnresolvedReason: 'upstream_unresolved' as const,
+        flowStatus: 'resolved' as const,
+        flowUnresolvedReason: null,
         weekendBookingException: false,
       }),
       cards: sortedCards,
@@ -526,7 +396,7 @@ export function normalizeProductionBoard(
   const summary: ProductionBoardSummary = {
     totalBookings: visibleCards.length,
     totalKnownShopHours: visibleCards.reduce(
-      (sum, card) => sum + (card.shopHoursKnown ? card.shopHours ?? 0 : 0),
+      (sum, card) => sum + (!card.completedAt && card.shopHoursKnown ? card.shopHours ?? 0 : 0),
       0,
     ),
     scheduledDays: visibleScheduledDates.size,

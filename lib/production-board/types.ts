@@ -1,9 +1,10 @@
 import type { DailyCapacitySource } from './capacity-types';
 import type { ProductionBoardDayState } from './date-utils';
 
-export type ProductionAllocationMeta={managed:boolean;planRevision:number;jobRevision:number;totalHours:number;completedHours:number;outstandingHours:number;differenceHours:number;startedAt:string|null};
+export type ProductionAllocationMeta={calculatedHours?:number|null;manualAdjustment?:number|null;managed:boolean;planRevision:number;jobRevision:number;totalHours:number;completedHours:number;outstandingHours:number;differenceHours:number;startedAt:string|null};
 
 export type ProductionBookingRow = {
+  legacy_assumed_completed?:boolean;
   linked_internal_job_id?:string|null;
   allocation?:ProductionAllocationMeta;
   booking_id: string;

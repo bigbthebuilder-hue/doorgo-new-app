@@ -59,9 +59,9 @@ export function ProductionBoardDay({
   const overloaded = (day.overloadHours ?? 0) > 0;
   const needsReview = !day.capacityKnown || comparisonIncomplete;
   const operationalStatus = classifyFlowOperationalStatus({
-    unresolved: day.flowStatus === 'unresolved',
-    openingCarry: day.openingCarryIn,
-    endingCarry: day.endingCarryOut,
+    unresolved: !day.capacityKnown || comparisonIncomplete,
+    openingCarry: 0,
+    endingCarry: day.overloadHours,
   });
   const resultLabel = startsOnlyBalanceLabel({
     comparisonComplete: day.capacityKnown && !comparisonIncomplete,
@@ -126,7 +126,7 @@ export function ProductionBoardDay({
                     : 'bg-emerald-100 text-emerald-700'
               }`}
             >
-              {dailyFlowStatusLabel(operationalStatus)}
+              {operationalStatus==='building'?'Over capacity':operationalStatus==='unresolved'?'Capacity unknown':'Within capacity'}
             </span> : null}
           {sourceLabel ? (
             <span
@@ -151,26 +151,13 @@ export function ProductionBoardDay({
             : 'capacity unknown'}
         </p>
 
-        {(day.openingCarryIn ?? 0) !== 0 || (day.endingCarryOut ?? 0) !== 0 ? <p className="mt-0.5 text-[10px] text-slate-500">Carry {day.openingCarryKnown ? formatHours(day.openingCarryIn ?? 0) : 'unresolved'} in · {day.endingCarryOut === null ? 'unresolved' : formatHours(day.endingCarryOut)} out</p> : null}
-
-        {day.hasActualCarryCheckpoint ? (
-          <p className="mt-1 rounded bg-sky-50 px-2 py-1 text-[10px] font-semibold text-sky-900">
-            ✓ Carry checkpoint recorded · {day.actualOpeningCarry === null ? 'actual carry unknown' : `${formatHours(day.actualOpeningCarry)} hrs actual`}
-            {day.adjustmentHours ? ` · ${day.adjustmentHours > 0 ? '+' : ''}${formatHours(day.adjustmentHours)} hrs adjustment` : ''}
-          </p>
-        ) : null}
-
         {day.weekendBookingException ? (
           <p className="mt-2 rounded-md bg-amber-100 px-2 py-1 text-[10px] font-semibold text-amber-800">
             Weekend booking exception
           </p>
         ) : null}
 
-        {day.flowStatus === 'unresolved' ? (
-          <p className="mt-1 text-[10px] font-medium text-amber-800">
-            Rolling flow unresolved: {flowReasonLabel(day.flowUnresolvedReason)}
-          </p>
-        ) : null}
+
 
         {overloaded || needsReview ? <p
           className={`mt-1 text-xs font-semibold ${

@@ -1,4 +1,7 @@
 'use client';
+import {loadProductionHourReview} from '@/lib/production-bookings/hour-review-actions';
+import {ProductionHoursConfirmation} from '../calendar/ProductionHoursConfirmation';
+import {ManualHoursIndicator} from '../calendar/ManualHoursIndicator';
 
 import type { ShopTimeRates } from '@/lib/jobs/shop-time-rates';
 
@@ -38,6 +41,7 @@ type FormValues = {
   hingeColor: string;
   shopHours: string;
   shopHoursSource: string;
+  productionAdjustment?:number;
   poNumbers: string[];
   fulfillmentPlan: string;
   deliveryDate: string;
@@ -64,6 +68,7 @@ function initialValues(job: NativeJobAggregate | null, defaultSalesperson: strin
     notes: typeof source?.notes === 'string' ? source.notes : '', hingeColor: typeof source?.hingeColor === 'string' ? source.hingeColor : '',
     shopHours: source?.shopHours === null || source?.shopHours === undefined ? '' : String(source.shopHours),
     shopHoursSource: typeof source?.shopHoursSource === 'string' ? source.shopHoursSource : '',
+    ...(typeof source?.productionAdjustment==='number'?{productionAdjustment:source.productionAdjustment}:{}),
     poNumbers: Array.isArray(source?.poNumbers) ? source.poNumbers.filter((value): value is string => typeof value === 'string') : [],
     fulfillmentPlan: typeof source?.fulfillmentPlan === 'string' ? source.fulfillmentPlan : '',
     deliveryDate: typeof source?.deliveryDate === 'string' ? source.deliveryDate : '', customerPickupDate: typeof source?.customerPickupDate === 'string' ? source.customerPickupDate : '',
@@ -129,6 +134,8 @@ export function JobHeaderForm({ productionAllocated=false,
   inAppShell?: boolean;
   returnTo?: JobEditorReturnTarget;
 }) {
+  const [hourReview,setHourReview]=useState<{review:NonNullable<Awaited<ReturnType<typeof loadProductionHourReview>>>;calculated:number;desired:number}|null>(null);
+  const hourResolution=useRef<((model:JobHeaderInput['productionModel']|null)=>void)|null>(null);
   const router = useRouter();
   const requestNavigation = useGuardedNavigation();
   const [job, setJob] = useState(initialJob);
@@ -178,6 +185,7 @@ export function JobHeaderForm({ productionAllocated=false,
 
   const input = useMemo<JobHeaderInput>(() => withEffectiveShopHours({
     ...values,
+    productionAdjustment:values.productionAdjustment??(job&&job.shopHoursSource==='Manual'&&job.shopHours!==null?job.shopHours-(withEffectiveShopHours({shopHoursSource:''},job.lines,shopTimeRates).shopHours??job.shopHours):0),
     poNumbers: poNumbersFromText(pendingPoNumber),
     lifecycleStage,
     shopHoursSource: values.shopHoursSource || null,
@@ -199,7 +207,7 @@ export function JobHeaderForm({ productionAllocated=false,
       salesOrderRequest.current += 1;
       setSalesOrderChecking(false);
     }
-    setValues((current) => ({ ...current, [name]: value, ...(name === 'shopHours' ? { shopHoursSource: value.trim() ? 'Manual' : '' } : {}) }));
+    setValues((current) => ({ ...current, [name]: value, ...(name === 'shopHours' ? { shopHoursSource: value.trim() ? 'Manual' : '', productionAdjustment:value.trim()?Number(value)-Number(input.productionCalculatedHours??0):0 } : {}) }));
     setFieldErrors((current) => ({ ...current, [name]: '' }));
     setMessage(null);
   }
@@ -282,8 +290,18 @@ export function JobHeaderForm({ productionAllocated=false,
       return null;
     }
     setMessage(null); setFieldErrors({}); commandId.current ??= globalThis.crypto.randomUUID();
+    let productionModel:JobHeaderInput['productionModel'];
+    if(job){
+      const review=await loadProductionHourReview(job.internalJobId);
+      if(!review){setMessage({kind:'error',text:'Production could not be reviewed. No changes saved.'});return null;}
+      productionModel={calculated:Number(input.productionCalculatedHours),planRevision:review.planRevision??undefined};
+      if(review.planRevision!==null && review.total!==Number(input.shopHours)){
+        const confirmed=await new Promise<JobHeaderInput['productionModel']|null>(resolve=>{hourResolution.current=resolve;setHourReview({review,calculated:Number(input.productionCalculatedHours),desired:Number(input.shopHours)});});
+        if(!confirmed)return null;productionModel=confirmed;
+      }
+    }
     const result = job
-      ? await updateDraftJobAction({ internalJobId: job.internalJobId, expectedRevision: job.revision, input: withEffectiveShopHours(input, lines, shopTimeRates), lines, ...(atomicLabels.length ? { labelChanges: atomicLabels } : {}) })
+      ? await updateDraftJobAction({ internalJobId: job.internalJobId, expectedRevision: job.revision, input: {...withEffectiveShopHours(input, lines, shopTimeRates),productionModel}, lines, ...(atomicLabels.length ? { labelChanges: atomicLabels } : {}) })
       : transferReview
         ? await createTransferredJobAction({ commandId: commandId.current as string, rawPayload: transferReview.rawPayload, input: withEffectiveShopHours(input, lines, shopTimeRates), lines })
         : await createDraftJobAction({ commandId: commandId.current as string, input: withEffectiveShopHours(input, lines, shopTimeRates), lines });
@@ -470,6 +488,8 @@ export function JobHeaderForm({ productionAllocated=false,
       /> : null}
     </JobEditorWorkspaceFrame>
     {inAppShell ? <ContextBottomBar label="Job actions" status={<span className={message?.kind === 'error' ? 'text-rose-700' : undefined}>{bottomStatus}</span>} context="Confirmation requires one valid active door line · saving does not schedule production" actions={bottomActions}/> : null}
+      <ManualHoursIndicator calculated={input.productionCalculatedHours} adjustment={input.productionAdjustment}/>
+      {hourReview?<ProductionHoursConfirmation jobId={job!.internalJobId} {...hourReview} onCancel={()=>{setHourReview(null);hourResolution.current?.(null);}} onConfirm={model=>{setHourReview(null);hourResolution.current?.(model);}}/>:null}
     </>
   );
 }

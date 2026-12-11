@@ -65,8 +65,7 @@ type ReopenState = { card: ProductionBoardCard; reason: string; pending: boolean
 type CalendarDropTarget = { date: string; targetId: string | null; before: boolean };
 type CalendarMoveState = {
   beforeId?:string;
-  carryCheckpoints?:string[];
-  carryAcknowledged?:boolean;
+
   card: ProductionBoardCard;
   destinationDate: string | null;
   sourceOrder: string[];
@@ -392,7 +391,6 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
       setMoveState({ ...snapshot, error: 'Confirm the required acknowledgement before moving.' });
       return;
     }
-    if(snapshot.carryCheckpoints?.length&&!snapshot.carryAcknowledged){setMoveState({...snapshot,error:'Confirm that these affected hours are excluded from Actual Carry, or cancel and reconcile.'});return;}
     const before = displayBoard;
     const optimistic = placeCalendarBookingLocally(before, snapshot.card.bookingId, snapshot.destinationDate);
     setDisplayBoard(optimistic);
@@ -400,12 +398,11 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
     setDragBusy(true);
     const result = await (snapshot.card.recordKind==='calendar_item'
       ? moveCalendarItem({commandId:createSecureCommandId(),itemId:snapshot.card.bookingId.slice(5),expectedRevision:snapshot.card.revision??0,destinationDate:snapshot.destinationDate,closedAcknowledged:snapshot.closedAcknowledged})
-      : snapshot.card.allocation&&snapshot.card.internalJobId ? changeProductionAllocation({commandId:createSecureCommandId(),jobId:snapshot.card.internalJobId,expectedRevision:snapshot.card.allocation.planRevision,operation:'move',input:{jobRevision:snapshot.card.allocation.jobRevision,bookingId:snapshot.card.bookingId,updatedAt:snapshot.card.updatedAt,date:snapshot.destinationDate,beforeId:snapshot.beforeId,closedAcknowledged:snapshot.closedAcknowledged,carryAcknowledgements:snapshot.carryAcknowledged?snapshot.carryCheckpoints??[]:[]}}) : placeCalendarProductionBooking({commandId:createSecureCommandId(),bookingId:snapshot.card.bookingId,expectedProductionDate:snapshot.card.productionDate,destinationProductionDate:snapshot.destinationDate,
+      : snapshot.card.allocation&&snapshot.card.internalJobId ? changeProductionAllocation({commandId:createSecureCommandId(),jobId:snapshot.card.internalJobId,expectedRevision:snapshot.card.allocation.planRevision,operation:'move',input:{jobRevision:snapshot.card.allocation.jobRevision,bookingId:snapshot.card.bookingId,updatedAt:snapshot.card.updatedAt,date:snapshot.destinationDate,beforeId:snapshot.beforeId,closedAcknowledged:snapshot.closedAcknowledged}}) : placeCalendarProductionBooking({commandId:createSecureCommandId(),bookingId:snapshot.card.bookingId,expectedProductionDate:snapshot.card.productionDate,destinationProductionDate:snapshot.destinationDate,
         whollyUnstartedAcknowledged:false,backdateReason:null,closedDateOverrideAcknowledged:snapshot.requiresClosedOverride?snapshot.closedAcknowledged:false})).catch(()=>({ok:false as const,code:'unavailable',message:'Connection interrupted. The move may have saved; checking the current schedule.'}));
     setDragBusy(false);
     if (!result.ok) {
       setDisplayBoard(before);
-      if(result.code==='potential_carry_overlap'&&'checkpoints' in result){setMoveState({...snapshot,pending:false,error:result.message,carryCheckpoints:result.checkpoints as string[],carryAcknowledged:false});return;}
       setMoveState((current) => current ? { ...current, pending: false, error: result.message } : current);
       announce('error', result.message);
       if (['stale_booking','stale_item','not_found','unavailable'].includes(result.code)) void reconcileDays([snapshot.card.productionDate, snapshot.destinationDate].filter((date): date is string => date !== null));
@@ -814,7 +811,6 @@ function ReopenPanel({ state, onCancel, onChange, onSubmit }: { state: ReopenSta
 function ExceptionalMovePanel({ state, onCancel, onChange, onSubmit }: { state: CalendarMoveState; onCancel: () => void; onChange: (changes: Partial<CalendarMoveState>) => void; onSubmit: () => void }) {
   return <div className="calendar-floating-backdrop"><form className="calendar-move-panel" onSubmit={(event) => { event.preventDefault(); onSubmit(); }}><h2>{state.undoing ? 'Confirm undo move' : state.destinationDate ? `Move to ${formatSearchDate(state.destinationDate)}` : 'Move to Needs Attention'}</h2>
     {state.requiresClosedOverride ? <label className="calendar-move-check"><input checked={state.closedAcknowledged} disabled={state.pending} onChange={(event) => onChange({ closedAcknowledged: event.target.checked })} type="checkbox"/><span>Confirm scheduling this item on the closed date.</span></label> : null}
-    {state.carryCheckpoints?.length?<label className="calendar-move-check"><input type="checkbox" checked={state.carryAcknowledged??false} onChange={e=>onChange({carryAcknowledged:e.target.checked})}/>These affected hours are not included in Actual Carry.</label>:null}
     {state.error ? <p role="alert">{state.error}</p> : null}
     <footer><button disabled={state.pending} onClick={onCancel} type="button">Cancel</button><button disabled={state.pending} type="submit">{state.pending ? 'Moving…' : state.undoing ? 'Undo move' : 'Move'}</button></footer>
   </form></div>;

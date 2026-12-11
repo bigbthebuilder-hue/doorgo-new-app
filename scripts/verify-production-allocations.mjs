@@ -73,5 +73,34 @@ COMMIT;
  await db.exec(readFileSync('tests/production-allocations/failed-adoption.sql','utf8'));
  await db.exec(readFileSync('tests/production-allocations/recovery.sql','utf8'));
  await assert.rejects(()=>db.exec(rollback),/rollback_requires_compatible_schema_retention/);await db.exec('ROLLBACK');
+ if(process.env.DOORGO_VERIFY_CONSOLIDATED==='1'){
+  const functions=(await db.query("SELECT oid,pg_get_functiondef(oid) AS definition,oid::regprocedure::text AS signature FROM pg_proc WHERE pronamespace='public'::regnamespace AND (proname IN('dg_update_native_job','dg_create_native_job','dg_create_transferred_native_job','dg_change_production_allocation','sync_native_job_calendar_obligations','sync_native_job_shop_date_to_production','dg_job_production_is_complete','create_production_flow_checkpoint','revise_production_flow_checkpoint','void_production_flow_checkpoint') OR proname LIKE 'dg_load_shop_time_rates%') ORDER BY oid")).rows;
+  for(const f of functions)f.grants=(await db.query("SELECT CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(a.grantee)) END AS grantee,a.is_grantable FROM pg_proc p CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl,acldefault('f',p.proowner))) a WHERE p.oid=$1",[f.oid])).rows;
+  await db.exec(readFileSync('supabase/migrations/20261210030000_consolidated_production_hours.sql','utf8'));
+  const down=`-- Local tested predecessor restoration. Compare hosted definitions before any future authorized use.
+BEGIN;
+DO $$BEGIN IF EXISTS(SELECT 1 FROM public.dg_native_jobs WHERE production_calculated_hours IS NOT NULL) OR EXISTS(SELECT 1 FROM public.dg_production_hour_events) THEN RAISE EXCEPTION 'production_hours.rollback_requires_schema_retention';END IF;END;$$;
+DROP TRIGGER dg_audit_production_hours ON public.dg_native_jobs;
+DROP TRIGGER dg_check_job_production_balance ON public.dg_native_jobs;
+DROP TRIGGER dg_check_production_balance ON public.dg_production_bookings;
+DROP FUNCTION public.dg_update_native_job(uuid,bigint,jsonb,jsonb);
+ALTER FUNCTION public.dg_update_native_job_before_hour_model(uuid,bigint,jsonb,jsonb) RENAME TO dg_update_native_job;
+DROP FUNCTION public.dg_create_native_job(uuid,text,text,text,jsonb,jsonb);
+ALTER FUNCTION public.dg_create_native_job_before_hour_model(uuid,text,text,text,jsonb,jsonb) RENAME TO dg_create_native_job;
+DROP FUNCTION public.dg_create_transferred_native_job(uuid,jsonb,jsonb,jsonb);
+ALTER FUNCTION public.dg_create_transferred_native_job_before_hour_model(uuid,jsonb,jsonb,jsonb) RENAME TO dg_create_transferred_native_job;
+${functions.map(f=>f.definition.trimEnd()+';\nREVOKE ALL ON FUNCTION '+f.signature+' FROM PUBLIC,anon,authenticated,service_role;\n'+f.grants.map(g=>'GRANT EXECUTE ON FUNCTION '+f.signature+' TO '+g.grantee+(g.is_grantable?' WITH GRANT OPTION':'')+';').join('\n')).join('\n')}
+DROP FUNCTION public.dg_apply_production_hours(uuid,numeric,numeric,jsonb,boolean),public.dg_check_production_balance(),public.dg_audit_production_hours();
+DROP TABLE public.dg_production_hour_events;
+ALTER TABLE public.dg_native_jobs DROP CONSTRAINT dg_production_hour_model,DROP COLUMN production_calculated_hours,DROP COLUMN production_adjustment;
+ALTER TABLE public.dg_production_bookings DROP COLUMN legacy_assumed_completed;
+COMMIT;
+`;
+  writeFileSync('supabase/rollback/20261210030000_consolidated_production_hours_rollback.sql',down);
+  await db.exec('BEGIN');await db.exec(down.replace(/^.*?BEGIN;/s,'').replace(/COMMIT;\s*$/,''));await db.exec('ROLLBACK');
+  await db.exec(readFileSync('tests/production-allocations/consolidated.sql','utf8'));
+  await assert.rejects(()=>db.exec(down),/rollback_requires_schema_retention/);await db.exec('ROLLBACK');
+  console.log('Consolidated schema, signed Job/Calendar adjustments, confirmation, repeat save, quotation, additional scheduling, balanced rollback and schema retention checks passed locally.');
+ }
  console.log('PASS DG01/DG03 managed split/partial/move/start/reopen, carry receipts, estimate/manual reconciliation, permission and synthetic recovery tests; DG03 local save guard: completed production not recreated, IDs/hours/completion preserved, linked delivery and DG02/price contracts preserved. No hosted writes.');
 } catch(error){console.error('ALLOCATION LOCAL DB CHECK FAILED:',error.message,error.where??'');process.exitCode=1;}finally{await db.close();}

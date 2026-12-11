@@ -378,13 +378,15 @@ export function withEffectiveShopHours<T extends JobHeaderInput>(
   lines: DoorLineInput[],
   rates?: ShopTimeRates,
 ): T & { shopHours: number | null; shopHoursSource: string | null } {
-  const manual = String(input.shopHoursSource ?? '').trim() === 'Manual';
-  const manualHours = input.shopHours === null || input.shopHours === undefined || String(input.shopHours).trim() === '' ? null : Number(input.shopHours);
-  if (manual && Number.isFinite(manualHours) && (manualHours as number) >= 0) {
-    return { ...input, shopHours: manualHours, shopHoursSource: 'Manual' };
+  const estimate=calculateJ2AShopHours(lines,rates);
+  if(typeof input.productionAdjustment==='number' && Number.isFinite(input.productionAdjustment) && estimate.shopHours!==null){
+    const total=Math.round((estimate.shopHours+input.productionAdjustment)*100)/100;
+    return {...input,shopHours:total,shopHoursSource:input.productionAdjustment===0?'Estimated':'Manual',productionCalculatedHours:estimate.shopHours};
   }
-  const estimate = calculateJ2AShopHours(lines, rates);
-  return { ...input, shopHours: estimate.shopHours, shopHoursSource: estimate.shopHoursSource };
+  const manual = String(input.shopHoursSource ?? '').trim() === 'Manual';
+  const manualHours=input.shopHours===null||input.shopHours===undefined||String(input.shopHours).trim()===''?null:Number(input.shopHours);
+  if(manual&&Number.isFinite(manualHours)&&manualHours!==null&&manualHours>=0)return {...input,shopHours:manualHours,shopHoursSource:'Manual',productionCalculatedHours:estimate.shopHours};
+  return {...input,shopHours:estimate.shopHours,shopHoursSource:estimate.shopHoursSource,productionCalculatedHours:estimate.shopHours};
 }
 
 const DEPLOYED_MERGE_FIELDS = [

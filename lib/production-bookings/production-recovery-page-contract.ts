@@ -8,7 +8,7 @@ export const PRODUCTION_RECOVERY_LIMIT = 100;
 export const PRODUCTION_RECOVERY_MAX_RANGE_DAYS = 93;
 export const WHOLE_JOB_ACKNOWLEDGEMENT = 'The whole job was not started.';
 export const PARTLY_COMPLETED_GUIDANCE =
-  'Partly completed jobs should stay on their original date. Enter only the remaining hours in Actual carry.';
+  'Partly complete the selected production item in Calendar, then move its identified remainder. Completed work stays on its original date.';
 
 export type RecoveryDateSelection =
   | {

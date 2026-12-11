@@ -158,7 +158,20 @@ export async function updateDraftJobAction(request: {
     const access = await getCurrentDoorGoAccess();
     actionWriteCheck(access);
     assertConfirmedJobActiveLineInvariant(request.input.lifecycleStage, request.lines ?? []);
-    const job = await updateJobWithAccess(access, { ...request, input: withEffectiveShopHours(request.input, request.lines ?? [], (await loadPublishedShopTime()).rates) });
+    const rates=(await loadPublishedShopTime()).rates;
+    const current=await findJobWithAccess(access,request.internalJobId);
+    let adjustment=request.input.productionAdjustment;
+    if(adjustment===undefined&&current){
+      const baseline=withEffectiveShopHours({shopHoursSource:''},current.lines,rates).shopHours;
+      if(current.productionAdjustment!==undefined&&current.productionAdjustment!==null)adjustment=current.productionAdjustment;
+      else if(current.shopHoursSource==='Manual'&&baseline!==null&&current.shopHours!==null)adjustment=current.shopHours-baseline;
+      else if(current.shopHoursSource!=='Manual')adjustment=0;
+    }
+    const effective=withEffectiveShopHours({...request.input,...(typeof adjustment==='number'?{productionAdjustment:adjustment}:{})},request.lines??[],rates);
+    if(effective.productionCalculatedHours===null)throw new JobIntakeFailure('validation_failed','A reliable manufacturing estimate is required before converting this job to adjusted hours. Saved hours and dates have been kept.');
+    if(request.input.productionModel&&request.input.productionModel.calculated!==effective.productionCalculatedHours)throw new JobIntakeFailure('validation_failed','Shop Time settings changed. Review the updated production hours before saving.');
+    const input={...effective,productionModel:{...request.input.productionModel,calculated:Number(effective.productionCalculatedHours)}};
+    const job=await updateJobWithAccess(access,{...request,input});
     revalidatePath('/jobs');
     revalidatePath(`/jobs/${job.internalJobId}/edit`);
     return { ok: true, job };

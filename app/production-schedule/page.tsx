@@ -52,7 +52,7 @@ export default async function ProductionSchedulePage({
 
   const canMoveBookings = canRescheduleProductionBooking(access);
   const canChangeCompletion = getProductionCompletionAuthorizationError(access) === null;
-  const utilityActions = <nav className="production-schedule-utilities" aria-label="Edit Schedule tools"><Link className="app-button app-button-secondary" href="/production-recovery">Past Schedule</Link>{hasAtLeastView(access, 'production_checkpoints') ? <Link className="app-button app-button-secondary" href="/production-checkpoints">Carry Checkpoint</Link> : null}</nav>;
+  const utilityActions = <nav className="production-schedule-utilities" aria-label="Edit Schedule tools"><Link className="app-button app-button-secondary" href="/production-recovery">Past Schedule</Link></nav>;
 
   return canMoveBookings && canChangeCompletion ? (
     <ProductionScheduleInteractiveBoard

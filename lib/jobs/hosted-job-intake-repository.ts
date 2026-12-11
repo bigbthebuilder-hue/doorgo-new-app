@@ -17,7 +17,7 @@ type HostedRepositoryOptions={client:NativeJobRpcClient|(()=>Promise<NativeJobRp
 
 const headerFields=['bizTrackSalesOrder','lifecycleStage','customer','siteAddress','phone','email','salesperson','notes','hingeColor','shopHours','shopHoursSource','poNumbers','fulfillmentPlan','deliveryDate','customerPickupDate','shopDate','shopDateSource'] as const;
 const lineFields=['lineId','lineIndex','lineStatus','mode','doorType','config','width','height','customSlab','customSlabWidth','customSlabHeight','hand','prep','glass','jambWidth','jambType','sill','weatherstrip','hingeType','notes','qty','roWidth','roHeight','material','doorThickness','ripJamb','glassCalcStatus','glassWorkorderDetail','vendorCopyText','glassWarnings','glassBlockers','glassOverride','glassUnits','glassCalc','sidelightType','sidelightGlass','transomGlass','sidelightMeasurementLeft','sidelightMeasurementRight','panelSidelightWidth','panelSidelights','sidelightSpecifications','transomTBarSize','transomGlassTypeCode','transomCustomGlassDescription','includeDiagramOnWorkOrder'] as const;
-const serverJobFields=['internalJobId','doorGoReference','bizTrackSalesOrder','customer','siteAddress','phone','email','salesperson','lifecycleStage','notes','hingeColor','shopHours','shopHoursSource','poNumbers','fulfillmentPlan','deliveryDate','customerPickupDate','shopDate','shopDateSource','createdAt','updatedAt','revision','createdByUserId','updatedByUserId','origin','visibleIdentifier','visibleIdentifierKind','legacyJobId','legacyIdentifierKind','transferSourceSystem','transferSchema','transferVersion','transferSourceIdentifierKind','transferSourceIdentifierValue','transferSourceSavedAt','transferExportedAt','transferSourceFingerprint','archivedAt','archivedByUserId','archiveReason'] as const;
+const serverJobFields=['productionCalculatedHours','productionAdjustment','internalJobId','doorGoReference','bizTrackSalesOrder','customer','siteAddress','phone','email','salesperson','lifecycleStage','notes','hingeColor','shopHours','shopHoursSource','poNumbers','fulfillmentPlan','deliveryDate','customerPickupDate','shopDate','shopDateSource','createdAt','updatedAt','revision','createdByUserId','updatedByUserId','origin','visibleIdentifier','visibleIdentifierKind','legacyJobId','legacyIdentifierKind','transferSourceSystem','transferSchema','transferVersion','transferSourceIdentifierKind','transferSourceIdentifierValue','transferSourceSavedAt','transferExportedAt','transferSourceFingerprint','archivedAt','archivedByUserId','archiveReason'] as const;
 const serverLineFields=[...lineFields,'createdAt','updatedAt','createdByUserId','updatedByUserId'] as const;
 const snake=(value:string)=>value==='bizTrackSalesOrder'?'biztrack_sales_order':value.replace(/[A-Z]/g,(letter)=>`_${letter.toLowerCase()}`);
 
@@ -30,7 +30,7 @@ function fromRow(row:unknown,fields:readonly string[]):Record<string,unknown>{
   return Object.fromEntries(fields.map((field)=>[field,source[snake(field)]]));
 }
 
-function fromLineRow(row: unknown): Record<string, unknown> {
+export function fromLineRow(row: unknown): Record<string, unknown> {
   const mapped = fromRow(row, serverLineFields);
   const storedCalc = mapped.glassCalc as NativeDoorLine['glassCalc'];
   const { tBarControl, interiorBottomGap, slabSupply, slabDrilling, framePreparation, slabPreparation, intakeReceipt, prepControl, labelDoorId, labelProductCode, labelSlabSku, labelIndividualDoorIds, sellingPrice: storedSellingPrice, ...geometry } = storedCalc ?? {};
@@ -61,9 +61,9 @@ function fromLineRow(row: unknown): Record<string, unknown> {
 function createHeaderPayload(input:JobHeaderInput,defaultSalesperson:string|null):Record<string,unknown>{
   const normalized=normalizeJobHeaderInput(input,defaultSalesperson);
   if(normalized.ok===false)throw new JobIntakeFailure('validation_failed',normalized.message,normalized.fieldErrors);
-  return mapFields({...normalized.value,lifecycleStage:input.lifecycleStage},headerFields,true);
+  return {...mapFields({...normalized.value,lifecycleStage:input.lifecycleStage},headerFields,true),...(typeof input.productionCalculatedHours==='number'?{production_model:{calculated:input.productionCalculatedHours}}:{})};
 }
-function headerPayload(input:JobHeaderInput):Record<string,unknown>{return mapFields(input,headerFields,true);}
+function headerPayload(input:JobHeaderInput):Record<string,unknown>{return {...mapFields(input,headerFields,true),...(input.productionModel?{production_model:input.productionModel}:{})};}
 function linePayload(input:DoorLineInput,index:number, priceUpdate = false):Record<string,unknown>{
   const lineId=typeof input.lineId==='string'?input.lineId:'';
   if(lineId&&!isUuid(lineId))throw new JobIntakeFailure('validation_failed',`Door line ${index+1}: A new door line must have a valid UUID identity.`,{[`lines.${index}.lineId`]:'A new door line must have a valid UUID identity.'});

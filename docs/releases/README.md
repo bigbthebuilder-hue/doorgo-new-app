@@ -38,3 +38,8 @@ Earlier release evidence remains in the existing release documents; this registe
 ### v1.1.0 resumed isolation
 
 Personal Apps isolated predecessor/prerequisites and synthetic fixtures installed; public data/metadata fingerprints unchanged. Candidate migrations not applied. Schema USAGE blocked by automatic approval review pending explicit authenticated/service_role grant approval. No new Preview. [Detailed evidence](2026-12-11-v110-hosted-isolation.md).
+
+
+### v1.1.0 isolated hosted candidate — owner-identity gate
+
+Schema USAGE approved/applied; isolated candidate migrations, hosted SQL suites, final synthetic recovery and real lock-timeout/atomic retry checks passed. Protected candidate alpha.1 and fallback READY on independent branches. Authenticated browser/fallback rehearsal awaits explicitly approved existing Test administrator authorization; automatic review rejected that real-identity change. [Evidence and exact remaining gates](2026-12-11-v110-hosted-isolation.md). Production/stable Test/VER-01 preserved.

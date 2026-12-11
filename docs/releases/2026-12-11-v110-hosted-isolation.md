@@ -70,3 +70,52 @@ Automatic approval review rejected GRANT USAGE ON SCHEMA dg_acceptance TO authen
 - Stage 1 remains incomplete at the explicitly blocked schema grant and API routing verification. Stage 2 compatible retained-schema fallback is NOT yet prepared/deployed/rehearsed. Stage 3 has not begun; no v1.1.0 Preview link or owner-acceptance readiness is claimed.
 - Sensitive Vercel variables cannot be read back through the connector; no sensitive key was printed, rotated or copied. Branch-scoped Personal Apps server configuration still requires a verified provisioning route before deployment. Do not inherit Commercial Apps credentials or repurpose the VER Preview branch to bypass configuration.
 - Resume from this schema/checkpoint, not from schema creation: obtain grant approval, complete API boundary checks and branch-specific configuration, establish compatible fallback, then candidate-only isolated migrations and established hosted acceptance. Keep Production/customer/Crown Isle holds.
+
+
+## R05 current continuation — grant verified, isolated candidate hosted, real-owner authorization blocked
+
+This section supersedes earlier pending-schema-grant and no-Preview statuses. Resumed exactly from 7f41b1a. No original candidate investigation or product decision was restarted.
+
+### Completed isolation and access controls
+- Owner explicitly approved schema USAGE for existing authenticated/service_role roles. Applied only that scoped grant; PUBLIC/anon remain denied. Table ACLs, function ACLs and RLS hash before/after grant identical: 8b8ecd0a6ec86a3642c9269892eb59f1. Real nonmember Auth identity denied own-profile/job-table/native-job RPC access; synthetic authorized editor allowed own-profile/RPC access. Final-schema nonmember denial also passed after candidate migration.
+- Added dg_acceptance to exposed schemas alongside unchanged public/graphql_public. Extra search path public/extensions and other Data API settings preserved. Anonymous acceptance request returned 401/42501; nonexistent acceptance schema returned 406/PGRST106, demonstrating no API public fallback.
+- Owner separately approved reusing the existing Personal Apps service-role credential only in the two new branch-scoped Vercel Preview secret variables. Correct project/role verified; no rotation. Existing Test/VER-01/Production variables not edited. Four branch-scoped nonsecret settings added per new branch. Credential appeared in the private browser accessibility trace during entry despite masking; acknowledged to owner. No key value is included in source, reports or downloadable evidence. Local client-build service-role JWT scan found zero occurrences.
+
+### Independent retained-schema fallback
+- Branch recovery/dg110-compatible-acceptance, source/runtime 98495443dccb51e6349b4bf225ca908d4faeafb5, tree 4267aaa3274a823ef69bb1774a839a4410bd6482. Exact fetched/local tree verified. Distinct v1.1.0-alpha.1-fallback identity and PWA. Accounting/routing/side-effect guards inherited from c958454/7f41b1a, no downgrade or schema deletion. Local production build and boundary verifier PASS.
+- Protected immutable fallback deployment dpl_9v7QKzfueiw8kdESTQD5Li2zkum4 is READY, Preview, source 9849544. Stable URL: https://doorgo-new-app-git-recovery-782cad-bigbthebuilder-hues-projects.vercel.app . Immutable URL: https://doorgo-new-gmowlw0yt-bigbthebuilder-hues-projects.vercel.app . Independent branch credentials verified as Personal Apps. No automatic Git deployment.
+- Browser shows distinct fallback synthetic-data banner and login. Authenticated adopted-record loading/mutation rehearsal is NOT verified. Existing v1.0.0/stable Test is NOT the fallback. Preserve current schema/identities/revisions/history; no destructive SQL rollback executed.
+
+### Isolated candidate migrations and hosted suite
+Applied only schema-remapped candidate SQL in dg_acceptance, preserving public tables/functions:
+1. 20261211202642_doorgo_v110_acceptance_prevent_completed_resurrection.
+2. 20261211202737_doorgo_v110_acceptance_managed_production_allocations.
+3. 20261211203056_doorgo_v110_acceptance_consolidated_production_hours.
+Scoped grant migration: 20261211201612_doorgo_v110_acceptance_schema_authenticated_access.
+
+- Hosted completed-save preservation/no-resurrection test PASS.
+- Managed suite PASS: split/partial/move/start/reopen, predecessor carry/checkpoint compatibility, integrity, permissions, failed adoption and synthetic Crown Isle recovery. Carry/checkpoint cases ran before the consolidated retirement migration, not as revived live workflows.
+- Consolidated suite PASS: signed adjustments/recalculation, confirmations, deferred-invariant atomic rollback, stale full saves, repeated saves, quotation/additional scheduling, completed protection, Shop Time revision guard and server-derived adoption-metadata retry behavior.
+- Synthetic Crown Isle recovery rerun against final consolidated schema PASS: one canonical outstanding 11-hour allocation, calculated 11/adjustment 0, stable canonical identity/date/order, retained experimental/completion audit, unchanged delivery/lines/prices. No actual Crown Isle UUID/customer record used.
+- Hosted connector sessions do not retain temporary helpers. Initial managed batch failed because pg_temp.save_completed_test was absent; verified zero plans/events from that failed batch, then reran with self-contained helpers and PASS. New offline prepare-hosted-suite.mjs preserves this adaptation and explicitly targets synthetic dg_acceptance; it does not execute migrations/tests or reset records.
+
+### Real PostgreSQL contention and retry evidence
+- Sequential stale allocation revision rejection and committed retry-identity behavior passed against real PostgreSQL.
+- Two connector requests did not produce observable pg_stat_activity overlap; do not call that an exact simultaneous-lock test. One competing fixture had previously lost its permission in denial tests and was rejected; no change was made to widen its grants.
+- Independent dashboard SQL session locked the synthetic native-job row. Concurrent allocation RPC from the connector hit its configured bounded lock timeout while locking that row. Verified zero receipt for the failed command and unchanged date: no partial move.
+- After holder released, retrying the same command committed exactly once; duplicate retry returned the same result, retained IDs/calculated hours/signed adjustment and one audit receipt. This proves real independent-session lock contention, rollback and idempotent retry. The observer's separate pg_stat_activity snapshot was empty; no unobserved wait graph is claimed.
+
+### Protected candidate Preview
+- Deployment dpl_EYun1tcWpvZ4XtUpbhf9Rkeq1cWf READY, Preview, source/runtime 7f41b1ad7034b4c57c0e7798dec06bdde757db17, version v1.1.0-alpha.1.
+- Stable URL: https://doorgo-new-app-git-feature-42b9e6-bigbthebuilder-hues-projects.vercel.app . Immutable URL: https://doorgo-new-60mwxerft-bigbthebuilder-hues-projects.vercel.app . Existing project SSO protection all_except_custom_domains retained. No stable Test/VER-01 alias replaced.
+- Browser verified correct distinct acceptance title/banner and sign-in page. Authenticated Calendar/Jobs/layout/drag/print/fallback operation remain unverified. This is not owner-ready acceptance or a release approval.
+
+### Genuine remaining blocker — automatic review rejected real-owner acceptance authorization
+The four established synthetic Auth profiles are authorized in dg_acceptance. Owner's existing stable-Test administrator is not among them. Exactly one existing nonfixture, active/setup-complete Test administrator was identified read-only; no email/password/Auth change.
+
+Proposed scoped migration would extend only the five dg_acceptance test-account allowlist constraints to that existing identity, create a synthetic-labeled acceptance profile and administration assignment there, and leave shared Auth/public permissions/other apps untouched. Automatic approval review rejected it because a real-identity access change was not explicitly authorized. The migration did not run; profiles remain exactly four, and no rejected-owner migration history entry exists. No workaround attempted. Explicit approval for this existing Test administrator's acceptance-only authorization is required before normal-credential authenticated browser/fallback rehearsal. Do not silently substitute/reset another account.
+
+### Final preservation and practical limits
+Public DoorGo table row/count fingerprints unchanged across all 43 public DoorGo tables. Public function/grant/trigger/index fingerprint remains 223d2b750a112e9be6b996bfce78380a. All acceptance tables have RLS enabled, no inspected function-body public reference, and zero unbalanced adopted plans. Production remains READY/Production/Current at 2715d5b; stable Test READY at 00683d8; VER-01 Preview READY at d754d57. Main and original candidate c06af27 untouched. Other applications not modified. No purchases, outbound email, credential rotation, production migration/release or customer/Crown Isle correction.
+
+Reuse passed builds/TypeScript/routing/domain evidence for unchanged source. New helper generator scoped lint/whitespace passed. Ending usage counters unavailable; do not infer allowance consumption. Resume after explicit owner-identity approval: authorize only that existing Test administrator in acceptance, complete authenticated candidate/fallback/browser suite and remaining practical checks, then stop for owner acceptance. Do not reapply migrations, recreate schema or rerun completed investigations.

@@ -9,6 +9,6 @@ assert.ok(!/new Resend|emails\.send/.test(readFileSync('lib/jobs/work-order-emai
 for(const file of ['client','server','proxy','trusted-read-server'])assert.ok(readFileSync('lib/supabase/'+file+'.ts','utf8').includes('acceptanceDatabaseOptions()'),file+' explicit isolated routing');
 assert.ok(readFileSync('lib/supabase/client.ts','utf8').startsWith("'use client';"));
 const m=JSON.parse(readFileSync('app/manifest.webmanifest','utf8'));
-assert.equal(m.id,'/doorgo-v110-acceptance');
+assert.equal(m.id,'/doorgo-v110-fallback');
 assert.equal(JSON.parse(readFileSync('vercel.json','utf8')).git.deploymentEnabled,false);
 console.log('PASS acceptance Auth/mail denial, all four client routing boundaries, client directive, separate PWA identity and automatic-deployment hold.');

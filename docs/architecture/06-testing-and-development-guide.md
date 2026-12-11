@@ -1,5 +1,9 @@
 # 06 — Testing and development guide
 
+## v1.1.0 acceptance isolation — December 11 continuation
+
+See [hosted isolation checkpoint](../releases/2026-12-11-v110-hosted-isolation.md). The exact prior local coexistence patch is retained unchanged. Scoped hosted catalog checks passed, but Data API configuration is inaccessible until dashboard sign-in. No acceptance schema, compatible fallback or v1.1.0 Preview exists. Public tables remain the stable Test lane; candidate migrations must never target them. No runtime behavior changed.
+
 ## DG-02 targeted verification
 
 `node scripts/verify-dg02-adapter.mjs` verifies the existing Save protocol/error handling. `scripts/verify-dg02-database.mjs` reuses the preserved synthetic Test catalog in disposable PGlite, adds production price protection, then applies DG-02 and verifies linked identity preservation, conflicts, permissions, revision/CAS rollback and completed appointment handling. No hosted credentials or connection are accepted. See [commands, results and remaining hosted acceptance](../releases/dg02-sales-order-renumbering.md).

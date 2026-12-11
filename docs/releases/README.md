@@ -28,3 +28,8 @@ Earlier release evidence remains in the existing release documents; this registe
 - 2026-12-10 — Consolidated production architecture candidate completed locally from recovered `4a367f3` and preserved `bf49c3f`/remote `0011a4e`. Signed hour model, atomic allocation integration, Shop Time revision protection, retry handling and checkpoint retirement are implemented. Deployment hold remains; browser/hosted acceptance is pending. [Final verification and acceptance gate](consolidated-production-candidate.md). This supersedes the pending decisions/integration statements in earlier entries.
 
 - 2026-12-11 — DG-01/DG-03 isolated hosted acceptance authorized but BLOCKED before migrations/deployment. Production remains `9609f68`; candidate `c958454`; established Test remains `00683d8`. No isolated database exists; Supabase branch provisioning requires Pro or above and returned only default-main registration metadata. Owner direction on an isolated project/eligible branching is required. [Detailed blocker report](dg01-dg03-hosted-acceptance-blocker.md). Production release hold remains.
+
+
+## v1.1.0 hosted-isolation continuation — 2026-12-11
+
+[Read-only hosted preflight and access prerequisite](2026-12-11-v110-hosted-isolation.md). Candidate runtime remains c958454; original checkpoint c06af27 preserved. Exact schema-isolation reproduction patch recovered. No hosted write or new application deployment. Production v1.0.0 remains 2715d5b. Continue after dashboard API-settings access is established; retained-schema fallback and hosted acceptance remain unverified.

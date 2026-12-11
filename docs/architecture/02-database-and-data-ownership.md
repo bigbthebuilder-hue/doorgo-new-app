@@ -1,5 +1,9 @@
 # 02 — Database and data ownership
 
+## v1.1.0 acceptance isolation — December 11 continuation
+
+See [hosted isolation checkpoint](../releases/2026-12-11-v110-hosted-isolation.md). The exact prior local coexistence patch is retained unchanged. Scoped hosted catalog checks passed, but Data API configuration is inaccessible until dashboard sign-in. No acceptance schema, compatible fallback or v1.1.0 Preview exists. Public tables remain the stable Test lane; candidate migrations must never target them. No runtime behavior changed.
+
 ## Calendar View visibility correction — prepared 2026-11-02
 
 Source base: `f9bbaa02019fe6a0bd2853e85423aa75b8934646` on `main`; the current approved shared-Calendar requirements supersede historical descriptions below. This is not hosted-state verification.

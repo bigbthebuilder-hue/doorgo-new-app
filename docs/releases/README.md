@@ -33,3 +33,8 @@ Earlier release evidence remains in the existing release documents; this registe
 ## v1.1.0 hosted-isolation continuation — 2026-12-11
 
 [Read-only hosted preflight and access prerequisite](2026-12-11-v110-hosted-isolation.md). Candidate runtime remains c958454; original checkpoint c06af27 preserved. Exact schema-isolation reproduction patch recovered. No hosted write or new application deployment. Production v1.0.0 remains 2715d5b. Continue after dashboard API-settings access is established; retained-schema fallback and hosted acceptance remain unverified.
+
+
+### v1.1.0 resumed isolation
+
+Personal Apps isolated predecessor/prerequisites and synthetic fixtures installed; public data/metadata fingerprints unchanged. Candidate migrations not applied. Schema USAGE blocked by automatic approval review pending explicit authenticated/service_role grant approval. No new Preview. [Detailed evidence](2026-12-11-v110-hosted-isolation.md).

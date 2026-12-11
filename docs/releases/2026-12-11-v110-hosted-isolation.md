@@ -42,3 +42,31 @@ Starting owner-reported allowance: five-hour 99%, weekly 49%, credits 0. Ending 
 ## Resumed after dashboard sign-in
 
 Dashboard configuration verified: public and graphql_public exposed; literature_private not exposed; extra search path public/extensions; automatic new-table exposure enabled. No API setting changed during inspection. Dedicated acceptance routing/side-effect guards and reproducible schema preparation are now implemented locally. TypeScript, routing contracts, scoped lint and production build passed. Public-table row/count fingerprints captured before provisioning. Schema provisioning/API grant checks, fallback, candidate migrations and hosted tests remain next.
+
+
+## R05 resumed — isolated predecessor provisioned; schema grant awaiting approval
+
+Supersedes the earlier dashboard sign-in blocker. Owner returned control after successful Supabase dashboard sign-in. The current API exposes public and graphql_public, not literature_private; extra search path is public/extensions. Automatic new-table exposure is enabled. None of these settings was changed.
+
+### Implementation and preservation
+- Dedicated acceptance clients now require the acceptance marker, pin Personal Apps URL, explicitly select dg_acceptance and use a separate Auth cookie. Production, stable Test and missing/mismatched configuration fail closed. No client public fallback exists.
+- This acceptance branch disables shared account administration/password mutations and outbound work-order email. Normal login/logout and candidate accounting remain. It adds the approved version navigation with v1.1.0-alpha.1, a synthetic-data banner and distinct PWA identity. No Preview has been deployed.
+- Runtime preparation remotely preserved at 17481a22c91eca6070543462287b3ed1240df7fd, tree 62c0c8dd344e009dd01c1d4e809396adecf08791, exact local/remote equality verified. Original candidate c06af27/runtime c958454 remains unchanged. A later checkpoint records the additional PWA identity/boundary verifier and these findings.
+- Reproducible offline preparation: scripts/acceptance/prepare-isolated-storage.mjs derives the exact SHA-256-verified c31fa77 synthetic baseline using the already-passing schema remapping and known prerequisite sequence. Generated SQL remains in an ignored private directory; it is not a destructive production rollback package.
+
+### Authorized hosted work completed
+- Applied Personal Apps migration 20261211194054_doorgo_v110_isolated_acceptance_predecessor and 20261211194113_doorgo_v110_isolated_acceptance_prerequisites. These create/prepare only dg_acceptance; they do not install any of the three candidate production-accounting migrations.
+- Seeded the established fictional job, capacity and four synthetic profiles using four existing Auth identities. No new Auth identity, password change or customer copy. The shared auth.users table was not mutated.
+- 43 acceptance tables, all RLS-enabled. Zero public-qualified acceptance function bodies; zero acceptance foreign keys/trigger functions/default expressions/type dependencies/function search paths pointing to public. Only external FK target auth.users; reviewed explicit external function dependencies auth.uid/extensions helpers. Catalog checks are scoped, not an exhaustive security certification.
+- Public row counts and content fingerprints for all 43 DoorGo tables exactly match the pre-provisioning capture. Public function/grant, trigger and index fingerprint remains 223d2b750a112e9be6b996bfce78380a. Other-app rows were not read/copied/mutated. No public operational object changed.
+- Schema USAGE remains denied to authenticated, service_role, anon and PUBLIC. An actual authenticated-role query was denied as intended. The schema has not been added to the exposed API list.
+
+### Automatic approval rejection — exact remaining gate
+Automatic approval review rejected GRANT USAGE ON SCHEMA dg_acceptance TO authenticated,service_role because the initial brief did not explicitly name these recipients and permissions. No grant executed and no migration-history entry exists for that rejected request. The attempted transaction would retain denial for PUBLIC/anon, require exactly the four synthetic profiles, reject public function references, and notify PostgREST to reload its schema cache. It does not grant table writes, broad function execution, role membership or access to public tables. An explicit approval question for these exact schema grants is pending. Do not retry or indirectly bypass the rejection without the requested approval.
+
+### Verification and remaining stages
+- TypeScript PASS; acceptance routing contract PASS for missing/wrong mode, wrong project and Production rejection; scoped lint PASS after correcting the browser client directive to remain first. Boundary verifier PASS for disabled Auth/mail mutation, all four client factories, separate PWA identity and Git automatic-deployment hold. Production build PASS before final PWA-only change; final build is recorded in the run report.
+- No local manufacturing/SQL-suite repetition: unchanged c958454 domain logic and prior two-schema results reused. No real PostgreSQL contention, stale-save/atomic/retry candidate suite or synthetic Crown Isle recovery has yet run on the hosted candidate, because candidate migrations have not been applied.
+- Stage 1 remains incomplete at the explicitly blocked schema grant and API routing verification. Stage 2 compatible retained-schema fallback is NOT yet prepared/deployed/rehearsed. Stage 3 has not begun; no v1.1.0 Preview link or owner-acceptance readiness is claimed.
+- Sensitive Vercel variables cannot be read back through the connector; no sensitive key was printed, rotated or copied. Branch-scoped Personal Apps server configuration still requires a verified provisioning route before deployment. Do not inherit Commercial Apps credentials or repurpose the VER Preview branch to bypass configuration.
+- Resume from this schema/checkpoint, not from schema creation: obtain grant approval, complete API boundary checks and branch-specific configuration, establish compatible fallback, then candidate-only isolated migrations and established hosted acceptance. Keep Production/customer/Crown Isle holds.

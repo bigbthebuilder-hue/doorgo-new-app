@@ -7,3 +7,8 @@ Keep the exact immutable protected fallback deployment and branch-scoped Persona
 Activation: use the retained protected fallback deployment while retaining dg_acceptance and all its records. Never run destructive schema rollback, recreate jobs/allocations, remove history or point at public. Preserve the candidate Preview independently. Changes made through the fallback must still use the consolidated revision-protected commands and calculator. Once fallback changes records, resume the candidate against current revisions, never replay old requests blindly.
 
 Current status: SOURCE PREPARED ONLY. Hosted deployment, adopted-record rehearsal and owner readiness are pending; no success claimed. Stage 3 remains gated on demonstrated isolation/fallback prerequisites.
+
+
+## Hosted continuation
+
+Immutable runtime/source 98495443dccb51e6349b4bf225ca908d4faeafb5 reached READY as protected Preview dpl_9v7QKzfueiw8kdESTQD5Li2zkum4. Stable branch URL https://doorgo-new-app-git-recovery-782cad-bigbthebuilder-hues-projects.vercel.app . Preview-only Personal Apps settings and approved existing service credential installed. Final retained candidate schema/adopted synthetic data are now present in dg_acceptance; no destructive rollback. Browser fallback banner/login PASS. Authenticated data/mutation rehearsal remains UNVERIFIED because real-owner acceptance authorization was rejected by automatic review; explicit approval is pending. This supersedes SOURCE PREPARED ONLY, not the remaining rehearsal requirement.

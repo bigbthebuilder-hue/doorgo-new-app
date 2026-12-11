@@ -1,0 +1,30 @@
+diff --git a/scripts/verify-production-allocations.mjs b/scripts/verify-production-allocations.mjs
+index 73665ad..c91d761 100644
+--- a/scripts/verify-production-allocations.mjs
++++ b/scripts/verify-production-allocations.mjs
+@@ -8,11 +8,18 @@ const modulePath=process.env.DOORGO_LOCAL_PGLITE_MODULE;
+ assert.ok(modulePath?.startsWith('/'),'Set DOORGO_LOCAL_PGLITE_MODULE to an installed local PGlite module');
+ const {PGlite}=await import(pathToFileURL(modulePath).href);
+ const db=new PGlite();
++// Disposable storage-isolation probe; never accepts hosted credentials.
++await db.exec("CREATE SCHEMA dg_acceptance; CREATE TABLE public.isolation_sentinel(value text); INSERT INTO public.isolation_sentinel VALUES('stable-test-unchanged'); SET search_path=dg_acceptance,public");
++const originalExec=db.exec.bind(db), originalQuery=db.query.bind(db);
++const remap=text=>text.replace(/\bpublic(?=\.)/g,'dg_acceptance').replace(/'public'/g,"'dg_acceptance'").replace(/search_path=pg_catalog, public, extensions/g,'search_path=pg_catalog, dg_acceptance, extensions').replace(/IN SCHEMA public\b/g,'IN SCHEMA dg_acceptance');
++db.exec=(text,...args)=>originalExec(remap(text),...args);
++db.query=(text,...args)=>originalQuery(remap(text),...args);
++
+ const fixture=path=>execFileSync('git',['show',`c31fa773d3f12c58833fea4dab4cdf0767cf1191:${path}`],{encoding:'utf8',maxBuffer:8e6});
+ const sql=file=>fixture('supabase/development/'+file);
+ const one=async(text,args=[])=>Object.values((await db.query(text,args)).rows[0])[0];
+ try {
+- await db.exec(`CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE service_role BYPASSRLS;
++ await db.exec(`CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE service_role BYPASSRLS; GRANT USAGE ON SCHEMA dg_acceptance TO authenticated,service_role;
+  CREATE SCHEMA auth;CREATE SCHEMA extensions;CREATE TABLE auth.users(id uuid PRIMARY KEY,email text);
+  CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+  CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$SELECT current_user::text$$;
+@@ -103,4 +110,4 @@ COMMIT;
+   console.log('Consolidated schema, signed Job/Calendar adjustments, confirmation, repeat save, quotation, additional scheduling, balanced rollback and schema retention checks passed locally.');
+  }
+  console.log('PASS DG01/DG03 managed split/partial/move/start/reopen, carry receipts, estimate/manual reconciliation, permission and synthetic recovery tests; DG03 local save guard: completed production not recreated, IDs/hours/completion preserved, linked delivery and DG02/price contracts preserved. No hosted writes.');
+-} catch(error){console.error('ALLOCATION LOCAL DB CHECK FAILED:',error.message,error.where??'');process.exitCode=1;}finally{await db.close();}
++} catch(error){console.error('ALLOCATION LOCAL DB CHECK FAILED:',error.message,error.where??'');process.exitCode=1;}finally{assert.deepEqual((await originalQuery('SELECT value FROM public.isolation_sentinel')).rows,[{value:'stable-test-unchanged'}]); console.log('ISOLATION SENTINEL VERIFIED: public unchanged; suite status reported separately'); await db.close();}

@@ -326,3 +326,5 @@ The archived production-client probe reproduces old JSON loss without network ac
 ## DG-04 / DG-05 Shop Time candidate
 
 DG-04/05 targeted verification: node scripts/verify-door-entry-consolidation.mjs; DOORGO_LOCAL_PGLITE_MODULE=<installed PGlite module> node scripts/verify-dg04-dg05-database.mjs; npx tsc --noEmit; npm run build -- --webpack. Actual breakdown component test: playwright-desktop-shell.config.ts shop-time-allowances.spec.tsx (local browser unavailable). See ../releases/dg04-dg05-shop-time.md for compatibility and acceptance limits.
+
+R03 continuation: supported cloud Chrome is available; protected VER Preview is READY but authenticated acceptance is blocked on rejected sign-in. Separate-schema SQL feasibility passed locally, including unchanged public sentinel; hosted routing/isolation and compatible fallback remain unverified. See the R03 section in [controlled packages](../releases/2026-12-11-controlled-packages.md) and its disposable reproduction patch.

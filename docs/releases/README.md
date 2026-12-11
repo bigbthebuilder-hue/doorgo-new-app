@@ -24,3 +24,8 @@ Earlier release evidence remains in the existing release documents; this registe
 - 2026-12-11 R03 — DG-06 owner-closed; VER remotely checkpointed and protected Preview READY, authenticated acceptance pending sign-in. Local DG schema-isolation probe passed; hosted isolation/rollback gate remains. [Evidence](2026-12-11-controlled-packages.md).
 
 - R03 continuation — corrected rc.4 desktop version placement verified after owner sign-in. Full synthetic predecessor/candidate schema coexistence probe passed locally. Owner phone/Preview-PWA, hosted isolation and compatible fallback remain pending.
+
+### Owner acceptance — physical phone, December 11
+Owner clarified that the supplied narrow-layout screenshot was taken from the phone session and captured via desktop. Owner then explicitly confirmed that the menu opens/closes and “it all works well.” Physical-phone version readability and hamburger-menu behavior for v1.0.0-rc.4 are therefore PASSED by owner acceptance. This supersedes the earlier phone-pending status and the initial interpretation of the screenshot as desktop-only evidence. Installed-Preview-PWA mode was not separately confirmed; retain that one acceptance item as UNVERIFIED. Desktop verification remains passed. DG-06 remains owner-closed. DG hosted isolation/routing and compatible retained-schema rollback remain unverified; no DG hosted migration/write or production release is authorized by this acceptance.
+
+Documentation-only update: no runtime, database, deployment, account, customer-record or other-app change. Prior checks reused; whitespace checked for these records. Usage allowance/credit counters unavailable; no purchased credits or new Preview build.

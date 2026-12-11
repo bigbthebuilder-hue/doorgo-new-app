@@ -22,3 +22,5 @@ Earlier release evidence remains in the existing release documents; this registe
 - 2026-12-10 — DG-04/05 RELEASED independently from eb151dc as 4258f21. Reviewed compatible extension installed in Commercial Apps; all prior rates/records/security and Test environment preserved. New height default 5 minutes verified read-only. Ready / Production / Current and smoke checks passed. [Production evidence and rollback](dg04-dg05-production.md).
 
 - 2026-12-11 R03 — DG-06 owner-closed; VER remotely checkpointed and protected Preview READY, authenticated acceptance pending sign-in. Local DG schema-isolation probe passed; hosted isolation/rollback gate remains. [Evidence](2026-12-11-controlled-packages.md).
+
+- R03 continuation — corrected rc.4 desktop version placement verified after owner sign-in. Full synthetic predecessor/candidate schema coexistence probe passed locally. Owner phone/Preview-PWA, hosted isolation and compatible fallback remain pending.

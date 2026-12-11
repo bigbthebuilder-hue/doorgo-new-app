@@ -1,5 +1,5 @@
 diff --git a/scripts/verify-production-allocations.mjs b/scripts/verify-production-allocations.mjs
-index 73665ad..c91d761 100644
+index 73665ad..6f9eeca 100644
 --- a/scripts/verify-production-allocations.mjs
 +++ b/scripts/verify-production-allocations.mjs
 @@ -8,11 +8,18 @@ const modulePath=process.env.DOORGO_LOCAL_PGLITE_MODULE;
@@ -22,9 +22,37 @@ index 73665ad..c91d761 100644
   CREATE SCHEMA auth;CREATE SCHEMA extensions;CREATE TABLE auth.users(id uuid PRIMARY KEY,email text);
   CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
   CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$SELECT current_user::text$$;
-@@ -103,4 +110,4 @@ COMMIT;
+@@ -35,6 +42,24 @@ try {
+  const rollbackFunctions=(await db.query("SELECT pg_get_functiondef(oid) AS definition FROM pg_proc WHERE oid IN('public.sync_native_job_calendar_obligations()'::regprocedure,'public.sync_native_job_shop_date_to_production()'::regprocedure,'public.dg_preserve_completed_job_shop_hours()'::regprocedure,'public.dg_job_production_is_complete(uuid)'::regprocedure) ORDER BY oid::regprocedure::text")).rows;
+  const rollbackIndex=await one("SELECT pg_get_indexdef('public.dg_production_one_current_linked_job_idx'::regclass)");
+  const before=await watched();
++ // Install the unchanged synthetic predecessor into public alongside acceptance.
++ await originalExec('SET search_path=public,extensions');
++ await originalExec(sql('baseline.sql'));
++ for(const f of JSON.parse(sql('source-catalog.json')).functions)await originalExec(f.definition);
++ await originalExec(sql('fixtures.sql'));
++ for(const name of ['20261129000000_atomic_native_job_labels.sql','20261204000000_shop_time_rates.sql','20261204030000_slab_only_shop_time_rates.sql','20261204040000_parse_completed_shop_hours_booking_dates.sql','20261204050000_configure_sales_roster_location_aliases.sql','20261204060000_share_shop_time_across_roster_alias.sql','20261210000000_eight_foot_shop_time.sql','20261207000000_protect_optional_selling_prices.sql','20261208000000_atomic_sales_order_renumbering.sql'])await originalExec(readFileSync('supabase/migrations/'+name,'utf8'));
++ const stableFingerprint=async()=>{
++  const priorPath=(await originalQuery("SELECT current_setting('search_path') AS path")).rows[0].path;
++  await originalExec("SET search_path=pg_catalog");
++  const objects=(await originalQuery("SELECT 'function' AS kind,oid::text AS identity,pg_get_functiondef(oid) AS definition,proacl::text AS grants FROM pg_proc WHERE pronamespace='public'::regnamespace UNION ALL SELECT 'trigger',oid::text,pg_get_triggerdef(oid),NULL FROM pg_trigger WHERE tgrelid IN (SELECT oid FROM pg_class WHERE relnamespace='public'::regnamespace) AND NOT tgisinternal UNION ALL SELECT 'index',indexrelid::text,pg_get_indexdef(indexrelid),NULL FROM pg_index WHERE indrelid IN (SELECT oid FROM pg_class WHERE relnamespace='public'::regnamespace) ORDER BY kind,identity")).rows;
++  const tables=(await originalQuery("SELECT relname,relrowsecurity,relacl::text AS grants FROM pg_class WHERE relnamespace='public'::regnamespace AND relkind='r' ORDER BY relname")).rows;
++  const data=[];
++  for(const table of tables)data.push({table:table.relname,rows:(await originalQuery('SELECT to_jsonb(t) AS value FROM public."'+table.relname+'" t ORDER BY to_jsonb(t)::text')).rows});
++  await originalQuery("SELECT set_config('search_path',$1,false)",[priorPath]);
++  return {objects,tables,data};
++ };
++ const stableBefore=await stableFingerprint();
++ await originalExec('SET search_path=dg_acceptance,public');
+  await db.exec(readFileSync('supabase/migrations/20261210010000_prevent_completed_production_resurrection.sql','utf8'));
+  for(const f of await watched()){const old=before.find(x=>x.name===f.name);assert.equal(f.acl,old.acl);if(!f.name.startsWith('sync_native_job_calendar_obligations'))assert.equal(f.definition,old.definition);}
+  await db.exec(readFileSync('tests/production-allocations/completed-save.sql','utf8'));
+@@ -102,5 +127,7 @@ COMMIT;
+   await assert.rejects(()=>db.exec(down),/rollback_requires_schema_retention/);await db.exec('ROLLBACK');
    console.log('Consolidated schema, signed Job/Calendar adjustments, confirmation, repeat save, quotation, additional scheduling, balanced rollback and schema retention checks passed locally.');
   }
++ assert.deepEqual(await stableFingerprint(),stableBefore,'Full public predecessor data/routines/grants/triggers/indexes remain unchanged');
++ console.log('TWO-LANE ISOLATION PASS: complete public predecessor unchanged alongside candidate schema');
   console.log('PASS DG01/DG03 managed split/partial/move/start/reopen, carry receipts, estimate/manual reconciliation, permission and synthetic recovery tests; DG03 local save guard: completed production not recreated, IDs/hours/completion preserved, linked delivery and DG02/price contracts preserved. No hosted writes.');
 -} catch(error){console.error('ALLOCATION LOCAL DB CHECK FAILED:',error.message,error.where??'');process.exitCode=1;}finally{await db.close();}
 +} catch(error){console.error('ALLOCATION LOCAL DB CHECK FAILED:',error.message,error.where??'');process.exitCode=1;}finally{assert.deepEqual((await originalQuery('SELECT value FROM public.isolation_sentinel')).rows,[{value:'stable-test-unchanged'}]); console.log('ISOLATION SENTINEL VERIFIED: public unchanged; suite status reported separately'); await db.close();}

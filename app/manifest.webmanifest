@@ -1,7 +1,7 @@
 {
-  "id": "/doorgo-v110-acceptance",
-  "name": "DoorGo Architecture Acceptance",
-  "short_name": "DG Accept",
+  "id": "/",
+  "name": "DoorGo",
+  "short_name": "DoorGo",
   "description": "Door Shop Operations",
   "start_url": "/",
   "scope": "/",

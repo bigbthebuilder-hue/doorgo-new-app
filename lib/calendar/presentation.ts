@@ -156,7 +156,7 @@ export function calendarCardText(card:ProductionBoardCard):string {
   if(card.recordKind==='staff_away')return [identity.primary,'Away',card.staffAwayMode==='partial'?'Partial':null].filter(Boolean).join(' · ');
   if(card.recordKind==='capacity_exception')return [identity.primary,card.capacityExceptionCapacity===0?'Closed':`${card.capacityExceptionCapacity??0}h`].join(' · ');
   if(card.recordKind!=='calendar_item') {
-    if(card.allocation?.managed)return [`${card.shopHours??0}/${card.allocation.totalHours}h`,identity.primary,identity.salesOrder,card.allocation.startedAt?'Started':null].filter(Boolean).join(' · ');
+    if((card.allocation?.managed && (card.allocation.allocationCount??2)>1))return [`${card.shopHours??0}/${card.allocation.totalHours}h`,identity.primary,identity.salesOrder,card.allocation.startedAt?'Started':null].filter(Boolean).join(' · ');
     // Calendar creation stores the entered name directly in title. Imported titles
     // have no such guarantee and must remain opaque when Job enrichment is absent.
     const nativeName = card.source === 'DoorGo Calendar' && card.sourceSystem === 'doorgo_native';
@@ -200,7 +200,7 @@ export function calendarProductionCardText(card: Pick<
   ProductionBoardCard,
   'customer' | 'jobId' | 'nativeSalesOrder' | 'shopHours' | 'shopHoursKnown' | 'title' | 'allocation'
 >): string {
-  const hours = card.shopHoursKnown ? (card.allocation?.managed ? `${card.shopHours??0}/${card.allocation.totalHours}h` : formatHours(card.shopHours ?? 0)) : '◷';
+  const hours = card.shopHoursKnown ? ((card.allocation?.managed && (card.allocation.allocationCount??2)>1) ? `${card.shopHours??0}/${card.allocation.totalHours}h` : formatHours(card.shopHours ?? 0)) : '◷';
   const customer = card.customer?.trim() || card.title?.trim() || 'Untitled';
   const salesOrder = card.nativeSalesOrder?.trim() || card.jobId?.trim();
   return [hours,customer,salesOrder&&!identityContains(customer,salesOrder)?salesOrder:null].filter(Boolean).join(' · ');

@@ -162,7 +162,7 @@ export async function loadProductionBoardReadOnly(params: {
       const completedHours=Math.round(siblings.filter(b=>b.completed_at||b.legacy_assumed_completed).reduce((n,b)=>n+Number(b.shop_hours??0),0)*100)/100;
       const outstandingHours=Math.round(siblings.filter(b=>!b.completed_at&&!b.legacy_assumed_completed).reduce((n,b)=>n+Number(b.shop_hours??0),0)*100)/100;
       const totalHours=Number(job.shop_hours??0);
-      row.allocation={calculatedHours:job.production_calculated_hours===null?null:Number(job.production_calculated_hours),manualAdjustment:job.production_adjustment===null?null:Number(job.production_adjustment),managed:Boolean(plan),planRevision:Number(plan?.revision??0),jobRevision:Number(job.revision),totalHours,completedHours,outstandingHours,differenceHours:Math.round((totalHours-completedHours-outstandingHours)*100)/100,startedAt:plan?.started_at??null};
+      row.allocation={calculatedHours:job.production_calculated_hours===null?null:Number(job.production_calculated_hours),manualAdjustment:job.production_adjustment===null?null:Number(job.production_adjustment),managed:Boolean(plan),allocationCount:siblings.length,planRevision:Number(plan?.revision??0),jobRevision:Number(job.revision),totalHours,completedHours,outstandingHours,differenceHours:Math.round((totalHours-completedHours-outstandingHours)*100)/100,startedAt:plan?.started_at??null};
     }
   }
   const productionBoard=normalizeProductionBoard(bookingRows, jobRows, capacityRows, {

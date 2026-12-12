@@ -2,6 +2,7 @@
 import {useState,useRef,useCallback} from 'react';
 import type {ProductionBoardCard} from '@/lib/production-board/types';
 import {changeProductionAllocation,loadProductionAllocationAvailability,type AllocationRequest} from '@/lib/production-bookings/allocation-actions';
+import {CombineProductionAllocations} from './CombineProductionAllocations';
 import {ManualHoursIndicator} from './ManualHoursIndicator';
 import {DateOnlyPicker} from '../jobs/DateOnlyPicker';
 const createSecureCommandId=()=>crypto.randomUUID();
@@ -20,6 +21,7 @@ export function ProductionAllocationControls({card,onChanged,onOperationChange}:
   setPending(false);if(!result.ok){setError(result.message);return;}
   setOperation(null);onOperationChange?.(false);command.current='';onChanged([...new Set([card.productionDate,date].filter((v):v is string=>Boolean(v)))]);
  };
+ if(operation==='combine')return <section className="production-controls"><CombineProductionAllocations card={card} onCancel={()=>{setOperation(null);onOperationChange?.(false);}} onChanged={dates=>{setOperation(null);onOperationChange?.(false);onChanged(dates);}}/></section>;
  const numeric=Number(hours);const needsHours=operation&&['split','partial','edit','add'].includes(operation);
  const valid=!needsHours||(hours.trim()!==''&&Number.isFinite(numeric)&&numeric>0&&Math.abs(numeric*100-Math.round(numeric*100))<1e-6&&(!['split','partial'].includes(operation!)||numeric<Number(card.shopHours)));
  return <section className="production-controls" aria-label="Production allocations">
@@ -27,15 +29,17 @@ export function ProductionAllocationControls({card,onChanged,onOperationChange}:
   <ManualHoursIndicator calculated={meta.calculatedHours} adjustment={meta.manualAdjustment}/>
   {!operation?<div className="calendar-note-actions">
    {!meta.startedAt?<button type="button" disabled={pending||card.locked} onClick={()=>{begin('start');void run('start');}}>Mark started</button>:null}
-   {!card.completedAt?<><button type="button" disabled={pending||card.locked} onClick={()=>begin('split')}>Split</button><button type="button" disabled={pending||card.locked||!card.productionDate} onClick={()=>begin('partial')}>Partial complete</button><button type="button" disabled={pending||card.locked||!card.productionDate} onClick={()=>{begin('complete');void run('complete');}}>Complete</button><button type="button" disabled={pending||card.locked} onClick={()=>begin('edit')}>Edit allocation</button></>:<button type="button" disabled={pending||card.locked} onClick={()=>begin('reopen')}>Reopen</button>}
+   {meta.startedAt&&meta.completedHours===0?<button type="button" disabled={pending||card.locked} onClick={()=>begin('unstart')}>Mark not started</button>:null}
+   {!card.completedAt?<><button type="button" disabled={pending||card.locked} onClick={()=>begin('combine')}>Combine</button><button type="button" disabled={pending||card.locked} onClick={()=>begin('split')}>Split</button><button type="button" disabled={pending||card.locked||!card.productionDate} onClick={()=>begin('partial')}>Partial complete</button><button type="button" disabled={pending||card.locked||!card.productionDate} onClick={()=>{begin('complete');void run('complete');}}>Complete</button><button type="button" disabled={pending||card.locked} onClick={()=>begin('edit')}>Edit allocation</button></>:<button type="button" disabled={pending||card.locked} onClick={()=>begin('reopen')}>Reopen</button>}
    {card.completedAt?<button type="button" disabled={pending||card.locked} onClick={()=>begin('add')}>Add production hours</button>:null}
   </div>:<form onSubmit={event=>{event.preventDefault();if(valid)void run(operation);}}>
-   <h3>{({split:'Split production',partial:'Partially complete production',edit:'Edit allocation',reopen:'Reopen allocation',add:'Add production hours',start:'Mark started',complete:'Complete allocation',move:'Move allocation',retire:'Remove allocation'})[operation]}</h3>
+   <h3>{({unstart:'Mark not started',split:'Split production',partial:'Partially complete production',edit:'Edit allocation',reopen:'Reopen allocation',add:'Add production hours',start:'Mark started',complete:'Complete allocation',move:'Move allocation',retire:'Remove allocation'})[operation]}</h3>
    {['split','partial','edit','add'].includes(operation)?<>
     <label>{operation==='partial'?'Hours completed':operation==='split'?'Hours to keep on the original item':'Allocation hours'}<input autoFocus type="number" min="0.01" step="0.01" value={hours} onChange={e=>{setHours(e.target.value);}} required disabled={pending}/></label>
     <label>{['split','partial'].includes(operation)?'Remaining work date':'Production date'}<DateOnlyPicker ariaLabel="Allocation date" id={`allocation-date-${card.bookingId}`} value={date} onChange={value=>{setDate(value);}} disabled={pending} capacity={{estimatedHours:Number(hours)||null,internalJobId:card.internalJobId,loadAvailability:availability}}/></label>
     <small>A blank date keeps outstanding work in Needs Attention. Other allocations are unchanged.</small>
    </>:null}
+   {operation==='unstart'?<p>Clear Started for this job? All production must be outstanding. Allocations stay separate.</p>:null}
    {operation==='reopen'?<p>Return this allocation to outstanding production? Completed history is preserved.</p>:null}
    {error==='Confirm scheduling on the closed day.'?<label><input type="checkbox" checked={closed} onChange={e=>setClosed(e.target.checked)}/>Schedule on this closed day</label>:null}
    {operation==='edit'?<p>Total {meta.totalHours} → {Math.round((meta.totalHours+Number(hours)-Number(card.shopHours))*100)/100}h · Completed {meta.completedHours}h unchanged</p>:null}

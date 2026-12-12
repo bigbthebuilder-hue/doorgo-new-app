@@ -91,6 +91,7 @@
   .app-shell-brand { display: flex; flex: none; align-items: center; gap: .5rem; border-radius: var(--app-radius-md); background: var(--app-color-toolbar); padding: .2rem; box-shadow: 0 1px 3px rgb(0 0 0 / .18); }
   .app-shell-brand-mark { display: block; width: 2.4rem; height: 2.4rem; }
   .app-shell-nav { display: flex; min-width: 0; flex: 1; gap: .25rem; overflow-x: auto; }
+  .app-shell-version { flex: none; align-self: center; padding: .35rem 0; color: var(--app-color-border); font-size: .6rem; line-height: 1.2; font-weight: 400; white-space: nowrap; }
   .app-shell-nav-link { display: flex; min-width: 2.5rem; min-height: 2.5rem; flex: none; align-items: center; justify-content: center; gap: .4rem; border-radius: .5rem; color: var(--app-color-border); }
   .app-shell-nav-link:hover { background: var(--app-color-nav-hover); color: white; }
   .app-shell-nav-link[data-prominent] { background: var(--app-color-primary); color: white; font-weight: 700; }

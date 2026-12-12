@@ -130,3 +130,9 @@ assert.deepEqual(calendarMonthSegments(['2026-08-31', '2026-09-01', '2026-09-02'
 ]);
 
 console.log('Calendar presentation tests passed');
+
+const restored=card('TEST');
+restored.allocation={managed:true,allocationCount:1,planRevision:4,jobRevision:3,totalHours:4,completedHours:0,outstandingHours:4,differenceHours:0,startedAt:null};
+assert.ok(!calendarCardText(restored).includes('4/4h'),'Restored single allocation uses ordinary hours');
+restored.allocation.allocationCount=2;
+assert.ok(calendarCardText(restored).includes('4/4h'),'Multiple allocations retain divided hours');

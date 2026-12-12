@@ -50,3 +50,15 @@ test('hours below completed work are blocked with a readable message',async({mou
  await expect(view.getByRole('alert')).toHaveText('The total cannot be below completed production.');
  await expect(view.getByRole('button',{name:'Apply and save'})).toBeDisabled();
 });
+
+test('Combine auto-selects the sole receiver and previews both dates before submitting exact revisions',async({mount})=>{
+ const view=await mount(<ProductionAllocationsHarness/>);
+ await view.getByRole('button',{name:'Combine',exact:true}).click();
+ await expect(view.getByRole('combobox')).toHaveValue('TEST-receiver');
+ await expect(view.getByText('2026-12-08: 7 → 3 / 10h')).toBeVisible();
+ await expect(view.getByText('2026-12-09: 10 → 14 / 12h · Over capacity')).toBeVisible();
+ await view.getByRole('button',{name:'Combine',exact:true}).click();
+ const requests=JSON.parse(await view.getByTestId('allocation-requests').textContent()||'[]');
+ expect(requests.at(-1)).toMatchObject({operation:'combine',expectedRevision:2,input:{jobRevision:3,bookingId:'TEST-allocation',destinationId:'TEST-receiver',destinationUpdatedAt:'2026-12-10T15:00:00Z'}});
+ expect(requests.at(-1).input.hours).toBeUndefined();
+});

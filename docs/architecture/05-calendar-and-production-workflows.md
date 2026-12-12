@@ -83,7 +83,7 @@ Verify with `node scripts/verify-shop-date-capacity.mjs` and `npx playwright tes
 
 [Board flow](../../lib/production-board/normalize.ts) distinguishes:
 
-- **Day workload:** scheduled known shop hours versus available hours; missing hours/capacity prevent a complete comparison.
+- **Day capacity consumed (v1.1.1):** all scheduled known production allocation hours, completed plus outstanding, consume capacity on their assigned date exactly once. Explicit and legacy-assumed completion retain that load; partial completion and same-date reopen do not release capacity. Moving outstanding work transfers only its allocation hours. Missing hours on either completed or outstanding production prevent a complete comparison. Calendar and Production use the shared normalizer; destination move preview includes both completion states. Delivery/pickup items merge after normalization and consume no manufacturing capacity. Effective staff/Away/closure/exception capacity remains unchanged.
 - **Carry flow:** authoritative opening carry plus planned starts, less capacity; ending carry/open capacity are clamped at zero. Confirmed checkpoints override calculated opening carry and restore authority after unresolved upstream data.
 - **Closed/unknown dates:** closures and implicit weekends without capacity supply zero flow capacity; missing weekday capacity is not automatically zero. [Date utilities](../../lib/production-board/date-utils.ts) and [baseline constants](../../lib/production-board/flow-constants.ts) define date-only/Vancouver and historical baseline behavior.
 
@@ -196,3 +196,11 @@ See [runtime, ownership and transition](../production-allocations/CONSOLIDATED-T
 
 ## Final accepted v1.1.0 correction package
 Owner phone-tested core allocation/hour behavior. Final controls use compact DoorGo styling, visual-viewport-aware dialogs, scrollable date selectors, hidden unrelated actions during confirmation and invalid-submit guards. Single outstanding allocation is implicit. Manual Shop Hours retains empty draft until commit validation. Work-order Calendar navigation uses a full route load; Job navigation retained. Reopening needs no typed reason: backend writes automatic audit description while preserving actor/time/transitions. Targeted component tests exercise390/768/1365px and reduced viewport; existing SQL/concurrency/isolation evidence reused. Physical printer acceptance remains outstanding.
+
+## v1.1.2 allocation reversibility candidate (2026-12-12)
+
+Combine transfers all hours of one outstanding production allocation to another eligible outstanding allocation of the same job. A sole receiver is selected automatically; multiple receivers require selection. Receiver identity/date/order, effective/calculated hours, signed adjustment, completed work and linked fulfillment remain unchanged. Source is soft-retired with the existing before/after command audit. The allocation RPC retains job/plan/booking locks, revision snapshots, command identity and retry receipts. `unstart` clears overall Started only when no active explicit/legacy-completed production remains; Reopen never clears Started or combines allocations.
+
+The existing hour-proposal capacity service now counts completed load, matching v1.1.1. Combine previews source/receiver hours and original/projected dated load; same-day deltas cancel, undated work has no dated load, overload is advisory and missing capacity is disclosed. No automatic rescheduling. Single-allocation Calendar presentation uses ordinary hours based on active sibling count, retaining managed accounting.
+
+Owner decision: linked production Delete/retire is protected even for the final allocation; whole-plan removal is deferred. Standalone whole-booking Delete retains its existing behavior. See [v1.1.2 register](../releases/2026-12-12-v112-allocation-reversibility.md). The new migration is a held candidate; production application requires separate approval.

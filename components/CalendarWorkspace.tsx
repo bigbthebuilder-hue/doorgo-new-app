@@ -767,6 +767,7 @@ function ProductionDetailPanel({ onAllocationChanged, onPrint, completionPending
     {!allocationOperation && card.internalJobId && canOpenJobs ? <div className="calendar-note-actions"><button type="button" onClick={() => onPrint('work-order')}>Print Work Order</button><button type="button" onClick={() => onPrint('labels')}>Print Labels</button></div> : null}
     {canAddBackorders&&card.internalJobId&&card.primarySalesOrder&&card.recordKind==='calendar_item'&&card.calendarItemType!=='note'?<button className="calendar-detail-job-link" onClick={()=>setAddingBackorder(true)} type="button">Add Backorder Delivery / Pickup</button>:null}
     {!allocationOperation&&deleteAllowed&&!noteCard&&!card.completedAt&&!(card.recordKind==='calendar_item'&&card.currentPortionId&&card.nativeSalesOrder&&card.primarySalesOrder&&card.nativeSalesOrder!==card.primarySalesOrder)?<button aria-busy={deleting||undefined} className="calendar-detail-delete" disabled={deleting} onClick={()=>void remove()} type="button">{deleting?'Deleting…':'Delete'}</button>:null}
+    {card.recordKind!=='calendar_item'&&orderError?<p role="alert">{orderError}</p>:null}
     {!allocationOperation&&deleteAllowed&&card.completedAt?<small>Reopen before deleting.</small>:null}
     {addingBackorder&&card.internalJobId&&card.primarySalesOrder?<AddBackorderDialog baseSalesOrder={card.primarySalesOrder} customer={card.customer||card.primarySalesOrder} linkedInternalJobId={card.internalJobId} onClose={()=>setAddingBackorder(false)} onCreated={onCardCreated}/>:null}
   </aside>;

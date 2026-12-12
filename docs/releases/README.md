@@ -48,3 +48,5 @@ Schema USAGE approved/applied; isolated candidate migrations, hosted SQL suites,
 ### v1.1.0 alpha.2 — practical acceptance ready
 
 Owner acceptance-only identity approved/applied. Authenticated candidate/fallback browser save rehearsal and synthetic saved PDF/label previews passed. Bounded metadata RPC retains native-table ACLs. Missing sales-roster predecessor prerequisite repaired only in acceptance and generator corrected. Public43 table fingerprints unchanged. Physical phone/PWA/printing and owner practical acceptance remain. Production hold continues. [Current evidence](2026-12-11-v110-hosted-isolation.md).
+## VER-01 v1.0.0 — authorized independent production release
+Resumed from f2e126d; owner confirms desktop, physical phone/menu and installed Preview PWA acceptance. Production baseline verified READY at 9609f68 / dpl_B7BdA8wZRM16tWLktg8q7VUWadtg. Release contains only version label/CSS/constant, focused component cases and documentation. Preview configuration, guards and schema experiments excluded. No migrations or customer writes. DG-01/DG-03 remain held. Final deployment evidence follows in the release record.

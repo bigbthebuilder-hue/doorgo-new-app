@@ -100,7 +100,7 @@ COMMIT;
   await db.exec('BEGIN');await db.exec(down.replace(/^.*?BEGIN;/s,'').replace(/COMMIT;\s*$/,''));await db.exec('ROLLBACK');
   await db.exec(readFileSync('tests/production-allocations/consolidated.sql','utf8'));
   await assert.rejects(()=>db.exec(down),/rollback_requires_schema_retention/);await db.exec('ROLLBACK');
-  if(process.env.DOORGO_VERIFY_REVERSIBILITY==='1'){await db.exec(readFileSync('supabase/migrations/20261212010000_production_allocation_reversibility.sql','utf8'));await db.exec(readFileSync('tests/production-allocations/reversibility.sql','utf8'));console.log('PASS v1.1.2 reversibility, protection, revision and retry scenarios.');}
+  if(process.env.DOORGO_VERIFY_REVERSIBILITY==='1'){await db.exec(readFileSync('supabase/migrations/20261212061658_optional_production_reopen_reason.sql','utf8'));await db.exec(readFileSync('supabase/migrations/20261212010000_production_allocation_reversibility.sql','utf8'));await db.exec(readFileSync('tests/production-allocations/reversibility.sql','utf8'));console.log('PASS v1.1.2 reversibility, protection, revision and retry scenarios.');}
   console.log('Consolidated schema, signed Job/Calendar adjustments, confirmation, repeat save, quotation, additional scheduling, balanced rollback and schema retention checks passed locally.');
  }
  console.log('PASS DG01/DG03 managed split/partial/move/start/reopen, carry receipts, estimate/manual reconciliation, permission and synthetic recovery tests; DG03 local save guard: completed production not recreated, IDs/hours/completion preserved, linked delivery and DG02/price contracts preserved. No hosted writes.');

@@ -61,4 +61,24 @@ BEGIN
  IF fulfillment IS DISTINCT FROM (SELECT jsonb_agg(to_jsonb(i) ORDER BY item_id) FROM public.dg_calendar_items i WHERE linked_internal_job_id=jid) THEN RAISE EXCEPTION 'Linked fulfillment changed';END IF;
  SET CONSTRAINTS ALL IMMEDIATE;
 END;$$;
+
+SET CONSTRAINTS ALL DEFERRED;
+-- Exercise a real linked Pickup through the unchanged native writer, independently of Delivery.
+DO $$DECLARE result jsonb; jid uuid; target text; child text; pickup jsonb; portions jsonb;
+BEGIN
+ result:=public.dg_create_native_job(extensions.gen_random_uuid(),'native',NULL,NULL,
+ '{"customer":"TEST v112 Pickup Preservation","lifecycle_stage":"Confirmed Job","shop_hours":6,"shop_hours_source":"Manual","production_model":{"calculated":5},"shop_date":"2027-01-19","fulfillment_plan":"Customer Pickup","customer_pickup_date":"2027-01-20"}',
+ '[{"line_id":"d0640000-0000-4000-8000-000000000112","line_index":1,"line_status":"Active","mode":"Interior","config":"D","width":"30","height":"80","qty":1,"door_type":"TEST Door"}]');
+ jid:=(result->'job'->>'internal_job_id')::uuid;
+ SELECT booking_id INTO target FROM public.dg_production_bookings WHERE linked_internal_job_id=jid AND deleted_at IS NULL AND cancelled_at IS NULL;
+ SELECT jsonb_agg(to_jsonb(i) ORDER BY item_id) INTO pickup FROM public.dg_calendar_items i WHERE linked_internal_job_id=jid;
+ IF pickup IS NULL OR NOT EXISTS(SELECT 1 FROM public.dg_calendar_items WHERE linked_internal_job_id=jid AND item_type='customer_pickup') THEN RAISE EXCEPTION 'Pickup fixture missing';END IF;
+ SELECT jsonb_agg(to_jsonb(p) ORDER BY portion_id) INTO portions FROM public.dg_fulfillment_order_portions p WHERE linked_internal_job_id=jid;
+ PERFORM public.dg_change_production_allocation(extensions.gen_random_uuid(),jid,0,'start',jsonb_build_object('jobRevision',(result->'job'->>'revision')::bigint));
+ PERFORM pg_temp.act(target,'split','{"hours":2,"date":"2027-01-21"}');
+ SELECT booking_id INTO child FROM public.dg_production_bookings WHERE linked_internal_job_id=jid AND booking_id<>target AND deleted_at IS NULL AND cancelled_at IS NULL;
+ PERFORM pg_temp.act(child,'combine',jsonb_build_object('destinationId',target,'destinationUpdatedAt',(SELECT updated_at FROM public.dg_production_bookings WHERE booking_id=target)));
+ IF pickup IS DISTINCT FROM (SELECT jsonb_agg(to_jsonb(i) ORDER BY item_id) FROM public.dg_calendar_items i WHERE linked_internal_job_id=jid) OR portions IS DISTINCT FROM (SELECT jsonb_agg(to_jsonb(p) ORDER BY portion_id) FROM public.dg_fulfillment_order_portions p WHERE linked_internal_job_id=jid) THEN RAISE EXCEPTION 'Pickup/portion changed';END IF;
+ IF (SELECT shop_hours FROM public.dg_native_jobs WHERE internal_job_id=jid)<>6 OR (SELECT production_adjustment FROM public.dg_native_jobs WHERE internal_job_id=jid)<>1 THEN RAISE EXCEPTION 'Pickup job accounting changed';END IF;
+END;$$;
 ROLLBACK;

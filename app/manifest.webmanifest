@@ -1,7 +1,7 @@
 {
-  "id": "/doorgo-v110-fallback",
-  "name": "DoorGo Acceptance Fallback",
-  "short_name": "DG Fallback",
+  "id": "/",
+  "name": "DoorGo",
+  "short_name": "DoorGo",
   "description": "Door Shop Operations",
   "start_url": "/",
   "scope": "/",

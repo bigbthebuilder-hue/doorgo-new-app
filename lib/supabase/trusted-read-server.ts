@@ -1,4 +1,3 @@
-import { acceptanceDatabaseOptions, assertAcceptanceRouting } from './acceptance-routing';
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 
@@ -11,9 +10,7 @@ export function createTrustedReadOnlySupabaseClient() {
     throw new Error('Trusted Supabase read configuration is missing.');
   }
 
-  assertAcceptanceRouting(process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT, url, process.env.VERCEL_ENV);
   return createClient(url, key, {
-    db: acceptanceDatabaseOptions().db,
     auth: {
       persistSession: false,
       autoRefreshToken: false,

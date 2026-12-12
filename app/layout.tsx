@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DoorGo Acceptance Fallback",
+  title: "DoorGo",
   description: "Door Shop Operations",
-  applicationName: "DoorGo Acceptance Fallback",
+  applicationName: "DoorGo",
   icons: {
     icon: [
       { url: "/brand/v2/doorgo-app-32.png", type: "image/png", sizes: "32x32" },
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/brand/v2/doorgo-app-180.png", sizes: "180x180", type: "image/png" }],
   },
-  appleWebApp: { capable: true, title: "DoorGo Acceptance Fallback", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "DoorGo", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { themeColor: "#F3EFE8" };
@@ -38,7 +38,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col"><div role="status" style={{padding:"4px 12px",background:"#e5edf5",color:"#243b53",fontSize:12}}>DoorGo acceptance fallback — synthetic test data</div>{children}</body>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

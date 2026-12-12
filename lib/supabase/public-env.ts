@@ -1,4 +1,3 @@
-import { assertAcceptanceRouting } from './acceptance-routing';
 export type PublicSupabaseEnvironment = {
   url: string;
   publishableKey: string;
@@ -19,7 +18,6 @@ export function normalizePublicSupabaseEnvironment(values: {
 }
 
 export function getPublicSupabaseEnvironment(): PublicSupabaseEnvironment {
-  assertAcceptanceRouting(process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT, process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.VERCEL_ENV);
   return normalizePublicSupabaseEnvironment({
     url: process.env.NEXT_PUBLIC_SUPABASE_URL,
     publishableKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,

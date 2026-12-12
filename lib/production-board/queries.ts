@@ -1,3 +1,4 @@
+import {readProductionJobMetadata} from '@/lib/production-bookings/job-metadata-read';
 import { createTrustedReadOnlySupabaseClient } from '@/lib/supabase/trusted-read-server';
 import { enrichCalendarLinkedFulfillmentNotes } from '@/lib/calendar/linked-fulfillment-notes';
 import { createJobIntakeRepository } from '@/lib/jobs/job-intake-repository';
@@ -150,12 +151,12 @@ export async function loadProductionBoardReadOnly(params: {
     const ids=allocationJobIds.slice(offset,offset+100);
     const [plans,jobs,allocations]=await Promise.all([
       supabase.from('dg_production_plans').select('job_id,revision,total_hours,started_at').in('job_id',ids),
-      supabase.from('dg_native_jobs').select('internal_job_id,revision,shop_hours,production_calculated_hours,production_adjustment').in('internal_job_id',ids),
+      readProductionJobMetadata(supabase,ids),
       supabase.from('dg_production_bookings').select('linked_internal_job_id,shop_hours,completed_at,legacy_assumed_completed').in('linked_internal_job_id',ids).is('deleted_at',null).is('cancelled_at',null).eq('booking_kind','production').eq('status','active').eq('schedule_status','confirmed').or('board_visible.is.null,board_visible.eq.true'),
     ]);
-    if(plans.error||jobs.error||allocations.error)throw new Error('Production allocation metadata could not be loaded.');
+    if(plans.error||allocations.error)throw new Error('Production allocation metadata could not be loaded.');
     for(const row of bookingRows.filter(row=>ids.includes(row.linked_internal_job_id??''))){
-      const job=(jobs.data??[]).find(j=>j.internal_job_id===row.linked_internal_job_id);if(!job)continue;
+      const job=jobs.find(j=>j.internal_job_id===row.linked_internal_job_id);if(!job)continue;
       const plan=(plans.data??[]).find(p=>p.job_id===row.linked_internal_job_id);
       const siblings=(allocations.data??[]).filter(b=>b.linked_internal_job_id===row.linked_internal_job_id);
       const completedHours=Math.round(siblings.filter(b=>b.completed_at||b.legacy_assumed_completed).reduce((n,b)=>n+Number(b.shop_hours??0),0)*100)/100;

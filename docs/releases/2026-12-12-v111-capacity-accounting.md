@@ -40,3 +40,16 @@ Application-only v1.1.1. Restore two normalizer predicates, remove two destinati
 Pre-release production booking count 416; content fingerprint `afe2ba3c1470d81f2f3e5234d1d16ca1` (ordered JSON row hash). Production deployment and post-release verification will be appended after observing them; this section does not claim a release before it occurs.
 
 Starting usage allowances unavailable to tools. Prior run's last owner-supplied 100% five-hour / 34% weekly / 0 credits are historical, not this run's starting allowance. Ending allowances and exact consumption likewise must not be estimated.
+
+
+## Production release and final verification
+
+Runtime/checkpoint **7d78b5f24a998376f2b44caf2fecbcbb5316a78f**, tree **853cf807fedbed00121cb0cb16e78c992225076a**, preserved remotely on `fix/v1.1.1-capacity-accounting` and fast-forwarded to `main` without force. Exact fetched tree matches the verified local implementation (local-equivalent commit bb6f174 retained under recovery/v111-local-equivalent). Terminal Git had no push credentials; GitHub connector published blobs/tree/commit and a leased nonforce main update. No automatic deployment appeared after the ref update; explicitly created the authorized deployment from that exact main SHA using the existing project Git connection and Production configuration.
+
+Deployment **dpl_Hzg8Xa59kebKNP3HC5pgag8jeUKV**, **READY / Production / Current**. Canonical https://doorgo-new-app.vercel.app points to this deployment. Immutable https://doorgo-new-r61utlyv3-bigbthebuilder-hues-projects.vercel.app . Hosted build ready December 12 at 06:22 America/Vancouver. Existing authenticated session retained; visible version v1.1.1.
+
+Live Calendar showed Dec 7 3.75 free, Dec 8 FULL, Dec 9 1.5 over, Dec 10 FULL, Dec 11 3.25 free. Live Production Board independently showed 8.25/12, 9.5/9.5, 15/13.5, 9.5/9.5, 12.25/15.5 hours. Week consumed 54.5/60h. Both agree with the read-only database aggregates above. Checks only navigated/read existing records: no Complete, Reopen, Save, Move, split or customer action executed. Post-smoke production booking count **416** and fingerprint **afe2ba3c1470d81f2f3e5234d1d16ca1** exactly match pre-release. New deployment error/fatal runtime log query returned no entries.
+
+Final TypeScript, scoped ESLint, capacity-contract, focused regression runner, allocation/consolidated tests, production webpack build and whitespace checks passed. Broad retired-carry historical suite/full v1.1.0 acceptance not repeated; unchanged accepted functionality evidence reused. Stable Test 00683d8 and independent VER-01 d754d57 remain untouched. Ending usage allowances unavailable, as were starting counters; no consumption estimate.
+
+No remaining blocker for this correction. Existing physical printer check remains a separate previously outstanding item. No database/schema/data/configuration/authentication/permission change, rollback, Crown Isle correction, DG06 investigation or unrelated work. Stop after recording this verification.

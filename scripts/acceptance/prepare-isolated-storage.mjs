@@ -25,7 +25,7 @@ SELECT set_config('doorgo.setup_target','pxklvpkngpyglrgiwmwy',true);
 `;
 const stripTransaction = s => s.replace(/^BEGIN;\s*$/gmi, '').replace(/^COMMIT;\s*$/gmi, '');
 // Same remapping and prerequisite sequence as the already-passing reproduction.
-const names = ['20261129000000_atomic_native_job_labels.sql','20261204000000_shop_time_rates.sql','20261204030000_slab_only_shop_time_rates.sql','20261204040000_parse_completed_shop_hours_booking_dates.sql','20261204050000_configure_sales_roster_location_aliases.sql','20261204060000_share_shop_time_across_roster_alias.sql','20261210000000_eight_foot_shop_time.sql','20261207000000_protect_optional_selling_prices.sql','20261208000000_atomic_sales_order_renumbering.sql'];
+const names = ['20261129000000_atomic_native_job_labels.sql','20261204000000_shop_time_rates.sql','20261204020000_capacity_staff_sales_eligibility.sql','20261204030000_slab_only_shop_time_rates.sql','20261204040000_parse_completed_shop_hours_booking_dates.sql','20261204050000_configure_sales_roster_location_aliases.sql','20261204060000_share_shop_time_across_roster_alias.sql','20261210000000_eight_foot_shop_time.sql','20261207000000_protect_optional_selling_prices.sql','20261208000000_atomic_sales_order_renumbering.sql'];
 const body = remap(stripTransaction(baseline));
 assert.ok(!/\bpublic\./.test(body));
 const setup = 'BEGIN;\n' + guard + body + `\nREVOKE ALL ON ALL FUNCTIONS IN SCHEMA dg_acceptance FROM PUBLIC,anon;

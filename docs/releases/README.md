@@ -54,3 +54,8 @@ Resumed from f2e126d; owner confirms desktop, physical phone/menu and installed 
 
 ### v1.1.0 Production — December11,2026
 Owner practical acceptance and final UI corrections released. Runtime1c7b77f, READY Production dpl_EdSwEpaN248m5xb9C1ETJZg4m6nn. Five scoped migrations succeeded; all43 existing table fingerprints preserved. Read-only authenticated smoke passed. Stable Test/VER-01 retained, actual Crown correction held, physical printing outstanding. [Release evidence](2026-12-11-v110-final-corrections.md).
+
+
+### v1.1.1 capacity accounting correction — December 12, 2026
+
+Application-only correction restores completed production to assigned-date capacity consumption in the shared normalizer and destination preview. No database change, historical recalculation or customer write. [Targeted verification and release evidence](2026-12-12-v111-capacity-accounting.md).

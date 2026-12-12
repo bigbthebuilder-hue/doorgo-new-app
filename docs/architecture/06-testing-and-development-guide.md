@@ -364,3 +364,8 @@ Acceptance generator includes sales eligibility before roster aliases; both colu
 
 ## Final accepted v1.1.0 correction package
 Owner phone-tested core allocation/hour behavior. Final controls use compact DoorGo styling, visual-viewport-aware dialogs, scrollable date selectors, hidden unrelated actions during confirmation and invalid-submit guards. Single outstanding allocation is implicit. Manual Shop Hours retains empty draft until commit validation. Work-order Calendar navigation uses a full route load; Job navigation retained. Reopening needs no typed reason: backend writes automatic audit description while preserving actor/time/transitions. Targeted component tests exercise390/768/1365px and reduced viewport; existing SQL/concurrency/isolation evidence reused. Physical printer acceptance remains outstanding.
+
+
+### v1.1.1 completed-capacity regression
+
+Run `node scripts/verify-completed-capacity.mjs`. This local-only runner compiles and executes completed/partial/reopen/move/historical/unknown/closure/fulfillment capacity scenarios, reuses allocation and consolidated-hours tests, and exercises destination preview with mocked read adapters. December 7–11 read-only production aggregates are represented without customer identities. No hosted write or credentials. Full v1.1.0 acceptance is reused for unchanged mutation architecture. See [release evidence](../releases/2026-12-12-v111-capacity-accounting.md).

@@ -17,9 +17,10 @@ const capacity={productionDate:'2026-12-09',availableHours:8,source:'calculated'
 const params={startDate:'2026-12-07',endDateExclusive:'2026-12-14',weeks:1,today:'2026-12-10'};
 const rows=[row('new-overdue',false),row('explicit',true),row('legacy',false,true)];
 const board=normalizeProductionBoard(rows,[],[capacity],params);
-assert.equal(board.days.find(d=>d.date==='2026-12-09')!.totalKnownShopHours,4);
+assert.equal(board.days.find(d=>d.date==='2026-12-09')!.totalKnownShopHours,12);
 assert.deepEqual(board.needsAttentionCards.map(c=>c.bookingId),['new-overdue']);
-assert.equal(board.days.find(d=>d.date==='2026-12-09')!.remainingHours,4);
+assert.equal(board.days.find(d=>d.date==='2026-12-09')!.remainingHours,0);
+assert.equal(board.days.find(d=>d.date==='2026-12-09')!.overloadHours,4);
 const withAggregate=normalizeProductionBoard(rows,[],[capacity],{...params,checkpoints:[{productionDate:'2026-12-09',openingCarryHours:100,checkpointId:'TEST'} as never]});
 assert.deepEqual(withAggregate,board,'retired aggregate values cannot affect workload');
 console.log('PASS consolidated recalculation, signed adjustments, legacy/explicit completion, overdue visibility and capacity without aggregate carry.');

@@ -158,10 +158,11 @@ export function normalizeProductionBoard(
       || a.bookingId.localeCompare(b.bookingId),
     );
     const missingShopHoursCount = sortedCards.filter(
-      (card) => !card.completedAt && !card.shopHoursKnown,
+      (card) => !card.shopHoursKnown,
     ).length;
+    // Completion changes outstanding work, not the capacity consumed on this date.
     const totalKnownShopHours = sortedCards.reduce(
-      (sum, card) => sum + (!card.completedAt && card.shopHoursKnown ? card.shopHours ?? 0 : 0),
+      (sum, card) => sum + (card.shopHoursKnown ? card.shopHours ?? 0 : 0),
       0,
     );
 

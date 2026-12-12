@@ -83,7 +83,7 @@ Verify with `node scripts/verify-shop-date-capacity.mjs` and `npx playwright tes
 
 [Board flow](../../lib/production-board/normalize.ts) distinguishes:
 
-- **Day workload:** scheduled known shop hours versus available hours; missing hours/capacity prevent a complete comparison.
+- **Day capacity consumed (v1.1.1):** all scheduled known production allocation hours, completed plus outstanding, consume capacity on their assigned date exactly once. Explicit and legacy-assumed completion retain that load; partial completion and same-date reopen do not release capacity. Moving outstanding work transfers only its allocation hours. Missing hours on either completed or outstanding production prevent a complete comparison. Calendar and Production use the shared normalizer; destination move preview includes both completion states. Delivery/pickup items merge after normalization and consume no manufacturing capacity. Effective staff/Away/closure/exception capacity remains unchanged.
 - **Carry flow:** authoritative opening carry plus planned starts, less capacity; ending carry/open capacity are clamped at zero. Confirmed checkpoints override calculated opening carry and restore authority after unresolved upstream data.
 - **Closed/unknown dates:** closures and implicit weekends without capacity supply zero flow capacity; missing weekday capacity is not automatically zero. [Date utilities](../../lib/production-board/date-utils.ts) and [baseline constants](../../lib/production-board/flow-constants.ts) define date-only/Vancouver and historical baseline behavior.
 

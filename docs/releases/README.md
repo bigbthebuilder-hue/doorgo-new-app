@@ -60,4 +60,4 @@ Owner practical acceptance and final UI corrections released. Runtime1c7b77f, RE
 
 Application-only correction restores completed production to assigned-date capacity consumption in the shared normalizer and destination preview. No database change, historical recalculation or customer write. [Targeted verification and release evidence](2026-12-12-v111-capacity-accounting.md).
 
-- [v1.1.2 allocation reversibility candidate](2026-12-12-v112-allocation-reversibility.md) — Combine, Started reversal and linked deletion protection; isolated acceptance only, Production hold.
+- [v1.1.2 allocation reversibility candidate](2026-12-12-v112-allocation-reversibility.md) — Combine, Started reversal and linked deletion protection; owner accepted064e6f1 and authorized controlled Production release. See the record for observed hosted status.

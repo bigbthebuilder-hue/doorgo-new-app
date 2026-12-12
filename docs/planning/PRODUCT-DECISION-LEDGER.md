@@ -1,0 +1,15 @@
+# DoorGo — Planning and product decisions
+
+## v1.1.2 — December 12, 2026
+
+Owner accepted isolated checkpoint 064e6f17289bf0474b7044952eebedc3be327765 and explicitly authorized controlled Production release. This entry updates the v1.1.1 continuity recorded in R05-DG-Planning; older planning/source ledgers remain historical evidence.
+
+- Combine reverses Split or reopened Partial Complete by moving every source hour into another outstanding allocation of the same job. Sole receiver is implicit; multiple receivers require selection. Completed production never receives transferred hours.
+- Effective Shop Hours, calculated hours and signed adjustment remain unchanged. Completed history and linked Pickup/Delivery remain protected. Receiver identity/date/order remain; source soft-retirement is audited.
+- Capacity confirmation shows original/resulting allocation and date load. Same-day changes cancel; undated work has no dated load. Warnings remain advisory. No automatic scheduling.
+- Started is overall job state; completion belongs to individual allocations. Started may be cleared only when no completed production remains. Reopen never clears Started or combines allocations.
+- Owner confirmed all linked production allocations, including the last one, are protected from Delete. Whole-plan removal remains deferred. Standalone booking deletion remains separate.
+- No expanded card/action-button redesign, bulk recalculation or automatic historical correction.
+- Physical phone usability remains post-release owner acceptance; it is not verified by desktop/browser testing.
+
+Release execution and observed hosted status: [v1.1.2 register](../releases/2026-12-12-v112-allocation-reversibility.md). Compatible recovery: [retained-schema recovery](../releases/2026-12-12-v112-production-recovery.md).

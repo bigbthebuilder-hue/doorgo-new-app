@@ -13,3 +13,7 @@ Owner accepted isolated checkpoint 064e6f17289bf0474b7044952eebedc3be327765 and 
 - Physical phone usability remains post-release owner acceptance; it is not verified by desktop/browser testing.
 
 Release execution and observed hosted status: [v1.1.2 register](../releases/2026-12-12-v112-allocation-reversibility.md). Compatible recovery: [retained-schema recovery](../releases/2026-12-12-v112-production-recovery.md).
+
+### Release outcome
+
+v1.1.2 released and read-only production smoke verified December12. Runtime0c6c443; READY Production deployment dpl_47ppbmnR12xPTXE1HXy1bnyibKia is current at the canonical URL. Only the approved two-RPC migration20261212235054 applied. All47 DoorGo table counts/content hashes preserved; no customer, calculation, adjustment, allocation-history or fulfillment changes. Whole-plan removal/card redesign remain deferred. Next owner item: physical phone usability. No further development or release action is implied by this record.

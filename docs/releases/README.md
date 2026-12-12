@@ -61,3 +61,7 @@ Owner practical acceptance and final UI corrections released. Runtime1c7b77f, RE
 Application-only correction restores completed production to assigned-date capacity consumption in the shared normalizer and destination preview. No database change, historical recalculation or customer write. [Targeted verification and release evidence](2026-12-12-v111-capacity-accounting.md).
 
 - [v1.1.2 allocation reversibility candidate](2026-12-12-v112-allocation-reversibility.md) — Combine, Started reversal and linked deletion protection; owner accepted064e6f1 and authorized controlled Production release. See the record for observed hosted status.
+
+### v1.1.2 — Production release verified December12, 2026
+
+Owner-accepted064e6f1 released as runtime0c6c443, v1.1.2, READY/Production/Current deployment dpl_47ppbmnR12xPTXE1HXy1bnyibKia. Exactly one approved RPC-only migration; all47 DoorGo table fingerprints preserved. Authenticated read-only production smoke passed; stable Test unchanged. Physical phone usability remains post-release acceptance. [Release register](2026-12-12-v112-allocation-reversibility.md#production-released-and-verified) · [planning ledger](../planning/PRODUCT-DECISION-LEDGER.md).

@@ -16,7 +16,7 @@ for (const width of [1440, 768, 390, 320]) {
     if (width <= 640) await shell.getByRole('button', { name: 'Open navigation' }).click();
     const version = shell.locator(width <= 640 ? '.phone-navigation-dialog .app-shell-version' : '.app-shell-sidebar .app-shell-version');
     await expect(version).toBeVisible();
-    await expect(version).toHaveText('v1.0.0');
+    await expect(version).toHaveText('v1.1.0');
     await expect(version).toBeInViewport({ ratio: 1 });
     expect(await version.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
     if (width <= 640) {

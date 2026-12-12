@@ -1,4 +1,5 @@
 'use server';
+import {readProductionJobMetadata} from './job-metadata-read';
 import {getCurrentDoorGoAccess} from '@/lib/auth/current-access';
 import {canUse} from '@/lib/auth/access';
 import {createTrustedReadOnlySupabaseClient} from '@/lib/supabase/trusted-read-server';
@@ -7,11 +8,11 @@ export async function loadProductionHourReview(jobId:string){
  if(!/^[0-9a-f-]{36}$/i.test(jobId))return null;
  const db=createTrustedReadOnlySupabaseClient();
  const [job,plan,items]=await Promise.all([
- db.from('dg_native_jobs').select('shop_hours,production_calculated_hours,production_adjustment,revision').eq('internal_job_id',jobId).is('archived_at',null).maybeSingle(),
+ readProductionJobMetadata(db,[jobId]),
  db.from('dg_production_plans').select('revision').eq('job_id',jobId).maybeSingle(),
  db.from('dg_production_bookings').select('booking_id,production_date,shop_hours,completed_at,legacy_assumed_completed,day_order,updated_at').eq('linked_internal_job_id',jobId).eq('booking_kind','production').is('deleted_at',null).is('cancelled_at',null).order('production_date',{ascending:false,nullsFirst:false}).order('day_order',{ascending:false})]);
- if(job.error||plan.error||items.error||!job.data)return null;
- return{total:Number(job.data.shop_hours??0),calculated:job.data.production_calculated_hours===null?null:Number(job.data.production_calculated_hours),adjustment:job.data.production_adjustment===null?null:Number(job.data.production_adjustment),jobRevision:Number(job.data.revision),planRevision:plan.data?Number(plan.data.revision):(items.data?.length?0:null),items:(items.data??[]).map(r=>({id:r.booking_id,date:r.production_date,hours:Number(r.shop_hours),completed:Boolean(r.completed_at||r.legacy_assumed_completed),legacyAssumed:Boolean(r.legacy_assumed_completed),position:Number(r.day_order),updatedAt:r.updated_at}))};
+ if(plan.error||items.error||!job[0])return null; const current=job[0];
+ return{total:Number(current.shop_hours??0),calculated:current.production_calculated_hours===null?null:Number(current.production_calculated_hours),adjustment:current.production_adjustment===null?null:Number(current.production_adjustment),jobRevision:Number(current.revision),planRevision:plan.data?Number(plan.data.revision):(items.data?.length?0:null),items:(items.data??[]).map(r=>({id:r.booking_id,date:r.production_date,hours:Number(r.shop_hours),completed:Boolean(r.completed_at||r.legacy_assumed_completed),legacyAssumed:Boolean(r.legacy_assumed_completed),position:Number(r.day_order),updatedAt:r.updated_at}))};
 }
 
 export async function loadHourProposalCapacity(jobId:string,changes:{id:string;hours:number;date?:string}[]){

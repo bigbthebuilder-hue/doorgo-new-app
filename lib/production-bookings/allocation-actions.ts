@@ -1,4 +1,5 @@
 'use server';
+import {readProductionJobMetadata} from './job-metadata-read';
 import {revalidatePath} from 'next/cache';
 import {getCurrentDoorGoAccess} from '@/lib/auth/current-access';
 import {canMutateCalendar} from '@/lib/calendar/permissions';
@@ -12,17 +13,17 @@ export async function changeProductionAllocation(request:AllocationRequest):Prom
   if(['edit','add','retire'].includes(request.operation)){
     const {createTrustedReadOnlySupabaseClient}=await import('@/lib/supabase/trusted-read-server');
     const db=createTrustedReadOnlySupabaseClient();
-    const current=await db.from('dg_native_jobs').select('production_calculated_hours,production_rate_revision').eq('internal_job_id',request.jobId).is('archived_at',null).maybeSingle();
-    if(current.error||!current.data)return{ok:false,code:'unavailable',message:'The current job could not be reviewed.'};
-    if(current.data.production_calculated_hours!==null)request={...request,input:{...request.input,initialCalculatedHours:Number(current.data.production_calculated_hours),initialRateRevision:current.data.production_rate_revision}};
-    if(current.data.production_calculated_hours===null){
-      const rows=await db.from('dg_native_job_lines').select('*').eq('internal_job_id',request.jobId).order('line_index');
-      if(rows.error)return{ok:false,code:'unavailable',message:'Manufacturing specifications could not be reviewed.'};
+    const current=(await readProductionJobMetadata(db,[request.jobId]))[0];
+    if(!current)return{ok:false,code:'unavailable',message:'The current job could not be reviewed.'};
+    if(current.production_calculated_hours!==null)request={...request,input:{...request.input,initialCalculatedHours:Number(current.production_calculated_hours),initialRateRevision:current.production_rate_revision}};
+    if(current.production_calculated_hours===null){
+      const rows=(await readProductionJobMetadata(db,[request.jobId],true))[0]?.lines;
+      if(!rows)return{ok:false,code:'unavailable',message:'Manufacturing specifications could not be reviewed.'};
       const {fromLineRow}=await import('@/lib/jobs/hosted-job-intake-repository');
       const {calculateShopTimeBreakdown}=await import('@/lib/jobs/door-line-contract');
       const {loadPublishedShopTime}=await import('@/lib/jobs/shop-time-server');
       const published=await loadPublishedShopTime();
-      const estimate=calculateShopTimeBreakdown((rows.data??[]).map(row=>fromLineRow(row)),published.rates);
+      const estimate=calculateShopTimeBreakdown(rows.map(row=>fromLineRow(row)),published.rates);
       if(estimate.shopHours===null)return{ok:false,code:'reliable_estimate_required',message:'A reliable manufacturing estimate cannot be established. Existing hours and dates have been kept.'};
       request={...request,input:{...request.input,initialCalculatedHours:estimate.shopHours,initialRateRevision:published.revision}};
     }

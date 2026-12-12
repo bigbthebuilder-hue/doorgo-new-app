@@ -59,3 +59,5 @@ Owner practical acceptance and final UI corrections released. Runtime1c7b77f, RE
 ### v1.1.1 capacity accounting correction — December 12, 2026
 
 Application-only correction restores completed production to assigned-date capacity consumption in the shared normalizer and destination preview. No database change, historical recalculation or customer write. [Targeted verification and release evidence](2026-12-12-v111-capacity-accounting.md).
+
+- [v1.1.2 allocation reversibility candidate](2026-12-12-v112-allocation-reversibility.md) — Combine, Started reversal and linked deletion protection; isolated acceptance only, Production hold.

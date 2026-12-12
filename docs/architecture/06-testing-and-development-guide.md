@@ -369,3 +369,7 @@ Owner phone-tested core allocation/hour behavior. Final controls use compact Doo
 ### v1.1.1 completed-capacity regression
 
 Run `node scripts/verify-completed-capacity.mjs`. This local-only runner compiles and executes completed/partial/reopen/move/historical/unknown/closure/fulfillment capacity scenarios, reuses allocation and consolidated-hours tests, and exercises destination preview with mocked read adapters. December 7–11 read-only production aggregates are represented without customer identities. No hosted write or credentials. Full v1.1.0 acceptance is reused for unchanged mutation architecture. See [release evidence](../releases/2026-12-12-v111-capacity-accounting.md).
+
+### v1.1.2 reversibility verification
+
+Use the existing disposable local PostgreSQL runner with `DOORGO_VERIFY_CONSOLIDATED=1 DOORGO_VERIFY_REVERSIBILITY=1` and `DOORGO_LOCAL_PGLITE_MODULE` set to an installed absolute PGlite module. The new SQL runs after consolidated scenarios and rolls back its fixtures. `node scripts/verify-reversibility-capacity.mjs` executes the actual proposal service with isolated read adapters. `node scripts/verify-completed-capacity.mjs` retains v1.1.1 accounting evidence. Component checks use `playwright-production-allocations.config.ts`; compilation is not browser execution. Hosted acceptance uses existing dg_acceptance only; never public or stable Test. See the [v1.1.2 run record](../releases/2026-12-12-v112-allocation-reversibility.md).

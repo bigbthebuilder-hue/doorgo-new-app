@@ -360,3 +360,7 @@ Browser sign-in exposed a candidate defect: Calendar allocation metadata, hour r
 
 
 Acceptance generator includes sales eligibility before roster aliases; both column and authenticated roster RPC ACL are required. Authenticated alpha.2 candidate/fallback rehearsal saved an allocation adjustment and reversal across the same retained schema; browser created DG-000009 for valid output checks. Physical device/printing acceptance remains owner work. Detailed evidence: [hosted run](../releases/2026-12-11-v110-hosted-isolation.md).
+
+
+## Final accepted v1.1.0 correction package
+Owner phone-tested core allocation/hour behavior. Final controls use compact DoorGo styling, visual-viewport-aware dialogs, scrollable date selectors, hidden unrelated actions during confirmation and invalid-submit guards. Single outstanding allocation is implicit. Manual Shop Hours retains empty draft until commit validation. Work-order Calendar navigation uses a full route load; Job navigation retained. Reopening needs no typed reason: backend writes automatic audit description while preserving actor/time/transitions. Targeted component tests exercise390/768/1365px and reduced viewport; existing SQL/concurrency/isolation evidence reused. Physical printer acceptance remains outstanding.

@@ -1127,7 +1127,7 @@ body {
 .phone-calendar-row[data-completed] .phone-calendar-row-copy { text-decoration: line-through; opacity: .65; }
 .phone-calendar-row[data-highlighted] { outline: 2px solid var(--app-color-brand); outline-offset: -2px; }
 .phone-calendar-empty { padding: 1rem; color: var(--app-color-muted); }
-.calendar-workspace[data-phone-calendar] .calendar-detail-panel { left: 8px !important; right: 8px; top: 8px !important; width: calc(100% - 16px); max-width: none; max-height: calc(100dvh - 16px); }
+.calendar-workspace[data-phone-calendar] .calendar-detail-panel { right:auto; width: calc(100% - 16px); max-width: none; max-height: calc(100dvh - 16px); }
 .calendar-workspace[data-phone-calendar] .calendar-detail-panel > header { cursor: default; }
 .calendar-workspace[data-phone-calendar] .calendar-note-actions { flex-wrap: wrap; }
 .calendar-workspace[data-phone-calendar] .calendar-detail-panel button,
@@ -1283,3 +1283,27 @@ body {
 .dark .job-unsaved-hint { color: #f2c36a; }
 
 .app-shell-version { flex: none; align-self: center; padding: .35rem 0; color: var(--app-color-border); font-size: .6rem; line-height: 1.2; font-weight: 400; white-space: nowrap; }
+
+/* Consolidated production controls reuse DoorGo's compact surface and toolbar. */
+.production-controls { padding:.6rem; color:var(--app-color-text); font-size:.8rem; }
+.production-controls p { margin:.3rem 0; }
+.production-controls h3,.production-controls h2 { font-weight:700; margin-bottom:.5rem; }
+.production-controls form,.production-controls label { display:grid; gap:.35rem; }
+.production-controls form { gap:.6rem; }
+.production-controls input:not([type=checkbox]),.production-controls select,.production-controls .job-date-only-picker > button { width:100%; min-height:2.5rem; border:1px solid var(--app-color-border); border-radius:.35rem; background:var(--app-color-surface); color:inherit; padding:.4rem .55rem; font-size:1rem; }
+.production-controls button { min-height:2.5rem; border:1px solid var(--app-color-border); border-radius:.35rem; padding:.4rem .65rem; background:var(--app-color-toolbar); font-weight:650; }
+.production-controls button:disabled { opacity:.45; cursor:not-allowed; }
+.production-controls footer,.production-confirmation-actions { display:flex; justify-content:flex-end; gap:.5rem; padding-top:.5rem; }
+.production-controls button[type=submit],.production-confirmation-actions button:last-child { background:var(--app-color-accent,#076c9a); color:white; }
+.production-controls [role=alert] { color:#a12323; }
+.production-controls label:has(input[type=checkbox]) { display:flex; align-items:center; gap:.5rem; }
+.production-controls .job-date-only-popover { position:relative; top:auto; left:auto; width:100%; max-width:100%; box-shadow:none; }
+.production-confirmation-overlay { position:fixed; inset-inline:0; top:0; height:100dvh; z-index:70; display:flex; align-items:center; justify-content:center; background:rgb(15 23 42 / .35); padding:.5rem; }
+.production-confirmation { width:min(100%,30rem); max-height:100%; overflow-y:auto; overscroll-behavior:contain; border:1px solid var(--app-color-border); border-radius:.5rem; background:var(--app-color-surface); box-shadow:0 12px 32px rgb(15 23 42 / .22); padding:.85rem; }
+.production-confirmation-actions { position:sticky; bottom:-.85rem; background:var(--app-color-surface); padding-bottom:.5rem; }
+@media(max-width:767px) {
+ .app-context-bottom-bar[aria-label="Job actions"] { display:flex; flex-direction:column; align-items:stretch; gap:.25rem; }
+ .app-context-bottom-bar[aria-label="Job actions"] .app-context-bottom-status { width:100%; max-width:none; white-space:normal; overflow-wrap:anywhere; }
+ .app-context-bottom-bar[aria-label="Job actions"] .app-context-bottom-context { display:none; }
+ .app-context-bottom-bar[aria-label="Job actions"] .app-context-bottom-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; width:100%; }
+}

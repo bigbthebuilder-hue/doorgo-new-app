@@ -689,6 +689,7 @@ function ProductionDetailPanel({ onAllocationChanged, onPrint, completionPending
     return () => {document.removeEventListener('keydown',trap);previous?.focus({preventScroll:true});};
   },[phonePanel]);
 
+  const [allocationOperation,setAllocationOperation]=useState(false);
   const [addingBackorder,setAddingBackorder]=useState(false);const [savingOrders,setSavingOrders]=useState(false);const [deleting,setDeleting]=useState(false);const [orderError,setOrderError]=useState<string|null>(null);
   const [noteCompletionPending,setNoteCompletionPending]=useState(false);
   useCalendarActivity(deleting ? 'Deleting…' : savingOrders || noteCompletionPending ? 'Updating calendar…' : null);
@@ -717,7 +718,7 @@ function ProductionDetailPanel({ onAllocationChanged, onPrint, completionPending
       setPosition(centre ? centreActionCard(bounds, viewport) : clampActionCard({ x: bounds.left, y: bounds.top }, bounds, viewport));
     };
     fit(true);
-    const resize = () => fit();
+    const resize = () => {fit();const active=document.activeElement;if(active instanceof HTMLElement&&panel.contains(active))requestAnimationFrame(()=>active.scrollIntoView({block:'nearest'}));};
     const observer = new ResizeObserver(resize);
     observer.observe(panel);
     window.addEventListener('resize', resize);
@@ -757,16 +758,16 @@ function ProductionDetailPanel({ onAllocationChanged, onPrint, completionPending
       {card.details?<Detail label="Details" value={card.details}/>:null}
       <Detail label="Status" value={card.completedAt ? 'Completed' : card.productionDate ? 'Scheduled' : 'Needs Attention'}/>
     </dl>
-    {canEdit&&!noteCard&&card.allocation?<ProductionAllocationControls card={card} onChanged={onAllocationChanged}/>:null}
+    {canEdit&&!noteCard&&card.allocation?<ProductionAllocationControls card={card} onChanged={onAllocationChanged} onOperationChange={setAllocationOperation}/>:null}
     {canEdit&&!noteCard&&!card.allocation?<div className="calendar-note-actions"><button aria-busy={completionPending||undefined} disabled={completionPending || !card.productionDate || (card.recordKind!=='calendar_item'&&Boolean(getProductionScheduleCompletionBlockReason(card, false)))} onClick={onProductionCompletion} type="button">{completionPending ? card.completedAt?'Reopening…':'Completing…' : card.completedAt?'Reopen':'Complete'}</button></div>:null}
     {noteCard&&canDelete?<div className="calendar-note-actions"><button aria-busy={noteCompletionPending||undefined} disabled={noteCompletionPending} onClick={()=>void toggleNoteCompletion()} type="button">{noteCompletionPending?'Saving…':card.completedAt?'Reopen':'Complete'}</button><NoteDetailsActions card={card} onConvert={()=>onNoteAction('convert',card)} onEdit={()=>onNoteAction('edit',card)}/>{!card.completedAt?<button aria-busy={deleting||undefined} className="calendar-detail-delete" disabled={deleting} onClick={()=>void remove()} type="button">{deleting?'Deleting…':'Delete'}</button>:null}</div>:null}
     {canEdit&&!noteCard&&!card.allocation&&!card.completedAt?<div className="calendar-note-actions"><button onClick={()=>onEditOperational(card)} type="button">Edit</button></div>:null}
     {card.recordKind==='calendar_item'&&card.calendarItemType!=='note'?<section aria-busy={savingOrders||undefined} className="calendar-included-orders"><strong>{savingOrders?'Updating…':'Operational item'}</strong><div className="calendar-order-disposition">{card.nativeSalesOrder?<span>SO {card.nativeSalesOrder}</span>:null}<label>Type <select disabled={!canEdit||savingOrders||Boolean(card.completedAt)} onChange={(event)=>void changeType(event.target.value as 'delivery'|'customer_pickup')} value={card.calendarItemType}><option value="delivery">Delivery</option><option value="customer_pickup">Customer Pickup</option></select></label></div>{(card.availableFamilyOrders?.length??0)>1?<small>Related order family: {card.availableFamilyOrders?.join(', ')}</small>:null}{canDelete&&!card.completedAt&&card.currentPortionId&&card.nativeSalesOrder&&card.primarySalesOrder&&card.nativeSalesOrder!==card.primarySalesOrder?<button aria-busy={savingOrders||undefined} className="calendar-order-delete" disabled={savingOrders} onClick={()=>void deleteBackorder()} type="button">{savingOrders?'Deleting…':<>Delete Backorder {card.nativeSalesOrder}</>}</button>:null}{orderError?<p role="alert">{orderError}</p>:null}</section>:null}
-    {card.internalJobId && canOpenJobs ? <Link className="calendar-detail-job-link" href={jobHref(card.internalJobId, calendarWeek)} onClick={onClose}>Open Job</Link> : null}
-    {card.internalJobId && canOpenJobs ? <div className="calendar-note-actions"><button type="button" onClick={() => onPrint('work-order')}>Print Work Order</button><button type="button" onClick={() => onPrint('labels')}>Print Labels</button></div> : null}
+    {!allocationOperation && card.internalJobId && canOpenJobs ? <Link className="calendar-detail-job-link" href={jobHref(card.internalJobId, calendarWeek)} onClick={onClose}>Open Job</Link> : null}
+    {!allocationOperation && card.internalJobId && canOpenJobs ? <div className="calendar-note-actions"><button type="button" onClick={() => onPrint('work-order')}>Print Work Order</button><button type="button" onClick={() => onPrint('labels')}>Print Labels</button></div> : null}
     {canAddBackorders&&card.internalJobId&&card.primarySalesOrder&&card.recordKind==='calendar_item'&&card.calendarItemType!=='note'?<button className="calendar-detail-job-link" onClick={()=>setAddingBackorder(true)} type="button">Add Backorder Delivery / Pickup</button>:null}
-    {deleteAllowed&&!noteCard&&!card.completedAt&&!(card.recordKind==='calendar_item'&&card.currentPortionId&&card.nativeSalesOrder&&card.primarySalesOrder&&card.nativeSalesOrder!==card.primarySalesOrder)?<button aria-busy={deleting||undefined} className="calendar-detail-delete" disabled={deleting} onClick={()=>void remove()} type="button">{deleting?'Deleting…':'Delete'}</button>:null}
-    {deleteAllowed&&card.completedAt?<small>Reopen before deleting.</small>:null}
+    {!allocationOperation&&deleteAllowed&&!noteCard&&!card.completedAt&&!(card.recordKind==='calendar_item'&&card.currentPortionId&&card.nativeSalesOrder&&card.primarySalesOrder&&card.nativeSalesOrder!==card.primarySalesOrder)?<button aria-busy={deleting||undefined} className="calendar-detail-delete" disabled={deleting} onClick={()=>void remove()} type="button">{deleting?'Deleting…':'Delete'}</button>:null}
+    {!allocationOperation&&deleteAllowed&&card.completedAt?<small>Reopen before deleting.</small>:null}
     {addingBackorder&&card.internalJobId&&card.primarySalesOrder?<AddBackorderDialog baseSalesOrder={card.primarySalesOrder} customer={card.customer||card.primarySalesOrder} linkedInternalJobId={card.internalJobId} onClose={()=>setAddingBackorder(false)} onCreated={onCardCreated}/>:null}
   </aside>;
 }

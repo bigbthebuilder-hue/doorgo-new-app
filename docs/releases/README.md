@@ -38,3 +38,5 @@ Earlier release evidence remains in the existing release documents; this registe
 ### v1.1.0 resumed isolation
 
 Personal Apps isolated predecessor/prerequisites and synthetic fixtures installed; public data/metadata fingerprints unchanged. Candidate migrations not applied. Schema USAGE blocked by automatic approval review pending explicit authenticated/service_role grant approval. No new Preview. [Detailed evidence](2026-12-11-v110-hosted-isolation.md).
+## VER-01 v1.0.0 — authorized independent production release
+Resumed from f2e126d; owner confirms desktop, physical phone/menu and installed Preview PWA acceptance. Production baseline verified READY at 9609f68 / dpl_B7BdA8wZRM16tWLktg8q7VUWadtg. Release contains only version label/CSS/constant, focused component cases and documentation. Preview configuration, guards and schema experiments excluded. No migrations or customer writes. DG-01/DG-03 remain held. Final deployment evidence follows in the release record.

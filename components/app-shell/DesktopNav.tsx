@@ -4,11 +4,13 @@ import { usePathname } from 'next/navigation';
 import { useLinkStatus } from 'next/link';
 import { isAppNavigationItemActive, type AppNavigationIcon, type AppNavigationItem } from '@/lib/app-shell/navigation';
 import { GuardedLink } from './UnsavedChangesGuard';
+import { APP_VERSION } from '@/lib/app-shell/version';
 
 export function DesktopNav({ items }: { items: AppNavigationItem[] }) {
   const pathname = usePathname();
   return (
     <nav className="app-shell-nav" aria-label="DoorGo application navigation">
+      <small className="app-shell-version">{APP_VERSION}</small>
       {items.map((item) => {
         const active = isAppNavigationItemActive(pathname, item);
         return (

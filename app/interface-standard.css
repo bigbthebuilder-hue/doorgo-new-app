@@ -21,3 +21,21 @@
 @media(min-width:1024px){:root{--app-shell-nav-width:10.5rem}.app-shell-sidebar{position:sticky;top:0;height:100dvh}.app-shell-nav-link{justify-content:flex-start;flex-direction:row;padding:.55rem .65rem;gap:.6rem}.app-shell-nav-label{font-size:.75rem;line-height:1.25}.app-shell-sidebar .app-shell-nav{width:100%}}
 @media(max-width:640px){:root{--dg-control-height:2.75rem}.dg-button,.dg-action-group>summary{min-height:2.75rem}.calendar-quick-add-form :is(input,select,textarea){font-size:1rem}.calendar-detail-panel>dl{gap:.4rem}.dg-action-items{gap:.2rem}.production-controls .dg-action-items button{min-height:2.75rem}}
 @media print{.dg-action-group,.dg-button{display:none!important}}
+/* Existing operational workspaces: presentation boundaries, not domain fields. */
+.app-button{gap:.4rem;border-radius:var(--dg-radius);min-height:var(--dg-control-height);font-size:.8125rem}
+.app-job-shell-fields{background:var(--app-color-surface);gap:.45rem;border:0;box-shadow:none;padding:.55rem .65rem}
+.app-job-shell-fields .app-job-context-field{background:transparent;border:0;box-shadow:none;padding:0;gap:.2rem}
+.app-job-shell-fields .app-job-context-field>span:first-child{font-size:.625rem;font-weight:650;color:var(--app-color-muted);letter-spacing:.025em}
+.app-job-shell-fields .app-job-context-field :is(input,select,textarea){height:2rem;min-height:2rem;border:1px solid var(--app-color-border);border-radius:var(--dg-radius);background:var(--app-color-input);padding:.3rem .45rem;font-size:.8125rem;line-height:1.3;outline-offset:2px}
+.app-job-shell-fields .app-job-context-field :is(input,select,textarea):disabled,.app-job-shell-fields .app-job-context-field input[readonly]{background:var(--app-color-readonly)}
+.app-job-shell-fields .app-job-context-field:focus-within{background:transparent;box-shadow:none}.app-job-shell-fields .app-job-context-field:focus-within :is(input,select,textarea){border-color:var(--app-color-focus)}
+.job-work-order-menu>div,.job-actions-menu>div,.job-list-more>div{border-radius:var(--dg-radius);padding:.35rem;gap:.2rem;max-width:calc(100vw - 1rem)}
+.job-work-order-menu>div button,.job-actions-menu>div button,.job-list-more>div button{justify-content:flex-start;background:transparent;border-color:transparent;box-shadow:none;width:100%}
+.job-work-order-menu>div button:hover:not(:disabled),.job-actions-menu>div button:hover:not(:disabled){background:var(--app-color-secondary)}
+.job-lines-pane{box-shadow:none}.job-line-card{padding:.55rem;border-radius:var(--dg-radius);background:var(--app-color-surface)}.job-line-actions{gap:.3rem}.job-line-actions button{font-size:.75rem;padding:.3rem .5rem;min-height:2rem;display:inline-flex;align-items:center;gap:.3rem}
+.jobs-data-row{min-height:2.7rem}.jobs-data-row .jobs-open{min-height:2rem;padding:.3rem .45rem}.jobs-column-header{font-size:.6875rem;color:var(--app-color-muted)}
+.work-order-preview-controls{border-radius:var(--dg-radius);padding:.65rem;box-shadow:none}.work-order-preview-controls :is(button,a){min-height:var(--dg-control-height);border-radius:var(--dg-radius)}
+.manager-workspace-header{padding:.5rem 0;gap:.65rem}.manager-tabs{display:flex;flex-wrap:wrap;gap:.35rem}.manager-tabs .manager-tab{display:inline-flex;align-items:center;gap:.35rem;min-height:var(--dg-control-height);border-radius:var(--dg-radius);font-size:.75rem;padding:.4rem .55rem}
+.manager-tabbed-workspace :is(input:not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;min-height:var(--dg-control-height);border:1px solid var(--app-color-border);border-radius:var(--dg-radius);background:var(--app-color-input);padding:.3rem .45rem;font-size:.8125rem}
+.manager-tabbed-workspace :is(input,select,textarea):disabled{background:var(--app-color-readonly)}.manager-tabbed-workspace .app-workspace-panel{box-shadow:none;border-radius:var(--dg-radius);padding:.65rem}.manager-tabbed-workspace h2{font-size:.9375rem}
+@media(max-width:640px){.app-job-shell-fields .app-job-context-field :is(input,select,textarea){min-height:2.5rem;height:2.5rem;font-size:1rem}.app-job-shell-fields{gap:.45rem}.job-line-actions button{min-height:2.75rem}.manager-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.manager-tabbed-workspace :is(input,select,textarea){font-size:1rem}.manager-tabs .manager-tab{font-size:.75rem}.app-button{min-height:2.75rem}}

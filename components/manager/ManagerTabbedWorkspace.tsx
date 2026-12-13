@@ -1,4 +1,5 @@
 'use client';
+import {Icon} from '../ui/Icon';
 
 import { ManagerSalesStaffWorkspace } from './ManagerSalesStaffWorkspace';
 import type { SalesRoster } from '@/lib/manager/sales-staff-server';
@@ -35,10 +36,10 @@ export function ManagerTabbedWorkspace({ canEdit, configuration, exceptions, use
     <header className="manager-workspace-header">
       <div><h1>Admin</h1><p>Company administration{configuration ? ` · ${configuration.companyLocation}` : ''}</p></div>
       <nav aria-label="Admin sections" className="manager-tabs">
-        {usersAccess && <button aria-pressed={activeTab === 'users'} className="manager-tab" onClick={() => setActiveTab('users')} type="button">Users &amp; Access</button>}
-        {configuration && MANAGER_TABS.map(tab => <button aria-pressed={activeTab === tab.id} className="manager-tab" key={tab.id} onClick={() => setActiveTab(tab.id)} type="button">{tab.label}</button>)}
-        {shopTime && <button aria-pressed={activeTab === 'shop-time'} className="manager-tab" onClick={() => setActiveTab('shop-time')} type="button">Shop Time</button>}
-        {salesRoster && <button aria-pressed={activeTab === 'sales-staff'} className="manager-tab" onClick={() => setActiveTab('sales-staff')} type="button">Sales staff</button>}
+        {usersAccess && <button aria-pressed={activeTab === 'users'} className="manager-tab" onClick={() => setActiveTab('users')} type="button"><Icon name="account"/>Users &amp; Access</button>}
+        {configuration && MANAGER_TABS.map(tab => <button aria-pressed={activeTab === tab.id} className="manager-tab" key={tab.id} onClick={() => setActiveTab(tab.id)} type="button"><Icon name={tab.id==='staff'?'staff_away':tab.id==='working-days'?'schedule':tab.id==='overrides'?'edit':'schedule'}/>{tab.label}</button>)}
+        {shopTime && <button aria-pressed={activeTab === 'shop-time'} className="manager-tab" onClick={() => setActiveTab('shop-time')} type="button"><Icon name="hours"/>Shop Time</button>}
+        {salesRoster && <button aria-pressed={activeTab === 'sales-staff'} className="manager-tab" onClick={() => setActiveTab('sales-staff')} type="button"><Icon name="account"/>Sales staff</button>}
       </nav>
     </header>
     {usersAccess && activeTab === 'users' && <UsersAccessWorkspace {...usersAccess}/>}

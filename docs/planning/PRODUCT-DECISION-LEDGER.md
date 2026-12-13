@@ -22,3 +22,5 @@ v1.1.2 released and read-only production smoke verified December12. Runtime0c6c4
 ## Overnight interface standardization
 
 Owner authorized autonomous reversible presentation development, isolated Preview only. Package1 adopts Calendar palette/density, central SVG vocabulary, labelled compact buttons, stacked menus, search-first booking creation and grouped allocation actions. Existing protections/calculations/search semantics remain. Desktop labels remain visible; mobile uses the same vocabulary. Significant choices and alternatives are in docs/design/INTERFACE-STANDARD.md. No Production release, real-record changes, stable-Test change, auth/permission change, whole-plan removal or future-area development.
+
+Package2: adopt a single Job header surface with bordered white editable fields rather than multiple grey boxes; keep meaningful status/highlight surfaces. Existing menu actions and confirmations remain, with consistent spacing/icons. Admin gets the same compact forms/tabs, with no settings or authority change. Print layout/measurement geometry are excluded from common screen-control styling.

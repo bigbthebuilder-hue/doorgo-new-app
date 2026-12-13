@@ -834,12 +834,12 @@ function CalendarProductionCard({ card, canDrag, colorId, dropPosition, highligh
 
 function CalendarItemIcon({card}:{card:ProductionBoardCard}){
   if(card.recordKind!=='calendar_item'&&card.recordKind!=='staff_away'&&card.recordKind!=='capacity_exception')return null;
-  const path=card.recordKind==='capacity_exception'?'M3 3l14 14M17 3L3 17':card.recordKind==='staff_away'?'M10 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM4 17a6 6 0 0 1 12 0M15 4l3 3m0-3-3 3':card.calendarItemType==='delivery'?'M2 5h9v8H2zM11 8h4l3 3v2h-7zM5 16a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z':card.calendarItemType==='customer_pickup'?'M4 6h12l-1 11H5L4 6Zm3 1V5a3 3 0 0 1 6 0v2':'M4 2h12v16H4zM7 6h6M7 10h6M7 14h4';
-  return <span aria-hidden="true" className="calendar-item-icon"><svg viewBox="0 0 20 20"><path d={path}/></svg></span>;
+  const name=card.recordKind==='capacity_exception'?'close':card.recordKind==='staff_away'?'staff_away':card.calendarItemType==='delivery'?'delivery':card.calendarItemType==='customer_pickup'?'customer_pickup':'note';
+  return <span aria-hidden="true" className="calendar-item-icon"><Icon name={name}/></span>;
 }
 
 function ToolbarButton({ children, disabled, label, onClick }: { children: React.ReactNode; disabled: boolean; label: string; onClick: () => void }) {
-  return <button aria-label={label} className="calendar-toolbar-button" disabled={disabled} onClick={onClick} type="button">{children}</button>;
+  return <button aria-label={label} className="calendar-toolbar-button" disabled={disabled} onClick={onClick} type="button"><Icon name={label.toLowerCase().includes('previous')?'previous':label.toLowerCase().includes('next')?'next':'schedule'}/><span className="sr-only">{children}</span></button>;
 }
 
 function formatDay(dateText: string): string {

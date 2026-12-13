@@ -135,3 +135,10 @@
  .app-shell-main[data-scroll-owner="workspace"]>.app-workspace.job-editor-workspace:has(.door-inline-glass){flex:1;height:auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
  .job-editor-workspace .door-line-workbench>.door-input-pane,.job-editor-workspace .door-line-workbench>.job-lines-pane{height:auto;overflow:visible}
 }
+/* Keep native details content intact; align its three code fields beside Door ID. */
+@media(min-width:768px){
+ .door-editor-controls>[data-label-field]{grid-column:1;align-self:start}
+ .door-editor-controls>.mobile-intake-section:has([data-label-field]){display:block;grid-column:2/-1;min-width:0}
+ .door-editor-controls>.mobile-intake-section:has([data-label-field])>.mobile-intake-section-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:.35rem}
+ .door-editor-controls>.mobile-intake-section .mobile-intake-section-fields>[data-label-field]{grid-column:auto;align-self:start}
+}

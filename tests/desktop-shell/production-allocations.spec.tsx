@@ -3,6 +3,7 @@ import {ProductionAllocationsHarness} from './ProductionAllocationsHarness';
 test('split uses exact versions without aggregate carry prompts',async({mount})=>{
  const view=await mount(<ProductionAllocationsHarness/>);
  await expect(view.getByText('4h allocation · 7h completed · 4h outstanding',{exact:true})).toBeVisible();
+ await view.getByText('Schedule',{exact:true}).click();
  await view.getByRole('button',{name:'Split',exact:true}).click();
  await view.getByRole('spinbutton').fill('2');await view.getByRole('button',{name:'Apply',exact:true}).click();
  const requests=JSON.parse(await view.getByTestId('allocation-requests').textContent()||'[]');
@@ -13,6 +14,7 @@ test('split uses exact versions without aggregate carry prompts',async({mount})=
 
 test('invalid split cannot submit while an hours draft is empty or exceeds allocation',async({mount})=>{
  const view=await mount(<ProductionAllocationsHarness/>);
+ await view.getByText('Schedule',{exact:true}).click();
  await view.getByRole('button',{name:'Split',exact:true}).click();
  await view.getByRole('spinbutton').fill('');await expect(view.getByRole('button',{name:'Apply',exact:true})).toBeDisabled();
  await view.getByRole('spinbutton').fill('4');await expect(view.getByRole('button',{name:'Apply',exact:true})).toBeDisabled();
@@ -23,6 +25,7 @@ for(const size of [{width:390,height:844},{width:768,height:1024},{width:1365,he
  test(`production controls remain accessible at ${size.width}px`,async({mount,page})=>{
   await page.setViewportSize(size);
   const view=await mount(<ProductionAllocationsHarness/>);
+  await view.getByText('Production Progress',{exact:true}).click();
   await view.getByRole('button',{name:'Partial complete',exact:true}).click();
   await view.getByRole('spinbutton').fill('1');
   await expect(view.getByRole('button',{name:'Apply',exact:true})).toBeVisible();
@@ -53,6 +56,7 @@ test('hours below completed work are blocked with a readable message',async({mou
 
 test('Combine auto-selects the sole receiver and previews both dates before submitting exact revisions',async({mount})=>{
  const view=await mount(<ProductionAllocationsHarness/>);
+ await view.getByText('Schedule',{exact:true}).click();
  await view.getByRole('button',{name:'Combine',exact:true}).click();
  await expect(view.getByRole('combobox')).toHaveValue('TEST-receiver');
  await expect(view.getByText('2026-12-08: 7 → 3 / 10h')).toBeVisible();

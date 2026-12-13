@@ -1,4 +1,5 @@
 'use client';
+import {Icon} from '../ui/Icon';
 import { useCalendarActivity } from './CalendarActivity';
 
 import { useCallback, useEffect, useState } from 'react';
@@ -52,7 +53,7 @@ export function OperationalItemDateEditor({ card, closedDates, onClose, onSave, 
   };
 
   return <div className="calendar-floating-backdrop"><form aria-label={`Edit ${label} schedule`} className="calendar-quick-add calendar-quick-add-form" onSubmit={submit}>
-    <header><strong>Edit {label}</strong><button aria-label={`Close Edit ${label}`} onClick={close} type="button">×</button></header>
+    <header><strong>Edit {label}</strong><button aria-label={`Close Edit ${label}`} onClick={close} type="button"><Icon name="close"/></button></header>
     {snapshot ? <fieldset style={{border:0,padding:0,margin:0,minWidth:0}} disabled={saving||snapshot.completed}><OperationalFields kind={snapshot.kind} value={fields} identityReadOnly={snapshot.identityReadOnly} onChange={patch=>setFields(current=>({...current,...patch}))}/></fieldset> : <p>Loading current item...</p>}
     <div className="calendar-note-date-field"><span>Date (blank = Needs Attention)</span><DateOnlyPicker capacity={phone && snapshot?.kind === 'production' ? {estimatedHours:hours,internalJobId:null,loadAvailability:availability} : undefined} ariaLabel={`${label} date`} disabled={!snapshot||snapshot.completed||saving} id="calendar-operational-edit-date" onChange={(value) => { setDate(value); setClosedAcknowledged(false); }} value={date}/></div>
     {requiresClosedAcknowledgement ? <label><input checked={closedAcknowledged} disabled={saving} onChange={(event) => setClosedAcknowledged(event.target.checked)} type="checkbox"/> Confirm scheduling on this closed date.</label> : null}

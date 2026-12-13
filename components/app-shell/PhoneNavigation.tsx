@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import type { AppNavigationItem } from '@/lib/app-shell/navigation';
+import { Icon } from '../ui/Icon';
 import { DesktopNav } from './DesktopNav';
 
 const PhoneTitle = createContext<((title: string) => void) | null>(null);
@@ -30,9 +31,9 @@ export function PhoneNavigationProvider({ items, children }: { items: AppNavigat
   const close = () => { setOpen(false); trigger.current?.focus(); };
   const destination = [...items].sort((a,b) => b.href.length - a.href.length).find(item => pathname === item.href || pathname.startsWith(item.href + '/'));
   return <PhoneTitle.Provider value={setTitle}>
-    <header className="phone-workspace-header"><button ref={trigger} type="button" aria-label="Open navigation" aria-expanded={open} aria-controls="phone-navigation" onClick={() => setOpen(true)}>☰</button><strong>{title || destination?.label || 'DoorGo'}</strong></header>
+    <header className="phone-workspace-header"><button ref={trigger} type="button" aria-label="Open navigation" aria-expanded={open} aria-controls="phone-navigation" onClick={() => setOpen(true)}><Icon name="menu"/></button><strong>{title || destination?.label || 'DoorGo'}</strong></header>
     <dialog id="phone-navigation" ref={dialog} onClose={() => setOpen(false)} aria-label="DoorGo navigation" className="phone-navigation-dialog" onCancel={event => { event.preventDefault(); close(); }} onClick={event => { if (event.target === event.currentTarget) close(); }}>
-      <div className="phone-navigation-heading"><Image alt="DoorGo" src="/brand/v2/doorgo-internal-256.png" width={42} height={42} unoptimized/><div><strong>DoorGo</strong><small>Door Shop Operations</small></div><button autoFocus type="button" aria-label="Close navigation" onClick={close}>×</button></div>
+      <div className="phone-navigation-heading"><Image alt="DoorGo" src="/brand/v2/doorgo-internal-256.png" width={42} height={42} unoptimized/><div><strong>DoorGo</strong><small>Door Shop Operations</small></div><button autoFocus type="button" aria-label="Close navigation" onClick={close}><Icon name="close"/></button></div>
       <div onClick={event => { if ((event.target as HTMLElement).closest('a')) close(); }}><DesktopNav items={items}/></div>
     </dialog>
     {pathname.startsWith('/jobs') ? <p className="phone-portrait-guidance" role="status">Door entry is designed for portrait. Rotate your phone for the compact layout.</p> : null}

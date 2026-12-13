@@ -557,10 +557,10 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
     beginDateMove(card, null, calendarOrderCards(source?.cards ?? []).map((item) => item.bookingId));
   };
 
-  const phoneTools = <>{isPhone ? <button type="button" className="calendar-phone-search-toggle" aria-label="Search Calendar" aria-expanded={phoneSearchExpanded} onClick={()=>{setPhoneSearchExpanded(open=>!open);setLayersOpen(false);setNeedsAttentionOpen(false);}}>Search</button> : null}
+  const phoneTools = <>{isPhone ? <button type="button" className="calendar-phone-search-toggle" aria-label="Search Calendar" aria-expanded={phoneSearchExpanded} onClick={()=>{setPhoneSearchExpanded(open=>!open);setLayersOpen(false);setNeedsAttentionOpen(false);}}><Icon name="search"/>Search</button> : null}
       <div className="calendar-search" data-phone-search-open={phoneSearchExpanded || undefined} ref={searchWrapper} onBlur={() => window.setTimeout(() => { if (!searchWrapper.current?.contains(document.activeElement)) setSearchOpen(false); }, 0)}>
         <label><span className="sr-only">Search by name or sales order</span><input aria-activedescendant={searchOpen&&activeSearchId?searchResultId(activeSearchId):undefined} aria-autocomplete="list" aria-controls="calendar-search-results" aria-expanded={searchOpen} onChange={(event) => { const value = event.target.value; calendarSearch.invalidate(!value.trim()); setSearch(value); setHighlightedResult(0); setSearchOpen(Boolean(value.trim())); }} onFocus={() => { setNeedsAttentionOpen(false); setSearchOpen(Boolean(search.trim())); }} onKeyDown={onSearchKeyDown} placeholder="Name / SO Search" role="combobox" type="search" value={search}/></label>
-        {isPhone ? <button type="button" aria-label="Close Calendar search" onClick={()=>{setPhoneSearchExpanded(false);setSearchOpen(false);}}>×</button> : null}
+        {isPhone ? <button type="button" aria-label="Close Calendar search" onClick={()=>{setPhoneSearchExpanded(false);setSearchOpen(false);}}><Icon name="close"/></button> : null}
         {searchOpen ? <div className="calendar-search-results" id="calendar-search-results" role="listbox">
           {/* React's refs rule cannot trace that these callbacks run only from click events. */}
           {/* eslint-disable-next-line react-hooks/refs */}
@@ -579,7 +579,7 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
       </div>
       {isPhone && phoneNavigation ? createPortal(<div className="phone-calendar-tools">{phoneTools}</div>,phoneNavigation) : isPhone ? <div className="phone-calendar-tools">{phoneTools}</div> : phoneTools}
       <NeedsAttentionToolbar calendarWeek={isPhone ? getMondayForDate(phone.date) : navigationMonday} canInteract={canInteract} canDrag={!isPhone} canUseCalendar={canUseCalendar} canOpenJobs={canOpenJobs} cards={visibleNeedsAttention} colorIdForCard={colorIdForCard} count={displayBoard.needsAttentionCards.length} dropReady={needsAttentionDropReady} highlightedBookingId={highlightedBookingId} onAdd={()=>openQuickAdd(null)} onDetails={openDetails} onDragEnd={onCardDragEnd} onDragStart={onCardDragStart} onDrop={onNeedsAttentionDrop} onToggle={() => setNeedsAttentionOpen((open) => !open)} open={needsAttentionOpen} wrapperRef={needsAttentionWrapper}/>
-      <button className="calendar-toolbar-button" type="button" title="Calendar document workflow is planned for a later pass">Documents · 0</button>
+      <button className="calendar-toolbar-button" type="button" title="Calendar document workflow is planned for a later pass"><Icon name="documents"/>Documents · 0</button>
       {isPhone ? <details className="phone-calendar-sync"><summary aria-label="Synchronization status" title="Synchronization status">↻</summary><span className="calendar-refresh-status" data-state={refreshStatus.state} role="status" title={refreshStatus.checkedAt ? 'Last checked '+new Date(refreshStatus.checkedAt).toLocaleTimeString() : 'Checks for shared changes every 10 seconds while idle'}>{refreshStatus.label}</span></details> : <span className="calendar-refresh-status" data-state={refreshStatus.state} role="status" title={refreshStatus.checkedAt ? 'Last checked '+new Date(refreshStatus.checkedAt).toLocaleTimeString() : 'Checks for shared changes every 10 seconds while idle'}>{refreshStatus.label}</span>}
       {pending ? <span className="sr-only" role="status">Loading Calendar…</span> : null}
     </header>
@@ -658,7 +658,7 @@ function LayersPicker({ colors, layers, onColor, open, setOpen, toggle, visible 
     ['OTHER', layers.filter((layer) => !['production', 'delivery', 'customer_pickup'].includes(layer.kind))],
   ] as const;
   return <div className="calendar-layers" ref={wrapper}>
-    <button aria-expanded={open} className="calendar-toolbar-button" onClick={() => setOpen(!open)} type="button">Layers</button>
+    <button aria-expanded={open} className="calendar-toolbar-button" onClick={() => setOpen(!open)} type="button"><Icon name="filter"/>Layers</button>
     {open ? <div className="calendar-layers-menu">
       {groups.map(([label, groupLayers]) => <fieldset key={label}><legend>{label}</legend>{groupLayers.map((layer) => <div className="calendar-layer-row" data-unavailable={!layer.available || undefined} key={layer.key}><label><input checked={layer.available && visible.includes(layer.key)} disabled={!layer.available} onChange={() => toggle(layer.key)} type="checkbox"/><span>{layer.label}</span></label>{!layer.available?<small>Later</small>:null}<LayerColorPicker label={layer.label} onChange={(color)=>onColor(layer.key,color)} value={colors[layer.key]??layer.colorId??'sky'}/></div>)}</fieldset>)}
     </div> : null}

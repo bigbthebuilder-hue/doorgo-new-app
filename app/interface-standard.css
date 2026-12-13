@@ -59,3 +59,7 @@
  .job-editor-workspace .app-overlay-workspace{inset-block-start:10.0625rem}
 }
 .app-unsaved-dialog{border-radius:var(--dg-radius)}.work-order-preview-controls button{display:inline-flex;align-items:center;gap:.4rem}
+/* Keep all line identifiers visible while sharing the available desktop width. */
+@media(min-width:768px){.job-line-card>.mobile-intake-section>.mobile-intake-section-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .5rem}.job-line-card>.mobile-intake-section>.mobile-intake-section-fields>:not([data-label-field]){grid-column:1/-1}}
+@media(min-width:1200px){.job-line-card>.mobile-intake-section>.mobile-intake-section-fields{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.job-work-order-menu>div button{display:flex;align-items:center;gap:.4rem;min-height:var(--dg-control-height);padding:.35rem .5rem;color:var(--app-color-text);font-size:.8125rem;font-weight:650;line-height:1.25;text-align:left}

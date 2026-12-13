@@ -15,7 +15,7 @@ export const iconPaths = {
  split:'M12 20v-7M12 13 5 6m7 7 7-7M5 11V5h6m2 0h6v6', combine:'M5 4v5l7 6 7-6V4M12 15v6m-4-4 4 4 4-4',
  start:'m8 4 12 8-12 8z', complete:'m5 12 4 4L19 6', reopen:'M4 10a8 8 0 1 1 1 8M4 4v6h6',
  print:'M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6z', label:'M3 3h9l9 9-9 9-9-9zM7 7h.01', download:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',
- save:'M4 3h13l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8', exit:'M10 4H4v16h6M10 12h11m-4-4 4 4-4 4',
+ send:'m3 3 18 9-18 9 4-9zM7 12h14', save:'M4 3h13l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8', exit:'M10 4H4v16h6M10 12h11m-4-4 4 4-4 4',
  duplicate:'M8 8h13v13H8zM16 8V3H3v13h5', merge:'M4 4v5l8 7 8-7V4M12 16v5', delete:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
  progress:'M4 20h16M6 16v-4m6 4V8m6 8V4', info:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 11v6m0-10h.01'
 } as const;

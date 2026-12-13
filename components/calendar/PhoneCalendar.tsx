@@ -1,4 +1,6 @@
 'use client';
+import { showProductionStarted } from '@/lib/calendar/presentation';
+import { Icon } from '@/components/ui/Icon';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ProductionBoardCard, ProductionBoardDay } from '@/lib/production-board/types';
 import { addDaysToDateOnly, getMondayForDate } from '@/lib/production-board/date-utils';
@@ -79,15 +81,15 @@ export function PhoneCalendar({ date, today, owner, day, loading, loadError, onR
   return <section className="phone-calendar" aria-label="Daily Calendar">
     <header className="phone-calendar-navigation">
       <div className="phone-calendar-heading" ref={datePickerRoot}>
-        <button aria-label="Previous day" disabled={date <= minimum} onClick={() => go(addDaysToDateOnly(date,-1))}>‹</button>
+        <button aria-label="Previous day" disabled={date <= minimum} onClick={() => go(addDaysToDateOnly(date,-1))}><Icon name="previous"/></button>
         <button className="phone-calendar-date-toggle" aria-label={`Choose date: ${fullDate}`} aria-expanded={datePickerOpen} aria-haspopup="dialog" onClick={()=>setDatePickerOpen(open=>!open)}>{new Intl.DateTimeFormat('en-CA',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'))} <span aria-hidden="true">▾</span></button>
-        <button aria-label="Next day" disabled={addDaysToDateOnly(date,1) >= maximum} onClick={() => go(addDaysToDateOnly(date,1))}>›</button><button onClick={() => go(today)}>Today</button>
-        {datePickerOpen ? <div className="phone-calendar-jump" role="dialog" aria-label="Choose Calendar date"><label><span>Jump to date</span><input aria-label="Jump to date" type="date" min={minimum} max={addDaysToDateOnly(maximum,-1)} value={date} onChange={event => { if (validDate(event.target.value)) go(event.target.value); }}/></label><button aria-label="Close date picker" onClick={()=>setDatePickerOpen(false)}>×</button></div> : null}
+        <button aria-label="Next day" disabled={addDaysToDateOnly(date,1) >= maximum} onClick={() => go(addDaysToDateOnly(date,1))}><Icon name="next"/></button><button onClick={() => go(today)}>Today</button>
+        {datePickerOpen ? <div className="phone-calendar-jump" role="dialog" aria-label="Choose Calendar date"><label><span>Jump to date</span><input aria-label="Jump to date" type="date" min={minimum} max={addDaysToDateOnly(maximum,-1)} value={date} onChange={event => { if (validDate(event.target.value)) go(event.target.value); }}/></label><button aria-label="Close date picker" onClick={()=>setDatePickerOpen(false)}><Icon name="close"/></button></div> : null}
       </div>
       <div className="phone-calendar-week" onTouchStart={event => start(event,true)} onTouchEnd={end} onTouchCancel={() => { gesture.current = null; }}>
-        <button aria-label="Previous week" disabled={addDaysToDateOnly(date,-7)<minimum} onClick={() => go(addDaysToDateOnly(date,-7))}>‹</button>
+        <button aria-label="Previous week" disabled={addDaysToDateOnly(date,-7)<minimum} onClick={() => go(addDaysToDateOnly(date,-7))}><Icon name="previous"/></button>
         {Array.from({length:7},(_,i) => addDaysToDateOnly(monday,i)).map(d => <button aria-label={d} aria-pressed={d===date} disabled={d<minimum||d>=maximum} key={d} onClick={() => { if (!moved.current) go(d); moved.current=false; }}><span>{new Intl.DateTimeFormat('en',{weekday:'narrow',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'))}</span><strong>{Number(d.slice(8))}</strong></button>)}
-        <button aria-label="Next week" disabled={addDaysToDateOnly(date,7)>=maximum} onClick={() => go(addDaysToDateOnly(date,7))}>›</button>
+        <button aria-label="Next week" disabled={addDaysToDateOnly(date,7)>=maximum} onClick={() => go(addDaysToDateOnly(date,7))}><Icon name="next"/></button>
       </div>
       <div className="phone-calendar-capacity" data-capacity-state={day ? calendarDayCapacityState(day) : 'unknown'}>
         <details key={date} className="phone-calendar-day-info"><summary aria-label="Day information">{loading ? 'Loading day…' : day ? `${day.totalKnownShopHours}h booked · ${calendarCapacityLabel(day)}` : 'Closed / unavailable'} <span aria-hidden="true">▾</span></summary>
@@ -100,7 +102,7 @@ export function PhoneCalendar({ date, today, owner, day, loading, loadError, onR
       {!loading && loadError ? <p role="alert">This day could not load. <button onClick={onRetry}>Try again</button></p> : null}
       {!loading && !loadError && cards.map(card => { const identity=calendarCardIdentity(card); const color=calendarCardColor(card,colorId(card)); const operational=card.recordKind==='staff_away'||card.recordKind==='capacity_exception'||card.recordKind==='calendar_item'; return <button className="phone-calendar-row" data-booking-id={card.bookingId} data-completed={Boolean(card.completedAt)||undefined} data-highlighted={card.bookingId===highlighted||undefined} key={card.bookingId} style={{backgroundColor:color.background,color:color.foreground}} onClick={() => { if (!moved.current) { capture(); onOpen(card); } moved.current=false; }} title={[identity.primary,calendarExpandedCardMeta(card),card.siteAddress].filter(Boolean).join(' · ')}>
         <span className="phone-calendar-row-copy"><strong>{identity.primary}</strong><small>{[identity.salesOrder,card.siteAddress,operational ? calendarItemTypeLabel(card) : card.details || card.timing].filter(Boolean).join(' · ') || card.typeLabel}</small></span>
-        <span className="phone-calendar-row-hours">{card.allocation?.startedAt?<span aria-label="Production started">▶ </span>:null}{card.completedAt ? <span aria-label="Completed">✓ </span> : null}{!operational ? card.shopHoursKnown ? (card.allocation?.managed && (card.allocation.allocationCount??2)>1)?`${card.shopHours??0}/${card.allocation.totalHours}h`:`${card.shopHours ?? 0}h` : 'TBD' : card.calendarItemType==='delivery' ? '↗' : card.calendarItemType==='customer_pickup' ? '↙' : '•'}</span>
+        <span className="phone-calendar-row-hours">{showProductionStarted(card)?<span aria-label="Production started">▶ </span>:null}{card.completedAt ? <span aria-label="Completed">✓ </span> : null}{!operational ? card.shopHoursKnown ? (card.allocation?.managed && (card.allocation.allocationCount??2)>1)?`${card.shopHours??0}/${card.allocation.totalHours}h`:`${card.shopHours ?? 0}h` : 'TBD' : card.calendarItemType==='delivery' ? '↗' : card.calendarItemType==='customer_pickup' ? '↙' : '•'}</span>
       </button>; })}
       {!loading&&!loadError&&!cards.length ? <p className="phone-calendar-empty">No visible bookings for this day.</p> : null}
     </div>

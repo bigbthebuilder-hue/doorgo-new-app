@@ -1,4 +1,7 @@
 'use client';
+import {doorLineIssues,type DoorLineIssue} from '@/lib/jobs/door-line-validation-presentation';
+import {normalizeJobHeaderInput} from '@/lib/jobs/job-intake-contract';
+import {Icon} from '../ui/Icon';
 import {loadProductionHourReview} from '@/lib/production-bookings/hour-review-actions';
 import {ProductionHoursConfirmation} from '../calendar/ProductionHoursConfirmation';
 import {ManualHoursIndicator} from '../calendar/ManualHoursIndicator';
@@ -154,6 +157,9 @@ export function JobHeaderForm({ productionAllocated=false,
   const snapshot = (nextValues = values, nextLines = lines, nextStage = lifecycleStage, nextPendingPo = pendingPoNumber) => jobAggregateDirtySnapshot({ values: nextValues, lines: nextLines, lifecycleStage: nextStage, pendingPoNumber: nextPendingPo });
   const [baseline, setBaseline] = useState(() => { const initial = initialValues(initialJob, defaultSalesperson, initialDraft?.header); return jobAggregateDirtySnapshot({ values: initial, lines: initialJob?.lines ?? initialDraft?.lines ?? [], lifecycleStage: initialLifecycle(initialJob, initialDraft?.header), pendingPoNumber: poNumberText(initial.poNumbers) }); });
   const [message, setMessage] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+  const [lineIssues,setLineIssues]=useState<DoorLineIssue[]>([]);
+  const [validationTarget,setValidationTarget]=useState<{token:number;issue:DoorLineIssue}|null>(null);
+  const validationToken=useRef(0);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [salesOrderChecking, setSalesOrderChecking] = useState(false);
   const [earlySalesOrderError, setEarlySalesOrderError] = useState(false);
@@ -252,6 +258,11 @@ export function JobHeaderForm({ productionAllocated=false,
       setMessage({ kind: 'error', text: salesOrderChecking ? 'Wait for the Sales Order check.' : fieldErrors.bizTrackSalesOrder });
       return false;
     }
+    const header=normalizeJobHeaderInput(input,defaultSalesperson);
+    if(!header.ok){setFieldErrors(header.fieldErrors);setJobDetailsOpen(true);setMessage({kind:'error',text:header.message});return false;}
+    const issues=doorLineIssues(submittedLines);
+    setLineIssues(issues);
+    if(issues.length){setMessage({kind:'error',text:'Correct the listed door-line fields before saving.'});setValidationTarget({token:++validationToken.current,issue:issues[0]});return false;}
     const normalizedPoNumbers = normalizePoNumbers(poNumbersFromText(pendingPoNumber));
     if (!normalizedPoNumbers.ok) {
       setFieldErrors((current) => ({ ...current, poNumbers: normalizedPoNumbers.message }));
@@ -317,6 +328,8 @@ export function JobHeaderForm({ productionAllocated=false,
       setEarlySalesOrderError(false);
       setMessage({ kind: 'error', text: result.message });
       setFieldErrors(result.fieldErrors ?? {});
+      const issues=doorLineIssues(lines,result.fieldErrors);setLineIssues(issues);
+      if(issues.length)setValidationTarget({token:++validationToken.current,issue:issues[0]});
       if (Object.keys(result.fieldErrors ?? {}).length) setJobDetailsOpen(true);
       return null;
     }
@@ -389,8 +402,8 @@ export function JobHeaderForm({ productionAllocated=false,
   const archiveTarget = jobArchiveTarget(job, canEdit && !intakeSaving && !isPending);
   const deleteTarget = jobDeleteTarget(job, canPermanentlyDelete && !intakeSaving && !isPending);
   const bottomActions = <>
-    <button className="app-button app-button-secondary" onClick={leave} type="button">Exit</button>
-    {job ? <details className="job-work-order-menu relative" open={openBottomMenu === 'documents'} ref={documentsMenu}><summary className="app-button app-button-secondary cursor-pointer list-none" onClick={(event) => { event.preventDefault(); setOpenBottomMenu((current) => current === 'documents' ? null : 'documents'); }}>Documents ▾</summary><div className="absolute bottom-full right-0 z-20 mb-1 grid min-w-44 gap-1 rounded-md border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"><span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Work Order</span><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => openWorkOrder('preview')} type="button">Preview</button><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => openWorkOrder('download')} type="button">Download</button><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => openWorkOrder('print')} type="button">Print Work Order</button><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => {
+    <button className="app-button app-button-secondary" onClick={leave} type="button"><Icon name="exit"/>Exit</button>
+    {job ? <details className="job-work-order-menu relative" open={openBottomMenu === 'documents'} ref={documentsMenu}><summary className="app-button app-button-secondary cursor-pointer list-none" onClick={(event) => { event.preventDefault(); setOpenBottomMenu((current) => current === 'documents' ? null : 'documents'); }}><Icon name="documents"/>Documents <Icon name="chevron"/></summary><div className="absolute bottom-full right-0 z-20 mb-1 grid min-w-44 gap-1 rounded-md border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"><span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Work Order</span><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => openWorkOrder('preview')} type="button"><Icon name="documents"/>Preview</button><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => openWorkOrder('download')} type="button"><Icon name="download"/>Download</button><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => openWorkOrder('print')} type="button"><Icon name="print"/>Print Work Order</button><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => {
       setOpenBottomMenu(null);
       if (hasUnappliedLineChanges) {
         setMessage({ kind: 'error', text: 'Apply or cancel the door editor changes before printing door labels.' });
@@ -406,9 +419,9 @@ export function JobHeaderForm({ productionAllocated=false,
           setMessage({ kind: 'error', text: 'DoorGo could not save this Job. Please try again.' });
         }
       });
-    }} type="button">Print Door Labels</button><WorkOrderSendEntryButton dirty={dirty} disabled={isPending || intakeSaving} hasSavedJob={Boolean(job)} hasUnappliedLineChanges={hasUnappliedLineChanges} onBlocked={(text) => setMessage({ kind: 'error', text })} onOpen={() => router.push(outputPath(job.internalJobId, 'send'))}/></div></details> : null}
-    {archiveTarget || deleteTarget ? <details className="job-actions-menu relative" open={openBottomMenu === 'job-actions'} ref={jobActionsMenu}><summary className="app-button app-button-secondary cursor-pointer list-none" onClick={(event) => { event.preventDefault(); setOpenBottomMenu((current) => current === 'job-actions' ? null : 'job-actions'); }}>Job Actions ▾</summary><div className="absolute right-0 z-20 grid min-w-52 gap-1 rounded-md border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"><span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Job Actions</span><JobArchiveControl onArchive={archiveDraftJobAction} onNavigate={(path) => router.push(path)} target={archiveTarget}/><JobDeleteControl onDelete={deleteDraftJobAction} onNavigate={(path) => router.push(path)} target={deleteTarget}/></div></details> : null}
-    {canEdit ? <>{navigationDirty ? <span className="job-unsaved-hint" role="status">Save to apply changes</span> : null}<button aria-busy={pendingSaveIntent==='save'||undefined} className="app-button app-button-primary" disabled={isPending || intakeSaving || salesOrderChecking || Boolean(fieldErrors.bizTrackSalesOrder) || Boolean(transferReview && unresolvedTransferBlockers(transferReview.blockers).length)} onClick={() => save(false)} type="button">{pendingSaveIntent==='save' ? 'Saving…' : transferReview ? 'Save as Native Job' : 'Save'}</button>{!transferReview ? <button aria-busy={pendingSaveIntent==='exit'||undefined} className="app-button app-button-dark" disabled={isPending || intakeSaving || salesOrderChecking || Boolean(fieldErrors.bizTrackSalesOrder)} onClick={() => save(true)} type="button">{pendingSaveIntent==='exit'?'Saving…':'Save and Exit'}</button> : null}</> : null}
+    }} type="button"><Icon name="label"/>Print Door Labels</button><WorkOrderSendEntryButton dirty={dirty} disabled={isPending || intakeSaving} hasSavedJob={Boolean(job)} hasUnappliedLineChanges={hasUnappliedLineChanges} onBlocked={(text) => setMessage({ kind: 'error', text })} onOpen={() => router.push(outputPath(job.internalJobId, 'send'))}/></div></details> : null}
+    {archiveTarget || deleteTarget ? <details className="job-actions-menu relative" open={openBottomMenu === 'job-actions'} ref={jobActionsMenu}><summary className="app-button app-button-secondary cursor-pointer list-none" onClick={(event) => { event.preventDefault(); setOpenBottomMenu((current) => current === 'job-actions' ? null : 'job-actions'); }}><Icon name="menu"/>Job Actions <Icon name="chevron"/></summary><div className="absolute right-0 z-20 grid min-w-52 gap-1 rounded-md border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"><span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Job Actions</span><JobArchiveControl onArchive={archiveDraftJobAction} onNavigate={(path) => router.push(path)} target={archiveTarget}/><JobDeleteControl onDelete={deleteDraftJobAction} onNavigate={(path) => router.push(path)} target={deleteTarget}/></div></details> : null}
+    {canEdit ? <>{navigationDirty ? <span className="job-unsaved-hint" role="status">Save to apply changes</span> : null}<button aria-busy={pendingSaveIntent==='save'||undefined} className="app-button app-button-primary" disabled={isPending || intakeSaving || salesOrderChecking || Boolean(fieldErrors.bizTrackSalesOrder) || Boolean(transferReview && unresolvedTransferBlockers(transferReview.blockers).length)} onClick={() => save(false)} type="button"><Icon name="save"/>{pendingSaveIntent==='save' ? 'Saving…' : transferReview ? 'Save as Native Job' : 'Save'}</button>{!transferReview ? <button aria-busy={pendingSaveIntent==='exit'||undefined} className="app-button app-button-dark" disabled={isPending || intakeSaving || salesOrderChecking || Boolean(fieldErrors.bizTrackSalesOrder)} onClick={() => save(true)} type="button"><Icon name="exit"/>{pendingSaveIntent==='exit'?'Saving…':'Save and Exit'}</button> : null}</> : null}
   </>;
   return (
     <>
@@ -483,7 +496,7 @@ export function JobHeaderForm({ productionAllocated=false,
         </div> : null}
       </div>
 
-      <div className="mt-3"><DoorLineWorkspace shopTimeRates={shopTimeRates} onLineMutation={(mutation) => { pendingIntakeMutation.current = mutation; }} onPersistLines={transferReview ? undefined : persistIntakeLines} savePending={isPending || intakeSaving} lastSavedChange={lastIntakeChange} canEdit={canEdit} hingeColor={values.hingeColor} lifecycleStage={lifecycleStage} lines={lines} onChange={setLines} onHingeColorChange={(value) => update('hingeColor', value)} onUnappliedChange={setHasUnappliedLineChanges}/></div>
+      <div className="mt-3"><DoorLineWorkspace validationIssues={lineIssues} validationTarget={validationTarget} onValidationTarget={issue=>setValidationTarget({token:++validationToken.current,issue})} shopTimeRates={shopTimeRates} onLineMutation={(mutation) => { pendingIntakeMutation.current = mutation; }} onPersistLines={transferReview ? undefined : persistIntakeLines} savePending={isPending || intakeSaving} lastSavedChange={lastIntakeChange} canEdit={canEdit} hingeColor={values.hingeColor} lifecycleStage={lifecycleStage} lines={lines} onChange={next=>{setLines(next);if(lineIssues.length)setLineIssues(doorLineIssues(next));}} onHingeColorChange={(value) => update('hingeColor', value)} onUnappliedChange={setHasUnappliedLineChanges}/></div>
 
       {!inAppShell && message ? <p className={`mt-5 rounded-xl p-3 text-sm ${message.kind === 'success' ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100' : 'bg-rose-50 text-rose-900 dark:bg-rose-950 dark:text-rose-100'}`} role="status">{message.text}</p> : null}
       {!inAppShell ? <div className="job-editor-actions flex flex-wrap gap-1 border-t border-slate-200 py-1.5">{bottomActions}</div> : null}

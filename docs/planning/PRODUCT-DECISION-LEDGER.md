@@ -17,3 +17,44 @@ Release execution and observed hosted status: [v1.1.2 register](../releases/2026
 ### Release outcome
 
 v1.1.2 released and read-only production smoke verified December12. Runtime0c6c443; READY Production deployment dpl_47ppbmnR12xPTXE1HXy1bnyibKia is current at the canonical URL. Only the approved two-RPC migration20261212235054 applied. All47 DoorGo table counts/content hashes preserved; no customer, calculation, adjustment, allocation-history or fulfillment changes. Whole-plan removal/card redesign remain deferred. Next owner item: physical phone usability. No further development or release action is implied by this record.
+
+
+## Overnight interface standardization
+
+Owner authorized autonomous reversible presentation development, isolated Preview only. Package1 adopts Calendar palette/density, central SVG vocabulary, labelled compact buttons, stacked menus, search-first booking creation and grouped allocation actions. Existing protections/calculations/search semantics remain. Desktop labels remain visible; mobile uses the same vocabulary. Significant choices and alternatives are in docs/design/INTERFACE-STANDARD.md. No Production release, real-record changes, stable-Test change, auth/permission change, whole-plan removal or future-area development.
+
+Package2: adopt a single Job header surface with bordered white editable fields rather than multiple grey boxes; keep meaningful status/highlight surfaces. Existing menu actions and confirmations remain, with consistent spacing/icons. Admin gets the same compact forms/tabs, with no settings or authority change. Print layout/measurement geometry are excluded from common screen-control styling.
+
+- Overnight browser review: keep descriptive copy-separation wording and explicit quantity labels. Stack compact booking metadata labels above values; make Job date controls match editable inputs. Reuse the same search hook in Note editing with job lookup first. Group rather than expand production actions. All choices reversible and awaiting owner visual acceptance.
+
+### December 13 - owner-review handoff recovered
+
+Interface development remains at `5181719`; latest isolated acceptance `0cbb28c` confirmed READY. Final consolidated visual report and explicit completed/partial coverage and owner checklist: [interface handoff](../releases/interface-standardization-handoff/HANDOFF.md). No new design decisions or feature development. Existing retained-results/200ms search behavior confirmed, without claiming a backend speed improvement. Owner visual/physical-device and designated isolated workflow acceptance remains outstanding. Production release hold and stable-Test/customer-data protections remain unchanged.
+
+### R06 second interface pass - revised candidate ready for review
+
+Supersedes the ui.1 owner-review handoff for interface acceptance only. Reconciled R06 against ab708ce and preserved both original candidates under recovery/interface-pre-r06 and recovery/interface-acceptance-pre-r06. Implemented the approved [R06 package](../releases/r06-interface/APPROVED-PACKAGE.md) and [design addendum](../design/R06-OWNER-ADDENDUM.md). Permanent desktop header compacted without collapse; accepted phone selector retained. Phone Job content now scrolls with Save/header accessible. Numeric drafts preserve emptiness and legitimate zero; blank Staff commit is rejected. Started display hides on all-completed jobs without editing history. Label preview workspace enlarged; physical template unchanged. Production Board and glass catalogue deferred. Revised v1.1.2-ui.2 is READY in isolated Preview, with [visual report and owner checklist](../releases/r06-interface/HANDOFF.md). Production/stable Test/customer holds unchanged; no release authorization implied.
+
+
+## v1.1.2-ui.3 — final acceptance corrections (December 13, 2026)
+
+Continues accepted ui.2 development 36c6ffb / acceptance bc02457. Recovery branches recovery/interface-ui2-accepted and recovery/interface-ui2-acceptance preserve those exact candidates. Production release remains held; stable Test and customer records are preserved.
+
+Admin sections share explicit Save styling, purple modified-field treatment and saved-value comparison. Returning to the saved value removes the highlight. Section, record and application navigation use Save and continue / Discard changes / Cancel. Existing native and server validation gate saving; failed saves preserve drafts, successful saves establish a clean baseline. Browser close/reload retains the native unsaved warning. Existing password clearing behavior remains for credential security; permissions and server actions remain authoritative.
+
+Job aggregate validation uses the existing canonical header/door validators before requesting hours review or additional dates. Errors identify the line and named fields, offer direct line selection and focus the first invalid field. Current unapplied door edits are preserved. Completed-job recalculation/allocation architecture remains unchanged; owner-tested DG-000010 continuity is reused. Calendar completed-production details no longer show the persistent reopen instruction; action protections remain unchanged.
+
+Verification: targeted canonical diagnostic tests, TypeScript, scoped lint, production build, synthetic hosted Admin navigation/save-failure and job validation interaction checks. No real customer or account mutations, migrations, Production or stable Test deployment occurred. Owner acceptance of authenticated persistence, physical-device usability and final release authorization remain outstanding. Final runtime and verification details are in ui3-corrections.md.
+
+Final ui.3 runtime: efc1377, Preview READY at https://doorgo-new-i7vqsbqyy-bigbthebuilder-hues-projects.vercel.app . See [correction report](../releases/ui3-corrections.md) for targeted evidence and outstanding owner acceptance. Production hold remains.
+
+
+## v1.1.3 controlled Production release — December 13, 2026
+
+Owner accepted ui.3 development 9f5b5e2 / acceptance cb58cea, including Admin/Calendar corrections, layouts and additional production scheduling. TEST Failed Adoption remains a deliberate synthetic-data exception: correction behavior unconfirmed, no application regression established; no further investigation performed.
+
+Release uses the development tree with normal Production Supabase/Auth/email integration (byte-identical to v1.1.2 for these adapters), normal DoorGo/PWA identity and v1.1.3 version. Acceptance branch isolation overrides are excluded. Development-only public/interface-review bundle is removed from the Production release; accepted implementation/layouts are unchanged.
+
+Recovery: recovery/v113-production-v112 preserves main 9188574; immutable prior READY Production dpl_47ppbmnR12xPTXE1HXy1bnyibKia at 0c6c443 remains available. recovery/v113-accepted-ui3 preserves 9f5b5e2. Application recovery retains existing database definitions and all current data; no migration or data rollback is involved.
+
+Completed candidate verification is reused. Release-specific checks cover version, clean integration boundaries, build/typecheck, current Production deployment and non-mutating live smoke. Physical printing/scanning remains outstanding. Final status: see docs/releases/v1.1.3-production.md.

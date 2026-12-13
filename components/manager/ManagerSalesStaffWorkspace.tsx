@@ -1,4 +1,5 @@
 'use client';
+import {useAdminEditor} from './AdminEditing';
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
@@ -6,20 +7,22 @@ import { saveSalesStaff } from '@/lib/manager/sales-staff-actions';
 import type { SalesRoster, SalesStaff } from '@/lib/manager/sales-staff-server';
 
 function StaffRow({ staff, users }: { staff: SalesStaff; users: SalesRoster['users'] }) {
+  const editor=useAdminEditor();
   const router = useRouter();
   const [pending, start] = useTransition();
   const [message, setMessage] = useState('');
   const savedUserUnavailable = staff.linkedUserId && !users.some(user => user.id === staff.linkedUserId);
-  return <form className="flex flex-wrap items-end gap-3 border-b py-2" onSubmit={event => {
+  return <form {...editor.formProps} className="flex flex-wrap items-end gap-3 border-b py-2" onSubmit={event => {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
     const linkedUser = String(values.get('login') ?? '');
     start(async () => {
       try {
-        const result = await saveSalesStaff(staff.id, staff.revision, values.has('salesStaff'), linkedUser || null);
+        const result = await editor.run(()=>saveSalesStaff(staff.id, staff.revision, values.has('salesStaff'), linkedUser || null));
         setMessage(result.message);
         if (result.ok) router.refresh();
       } catch {
+        editor.complete(false);
         setMessage('Sales staff settings could not be saved.');
       }
     });

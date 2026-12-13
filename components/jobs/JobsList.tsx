@@ -1,5 +1,6 @@
 'use client';
 
+import {Icon} from '../ui/Icon';
 import Link from 'next/link';
 import { SavedJobPrint, type SavedPrintRequest } from './SavedJobPrint';
 import { useMemo, useState } from 'react';
@@ -30,13 +31,13 @@ export function JobsList({ jobs, filter = '', salesperson = '' }: { jobs: Native
           {filteredJobs.filter(job => (job.isComplete === true) === completed).map((job) => (
           <article className="jobs-row jobs-data-row min-h-10 border-b border-slate-200 px-1 py-0.5 last:border-b-0" key={job.internalJobId}>
             <h3 className="truncate text-[13px] font-semibold">{visibleJobIdentifier(job)}</h3>
-            <Link className="app-button app-button-secondary jobs-open" href={`/jobs/${job.internalJobId}/edit`}>Open</Link>
+            <Link className="app-button app-button-secondary jobs-open" href={`/jobs/${job.internalJobId}/edit`}><Icon name="jobs"/>Open</Link>
             <span className="truncate text-xs" title={job.customer ?? undefined}>{job.customer ?? 'Customer not entered'}</span>
             <span className="truncate text-xs text-slate-600" title={job.siteAddress ?? undefined}>{job.siteAddress ?? 'Site not entered'}</span>
             <time className="jobs-updated text-[11px] text-slate-500" dateTime={job.updatedAt}><span className="jobs-mobile-date-label">Last updated: </span>{formattedUpdatedAt(job.updatedAt)}</time>
             <span className="w-fit rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900 dark:bg-amber-950 dark:text-amber-100">{job.lifecycleStage}</span>
             <span className="text-[11px] text-slate-600">{job.activeLineCount} active{job.archivedLineCount ? ` · ${job.archivedLineCount} archived` : ''}</span>
-            <div className="flex items-center justify-self-end gap-1"><details className="job-list-more relative" open={openMenu === job.internalJobId}><summary aria-label={`More actions for ${visibleJobIdentifier(job)}`} className="app-button jobs-more-button cursor-pointer" onClick={event => { event.preventDefault(); setOpenMenu(current => current === job.internalJobId ? null : job.internalJobId); }}>⋯</summary><div className="job-print-menu">{(['work-order', 'labels'] as const).map(kind => <button className="app-button" type="button" key={kind} onClick={() => setPrintRequest({ internalJobId: job.internalJobId, kind })}>{kind === 'labels' ? 'Print Labels' : 'Print Work Order'}</button>)}</div></details></div>
+            <div className="flex items-center justify-self-end gap-1"><details className="job-list-more relative" open={openMenu === job.internalJobId}><summary aria-label={`More actions for ${visibleJobIdentifier(job)}`} className="app-button jobs-more-button cursor-pointer" onClick={event => { event.preventDefault(); setOpenMenu(current => current === job.internalJobId ? null : job.internalJobId); }}><Icon name="menu"/></summary><div className="job-print-menu">{(['work-order', 'labels'] as const).map(kind => <button className="app-button" type="button" key={kind} onClick={() => setPrintRequest({ internalJobId: job.internalJobId, kind })}>{kind === 'labels' ? 'Print Labels' : 'Print Work Order'}</button>)}</div></details></div>
           </article>
           ))}
         </section>)}

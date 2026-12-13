@@ -112,3 +112,8 @@ The gap control always occupies the existing Sizing Adjustments fieldset for app
 ### Optional selling price
 
 Selling Price is optional per unit on Door Input and Job Lines. Missing means no label row and preserves existing unpriced label pixels. It is part of the shared equivalence key so differing prices cannot consolidate; split/duplicate operations retain price and reset the new line’s expected-price baseline. The adapter removes price metadata before geometry normalization. Frame geometry, work-order rows, production estimates and scheduling do not use it. The existing 4 × 6 generator and both Code 128 encodings are reused. Server-side omission/clear and structural protections were installed in production on 2026-12-07; application rollback must retain them. See [production release record](../releases/optional-selling-price-production.md).
+
+
+### ui.3 correction verification
+
+JobHeaderForm validates the aggregate using existing normalizeJobHeaderInput and normalizeDoorLineInput before production-hours review. door-line-validation-presentation maps canonical/server fields to line-specific diagnostics; DoorLineWorkspace opens and focuses the affected field without discarding another unapplied edit. No geometry, hours or allocation rule changes.

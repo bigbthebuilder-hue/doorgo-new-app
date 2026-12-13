@@ -377,3 +377,26 @@ Use the existing disposable local PostgreSQL runner with `DOORGO_VERIFY_CONSOLID
 Production release authorization for accepted064e6f1 permits only the approved RPC migration and application/version changes. Reuse the accepted isolated SQL/browser evidence, rerun final release TypeScript/build/whitespace, compare pre/post hosted record/function fingerprints, and smoke-test customer records read-only. Physical phone usability is a separate post-release item.
 
 v1.1.2 final release checks passed: TypeScript, scoped version/test lint, webpack production build, completed-capacity/accounting and actual proposal-service regressions, whitespace, exact remote-tree preservation, accepted-equivalent production RPCs, unchanged47-table/other-function fingerprints and authenticated read-only Account/Calendar/Job/Board/Planning smoke. Prior accepted synthetic mutation/revision/retry/concurrency evidence reused; no production mutation test. Local component browser/physical phone execution is not newly claimed. Production deployment dpl_47ppbmnR12xPTXE1HXy1bnyibKia is READY/current at runtime0c6c443. Full [release evidence](../releases/2026-12-12-v112-allocation-reversibility.md#production-released-and-verified).
+
+
+## Overnight interface candidate — package1
+
+Dedicated feature/interface-standardization from9188574. Shared icon/control vocabulary, Calendar search-first stacked creation, Schedule/Production Progress/Documents groups and navigation presentation. Domain RPCs/calculations/permissions unchanged. See [shared standard](../design/INTERFACE-STANDARD.md), [icon vocabulary](../design/ICON-VOCABULARY.md) and [development register](../releases/interface-standardization.md). TypeScript, scoped lint, shared-control SSR/semantic verifier and whitespace passed. Local browser installation is blocked by a403 at the official download; no browser assertions or physical-device checks claimed for this package yet. Production/Test/customer holds remain.
+
+Interface review fixtures: `review/README.md` documents a static Vite build of actual UI components against synthetic transports, served at `/interface-review/index.html` on the protected isolated Preview. Width selector uses real320/390/768/1365px frames. It has no database or email authority and is not an authenticated-save test. Keep development review files out of a future Production release unless explicitly reviewed. Full Next build passed; local Chromium download403 is a recorded verification limit, not a test pass.
+
+The interface review gallery at `/interface-review/index.html` runs actual components through local synthetic adapters. Its width selectors render real iframe media-query widths; they do not emulate physical devices. CUA inspection is available when local Playwright Chromium is unavailable. Preserve screenshot evidence and distinguish fixture interaction from hosted persistence checks.
+
+### R06 visual acceptance
+
+`review/` now also offers fictional Staff & Capacity and 24-label batch fixtures. The capacity adapter returns an explicit no-hosted-save response. `scripts/verify-r06-interface.mjs` targets the static review bundle, requires a working Playwright browser (`DOORGO_CHROMIUM_PATH` override), and writes viewport/drag/draft/label evidence. It is not hosted persistence, printer or physical-device proof. Label preview fit is screen-only; canonical label generation remains covered by its existing output contracts.
+
+
+### ui.3 correction verification
+
+ui.3 adds synthetic admin-editing and job-validation fixtures. Admin adapters simulate success/failure without backend writes. The job fixture contains invalid width/height and counts review requests to verify validation sequencing. Compile and run lib/jobs/door-line-validation-presentation.test.ts for diagnostic/server-path/edit-preservation checks. Hosted interaction checks supplement unavailable local Chromium; they do not establish authenticated persistence or physical-device acceptance.
+
+
+### v1.1.3 Production release boundary
+
+The accepted ui.3 development tree supplies normal Production integrations; acceptance-only schema, cookie, Auth/email-denial and PWA overrides stay on the isolated branch. Production omits public/interface-review synthetic runtime. Prior ui.3 interaction tests remain reusable; release checks do not mutate customer records. See ../releases/v1.1.3-production.md.

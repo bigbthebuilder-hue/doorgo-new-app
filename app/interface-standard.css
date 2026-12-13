@@ -1,0 +1,152 @@
+/* Shared presentation only. Keep geometry, field-change and status colours authoritative. */
+:root{--dg-control-height:2.125rem;--dg-radius:.375rem;--dg-gap:.375rem;--dg-font:.8125rem}
+.dg-icon{width:1.1rem;height:1.1rem;flex:none;vertical-align:middle}
+.dg-button,.dg-action-items>button,.dg-action-items>a{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:var(--dg-control-height);border:1px solid var(--app-color-border);border-radius:var(--dg-radius);padding:.35rem .65rem;background:var(--app-color-surface);color:var(--app-color-text);font-size:var(--dg-font);font-weight:650;line-height:1.25;cursor:pointer}
+.dg-button-primary{background:var(--app-color-primary);border-color:var(--app-color-primary);color:white}.dg-button-quiet{background:transparent;border-color:transparent}.dg-button-danger{color:#a12323}
+.dg-button:disabled,.dg-action-items>button:disabled{opacity:.5;cursor:not-allowed}
+:where(button,summary,a,input,select,textarea):focus-visible{outline:2px solid var(--app-color-focus);outline-offset:2px}
+.dg-action-group{border:1px solid var(--app-color-border);border-radius:var(--dg-radius);background:var(--app-color-surface);min-width:0}
+.dg-action-group>summary{display:flex;align-items:center;gap:.45rem;list-style:none;min-height:var(--dg-control-height);padding:.4rem .6rem;font-size:var(--dg-font);font-weight:650;cursor:pointer}
+.dg-action-group>summary::-webkit-details-marker{display:none}.dg-action-group>summary>.dg-icon:last-child{margin-left:auto;width:.85rem}.dg-action-group[open]>summary>.dg-icon:last-child{transform:rotate(180deg)}
+.dg-action-items{display:grid;gap:.25rem;padding:.35rem;border-top:1px solid var(--app-color-border)}.dg-action-items>button,.dg-action-items>a{width:100%;justify-content:flex-start;background:transparent;border-color:transparent;text-align:left}
+.dg-action-items>button:hover:not(:disabled),.dg-action-items>a:hover{background:var(--app-color-secondary)}
+.dg-field{display:grid;gap:.2rem;font-size:var(--dg-font);font-weight:650}.dg-field small{color:var(--app-color-muted);font-weight:400}
+.calendar-quick-add-types{display:grid;grid-template-columns:1fr;gap:.25rem;padding:.5rem}.calendar-quick-add-types button{display:flex;align-items:center;gap:.6rem;justify-content:flex-start;min-height:2.4rem;padding:.5rem .65rem;font-size:.8125rem;background:var(--app-color-surface)}
+.calendar-quick-add-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea),.calendar-order-disposition select{min-height:var(--dg-control-height);width:100%;border:1px solid var(--app-color-border);border-radius:var(--dg-radius);background:var(--app-color-input);padding:.35rem .5rem;color:var(--app-color-text);font-size:.8125rem}
+.calendar-quick-add-form :is(input[readonly],input:disabled,select:disabled){background:var(--app-color-readonly)}
+.calendar-quick-add-form label{font-size:.75rem}.calendar-quick-add-form footer{gap:.375rem;border-top:1px solid var(--app-color-border);padding-top:.5rem}.calendar-quick-add-form footer button{min-height:var(--dg-control-height);font-size:.8125rem}
+.calendar-detail-panel{width:min(23rem,calc(100vw - 1rem))}.calendar-detail-panel>dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem .65rem;padding:.6rem;margin:0}.calendar-detail-panel>dl>div{min-width:0;padding:0;border:0}.calendar-detail-panel dt{font-size:.625rem;color:var(--app-color-muted)}.calendar-detail-panel dd{font-size:.8rem;overflow-wrap:anywhere}.calendar-detail-panel>.dg-action-group,.calendar-detail-panel>.dg-button{margin:.35rem .6rem;width:calc(100% - 1.2rem)}
+.production-controls{padding:.5rem .6rem}.production-controls>.dg-action-group{margin-top:.35rem}.production-controls .dg-action-items button{min-height:var(--dg-control-height);border-color:transparent}.production-controls .dg-action-group>summary{font-size:.8rem}.production-controls .dg-action-items>small{padding:.2rem .4rem;color:var(--app-color-muted)}
+.app-shell-nav-icon{width:1.2rem;height:1.2rem}.phone-workspace-header>button,.phone-navigation-heading>button{display:grid;place-items:center}.app-shell-nav-link{border-radius:var(--dg-radius)}
+@media(min-width:1024px){:root{--app-shell-nav-width:10.5rem}.app-shell-sidebar{position:sticky;top:0;height:100dvh}.app-shell-nav-link{justify-content:flex-start;flex-direction:row;padding:.55rem .65rem;gap:.6rem}.app-shell-nav-label{font-size:.75rem;line-height:1.25}.app-shell-sidebar .app-shell-nav{width:100%}}
+@media(max-width:640px){:root{--dg-control-height:2.75rem}.dg-button,.dg-action-group>summary{min-height:2.75rem}.calendar-quick-add-form :is(input,select,textarea){font-size:1rem}.calendar-detail-panel>dl{gap:.4rem}.dg-action-items{gap:.2rem}.production-controls .dg-action-items button{min-height:2.75rem}}
+@media print{.dg-action-group,.dg-button{display:none!important}}
+/* Existing operational workspaces: presentation boundaries, not domain fields. */
+.app-button{gap:.4rem;border-radius:var(--dg-radius);min-height:var(--dg-control-height);font-size:.8125rem}
+.app-job-shell-fields{background:var(--app-color-surface);gap:.45rem;border:0;box-shadow:none;padding:.55rem .65rem}
+.app-job-shell-fields .app-job-context-field{background:transparent;border:0;box-shadow:none;padding:0;gap:.2rem}
+.app-job-shell-fields .app-job-context-field>span:first-child{font-size:.625rem;font-weight:650;color:var(--app-color-muted);letter-spacing:.025em}
+.app-job-shell-fields .app-job-context-field :is(input,select,textarea){height:2rem;min-height:2rem;border:1px solid var(--app-color-border);border-radius:var(--dg-radius);background:var(--app-color-input);padding:.3rem .45rem;font-size:.8125rem;line-height:1.3;outline-offset:2px}
+.app-job-shell-fields .app-job-context-field :is(input,select,textarea):disabled,.app-job-shell-fields .app-job-context-field input[readonly]{background:var(--app-color-readonly)}
+.app-job-shell-fields .app-job-context-field:focus-within{background:transparent;box-shadow:none}.app-job-shell-fields .app-job-context-field:focus-within :is(input,select,textarea){border-color:var(--app-color-focus)}
+.job-work-order-menu>div,.job-actions-menu>div,.job-list-more>div{border-radius:var(--dg-radius);padding:.35rem;gap:.2rem;max-width:calc(100vw - 1rem)}
+.job-work-order-menu>div button,.job-actions-menu>div button,.job-list-more>div button{justify-content:flex-start;background:transparent;border-color:transparent;box-shadow:none;width:100%}
+.job-work-order-menu>div button:hover:not(:disabled),.job-actions-menu>div button:hover:not(:disabled){background:var(--app-color-secondary)}
+.job-lines-pane{box-shadow:none}.job-line-card{padding:.55rem;border-radius:var(--dg-radius);background:var(--app-color-surface)}.job-line-actions{gap:.3rem}.job-line-actions button{font-size:.75rem;padding:.3rem .5rem;min-height:2rem;display:inline-flex;align-items:center;gap:.3rem}
+.jobs-data-row{min-height:2.7rem}.jobs-data-row .jobs-open{min-height:2rem;padding:.3rem .45rem}.jobs-column-header{font-size:.6875rem;color:var(--app-color-muted)}
+.work-order-preview-controls{border-radius:var(--dg-radius);padding:.65rem;box-shadow:none}.work-order-preview-controls :is(button,a){min-height:var(--dg-control-height);border-radius:var(--dg-radius)}
+.manager-workspace-header{padding:.5rem 0;gap:.65rem}.manager-tabs{display:flex;flex-wrap:wrap;gap:.35rem}.manager-tabs .manager-tab{display:inline-flex;align-items:center;gap:.35rem;min-height:var(--dg-control-height);border-radius:var(--dg-radius);font-size:.75rem;padding:.4rem .55rem}
+.manager-tabbed-workspace :is(input:not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;min-height:var(--dg-control-height);border:1px solid var(--app-color-border);border-radius:var(--dg-radius);background:var(--app-color-input);padding:.3rem .45rem;font-size:.8125rem}
+.manager-tabbed-workspace :is(input,select,textarea):disabled{background:var(--app-color-readonly)}.manager-tabbed-workspace .app-workspace-panel{box-shadow:none;border-radius:var(--dg-radius);padding:.65rem}.manager-tabbed-workspace h2{font-size:.9375rem}
+@media(max-width:640px){.app-job-shell-fields .app-job-context-field :is(input,select,textarea){min-height:2.5rem;height:2.5rem;font-size:1rem}.app-job-shell-fields{gap:.45rem}.job-line-actions button{min-height:2.75rem}.manager-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.manager-tabbed-workspace :is(input,select,textarea){font-size:1rem}.manager-tabs .manager-tab{font-size:.75rem}.app-button{min-height:2.75rem}}
+
+/* Browser review: remove inherited fixed label columns in compact metadata. */
+.calendar-detail-panel>dl>div{display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;background:transparent}.calendar-detail-panel>dl dd{margin:0;text-align:left}
+.app-job-shell-fields .job-date-only-picker>button{min-height:2rem;width:100%;border:1px solid var(--app-color-border);border-radius:var(--dg-radius);padding:.3rem .45rem;background:var(--app-color-input);font-size:.8125rem;display:flex;align-items:center;gap:.35rem;text-align:left}
+.app-job-shell-fields .job-date-only-picker>button:disabled{background:var(--app-color-readonly)}
+.calendar-toolbar-button,.calendar-phone-search-toggle{display:inline-flex;align-items:center;justify-content:center;gap:.3rem}.calendar-toolbar-button .dg-icon{width:.95rem;height:.95rem}.glass-calculator-actions button{display:inline-flex;align-items:center;gap:.4rem}
+.door-copies-dialog{border-radius:var(--dg-radius);max-width:calc(100vw - 1rem)}.door-copies-dialog :is(input,select){border:1px solid var(--app-color-border);border-radius:var(--dg-radius);min-height:var(--dg-control-height);padding:.35rem .5rem;background:var(--app-color-input)}
+@media(max-width:640px){.app-job-shell-fields .job-date-only-picker>button{min-height:2.5rem;font-size:1rem}}
+
+.phone-calendar-heading>button,.phone-calendar-week>button{display:flex;align-items:center;justify-content:center}.phone-calendar-week>button[aria-pressed]{flex-direction:column}.phone-calendar-week .dg-icon{width:.85rem;height:.85rem}
+.production-window-navigation{flex-wrap:wrap}.production-window-button{font-size:.75rem;padding:.3rem .5rem}.production-window-navigation input{min-height:var(--dg-control-height)}
+.manager-tabbed-workspace button,.production-confirmation-actions button{border-radius:var(--dg-radius);min-height:var(--dg-control-height)}.admin-user-actions button{display:inline-flex;align-items:center;gap:.35rem}
+/* The former 96px Job header cannot contain the shared labelled fields. */
+@media(min-width:768px){
+ .app-context-bar:has(.app-job-shell-fields){height:auto;min-height:0;max-height:none;grid-template-rows:repeat(3,minmax(3rem,max-content));row-gap:.25rem;padding-block:.25rem;align-items:stretch}
+ .app-job-shell-fields .app-job-context-field{padding-inline:.25rem;border-top:0!important}
+ .app-context-bar:has(.app-job-shell-fields) .app-context-primary{border-right:0}
+ .job-editor-workspace .app-overlay-workspace{inset-block-start:10.0625rem}
+}
+.app-unsaved-dialog{border-radius:var(--dg-radius)}.work-order-preview-controls button{display:inline-flex;align-items:center;gap:.4rem}
+/* Keep all line identifiers visible while sharing the available desktop width. */
+@media(min-width:768px){.job-line-card>.mobile-intake-section>.mobile-intake-section-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .5rem}.job-line-card>.mobile-intake-section>.mobile-intake-section-fields>:not([data-label-field]){grid-column:1/-1}}
+@media(min-width:1200px){.job-line-card>.mobile-intake-section>.mobile-intake-section-fields{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.job-work-order-menu>div button{display:flex;align-items:center;gap:.4rem;min-height:var(--dg-control-height);padding:.35rem .5rem;color:var(--app-color-text);font-size:.8125rem;font-weight:650;line-height:1.25;text-align:left}
+
+/* R06: compact permanent chrome; working panes own scrolling. */
+@media(min-width:1024px){
+ :root{--app-shell-nav-width:8rem}
+ .app-shell-nav-link{padding:.45rem .5rem;gap:.4rem}.app-shell-nav-label{white-space:nowrap;font-size:.7rem}
+}
+@media(min-width:768px){
+ .app-context-bar:has(.app-job-shell-fields){grid-template-rows:repeat(3,minmax(2.5rem,max-content));row-gap:.15rem;padding-block:.15rem}
+ .app-job-shell-fields .app-job-context-field{gap:.1rem}.app-job-shell-fields .app-job-context-field>span:first-child{font-size:.6rem;line-height:1.1}
+ .app-job-shell-fields .app-job-context-field :is(input,select,textarea),.app-job-shell-fields .job-date-only-picker>button{height:1.75rem;min-height:1.75rem;font-size:.75rem;padding:.2rem .35rem}
+ .app-job-shell-fields .job-date-only-picker>button{white-space:nowrap;gap:.2rem}.app-job-shell-fields .job-date-only-picker .dg-icon{width:.85rem;height:.85rem}
+ .job-editor-workspace .app-overlay-workspace{inset-block-start:8.1rem}
+ .app-shell-main[data-scroll-owner="workspace"]>.app-workspace.job-editor-workspace,
+ .app-shell-main[data-scroll-owner="workspace"]>.app-workspace.job-editor-workspace:has(.door-inline-glass){overflow:hidden;min-height:0}
+ .job-editor-surface,.job-editor-surface:has(.door-inline-glass){display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
+ .job-editor-surface>.mt-3:has(.door-line-workbench),.job-editor-surface:has(.door-inline-glass)>.mt-3:has(.door-line-workbench){flex:1;min-height:0;margin-top:.25rem;overflow:hidden}
+ .job-editor-surface .door-line-workbench,.job-editor-surface .door-line-workbench:has(.door-inline-glass){height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr);align-items:stretch;overflow:hidden}
+ .job-editor-surface .door-workspace-switcher{grid-row:1;grid-column:1/-1}
+ .job-editor-surface .door-line-workbench>.door-input-pane,.job-editor-surface .door-line-workbench>.job-lines-pane{height:100%;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+ .job-editor-surface .door-line-workbench>.mobile-last-saved{display:none}
+ .job-editor-surface .door-line-workbench>.door-input-pane:has(.door-inline-glass){overflow-y:auto}
+ .door-input-pane .mobile-intake-section-fields:has(>[data-label-field]){display:grid;grid-template-columns:minmax(6rem,.7fr) minmax(7rem,1fr) minmax(7rem,1fr) minmax(6rem,.7fr);gap:.35rem}
+ .door-input-pane .mobile-intake-section-fields:has(>[data-label-field])>:not([data-label-field]){grid-column:1/-1}
+ .door-input-pane [data-label-field] input{width:100%;min-width:0}
+}
+.manual-hours-disclosure{position:relative}.manual-hours-disclosure>summary{display:inline-flex;align-items:center;gap:.25rem;min-height:1.6rem;padding:.15rem .4rem;border:1px solid #b59b63;border-radius:var(--dg-radius);background:#fff8e5;font-weight:650;list-style:none}
+.manual-hours-disclosure>summary::after{content:'▾'}.manual-hours-disclosure[open]>summary::after{content:'▴'}.manual-hours-disclosure>span{display:block;padding:.35rem}
+.calendar-quick-add{max-height:calc(100dvh - 16px);overflow:auto}.calendar-quick-add>header,.calendar-detail-panel>header{position:sticky;top:0;z-index:3}
+.calendar-quick-add-form>footer,.production-controls>footer{position:sticky;bottom:0;background:var(--app-color-surface);z-index:2;padding-block:.35rem}
+@media(min-width:641px){
+ .job-date-only-popover{width:18rem;padding:.4rem;max-height:calc(100dvh - 1rem)}
+ .job-date-only-grid{gap:2px}.job-date-only-grid button{min-height:1.65rem;height:1.65rem;padding:.1rem;font-size:.75rem}
+ .job-date-only-popover header button,.job-date-only-popover footer button{min-height:1.8rem;padding:.2rem .4rem}
+ .production-controls .job-date-only-popover{width:100%;max-width:20rem}.production-controls .job-date-only-grid button{min-height:1.65rem}
+ .production-controls{font-size:.8rem}.production-controls>label{margin-top:.35rem}.production-controls input:not([type=checkbox]),.production-controls select{min-height:2rem;font-size:.8rem;padding:.25rem .4rem}
+ .manager-workspace{padding:.5rem;gap:.5rem}.manager-workspace>header,.manager-workspace>section{padding:.5rem}
+ .manager-editor{max-width:48rem}.manager-week-grid{grid-template-columns:minmax(7rem,1fr) 5rem 5rem;max-width:30rem}
+ .manager-editor input,.manager-editor select{min-height:1.8rem;padding:.2rem .35rem}.manager-editor>button{justify-self:start}
+ .standalone-glass-workspace .door-editor-controls{gap:.35rem}.standalone-glass-workspace :is(input,select,button){min-height:2rem;font-size:.8125rem}
+}
+.door-label-workspace{margin:auto;width:calc(100vw - 24px);max-width:96rem;height:calc(100dvh - 24px);max-height:calc(100dvh - 24px);border:1px solid var(--app-color-border);border-radius:var(--dg-radius);padding:0;background:var(--app-color-surface);color:var(--app-color-text);overflow:hidden}
+.door-label-workspace[open]{display:flex;flex-direction:column}.door-label-workspace::backdrop{background:rgb(15 23 42 / .3)}
+.door-label-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.5rem .75rem;border-bottom:1px solid var(--app-color-border);flex:none}.door-label-toolbar h2{font-weight:700}.door-label-toolbar nav{display:flex;gap:.4rem}
+.door-label-panes{display:grid;grid-template-columns:minmax(16rem,22rem) minmax(0,1fr);gap:.6rem;padding:.6rem;min-height:0;flex:1;overflow:hidden}
+.door-label-selection{display:grid;align-content:start;gap:.5rem;min-height:0;overflow:auto;padding:.25rem}.door-label-selection input[type=number]{width:5rem;border:1px solid var(--app-color-border);padding:.3rem}
+.door-label-preview{width:100%;height:100%;min-height:0;border:1px solid var(--app-color-border);border-radius:var(--dg-radius);background:#ddd}
+@media(max-width:640px){
+ .door-label-toolbar{padding:.35rem;flex-wrap:wrap}.door-label-toolbar nav{margin-left:auto}.door-label-panes{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(8rem,.7fr) minmax(12rem,1fr);gap:.35rem;padding:.35rem}
+ .manual-hours-disclosure>summary{min-height:2.5rem}
+ .door-line-workbench[data-server-intake] .door-field-prep{grid-column:span 2}.door-line-workbench[data-server-intake] .door-field-quantity{grid-column:span 1}
+ .door-line-workbench[data-server-intake] .door-field-prep select{font-size:14px}
+ .door-line-workbench[data-server-intake] .mobile-intake-section[data-simple] label.door-field-hinge-color{grid-column:span 3}
+}
+@media(min-width:768px){
+ .door-editor-controls{display:grid;grid-template-columns:minmax(6rem,.7fr) minmax(7rem,1fr) minmax(7rem,1fr) minmax(6rem,.7fr);gap:.35rem}
+ .door-editor-controls>*{grid-column:1/-1}
+ .door-editor-controls>.mobile-intake-section:has([data-label-field]),
+ .door-editor-controls>.mobile-intake-section:has([data-label-field])>.mobile-intake-section-fields{display:contents}
+ .door-editor-controls>.mobile-intake-section:has([data-label-field])>summary{display:none}
+ .door-editor-controls>[data-label-field],.door-editor-controls>.mobile-intake-section .mobile-intake-section-fields>[data-label-field]{grid-column:auto}
+ .door-editor-controls>.mobile-intake-section .door-line-notes{grid-column:1/-1}
+}
+/* Narrow intake keeps the accepted field arrangement with one content scroller. */
+@media(max-width:767px){
+ .app-shell:has(.job-editor-workspace){display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden}
+ .app-shell:has(.job-editor-workspace)>.app-shell-main{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+ .app-shell:has(.job-editor-workspace) .app-context-bar,.app-shell:has(.job-editor-workspace) .app-context-bottom-bar{flex:none}
+ .app-shell-main[data-scroll-owner="workspace"]>.app-workspace.job-editor-workspace,
+ .app-shell-main[data-scroll-owner="workspace"]>.app-workspace.job-editor-workspace:has(.door-inline-glass){flex:1;height:auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+ .job-editor-workspace .door-line-workbench>.door-input-pane,.job-editor-workspace .door-line-workbench>.job-lines-pane{height:auto;overflow:visible}
+}
+/* Keep native details content intact; align its three code fields beside Door ID. */
+@media(min-width:768px){
+ .door-editor-controls>[data-label-field]{grid-column:1;align-self:start}
+ .door-editor-controls>.mobile-intake-section:has([data-label-field]){display:block;grid-column:2/-1;min-width:0}
+ .door-editor-controls>.mobile-intake-section:has([data-label-field])>.mobile-intake-section-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:.35rem}
+ .door-editor-controls>.mobile-intake-section .mobile-intake-section-fields>[data-label-field]{grid-column:auto;align-self:start}
+}
+/* Admin explicit editing standard uses the established purple unsaved treatment. */
+[data-admin-form] [data-admin-modified]{border-color:#b49ad6!important;background-color:#f3edfb!important;color:#493264!important;box-shadow:inset 3px 0 #b49ad6}
+[data-admin-form] label:has(>[data-admin-modified][type=checkbox]),[data-admin-form] label:has(>[data-admin-modified][type=radio]){background:#f3edfb;border-radius:var(--dg-radius);box-shadow:inset 3px 0 #b49ad6}
+[data-admin-form] [data-admin-save]{display:inline-flex;align-items:center;justify-content:center;min-height:var(--dg-control-height);padding:.35rem .65rem;border:1px solid var(--app-color-primary);border-radius:var(--dg-radius);background:var(--app-color-primary);color:white;font-size:.8125rem;font-weight:700}
+[data-admin-form] [data-admin-save]:disabled{opacity:.5;cursor:not-allowed}
+.admin-unsaved-dialog{margin:auto}.admin-unsaved-dialog::backdrop{background:rgb(15 23 42 / .5)}.admin-unsaved-dialog .app-unsaved-dialog-actions{flex-wrap:wrap}
+.door-line-validation{grid-column:1/-1;max-height:8rem;overflow:auto;border:1px solid #be123c;border-radius:var(--dg-radius);background:#fff1f2;color:#881337;padding:.4rem;font-size:.8rem}
+.door-line-validation button{font-weight:700;text-decoration:underline}.door-line-validation ul{padding-left:1rem;list-style:disc}
+.door-input-pane [aria-invalid=true]{border-color:#be123c!important;outline:2px solid #be123c;outline-offset:1px}

@@ -1,4 +1,5 @@
 'use client';
+import { Icon } from '@/components/ui/Icon';
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
@@ -112,8 +113,8 @@ export function WorkOrderPreview({ internalJobId, sourceRevision, visibleIdentif
               <Link className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 font-semibold dark:border-slate-600" href={`/jobs/${internalJobId}/edit`}>Go to Job</Link>
               {canViewCalendar ? <Link className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 font-semibold dark:border-slate-600" href="/calendar" prefetch={false} onClick={(event)=>{event.preventDefault();window.location.assign('/calendar');}}>Go to Calendar</Link> : null}
               {allowed ? <a className="inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-4 font-semibold text-white" download={pdfFilename} href={downloadUrl}>Download PDF</a> : <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-4 font-semibold text-white opacity-50">Download PDF</span>}
-              <button className="min-h-11 rounded-xl bg-slate-900 px-4 font-semibold text-white disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900" disabled={!ready || !allowed} onClick={() => frame.current?.contentWindow?.print()} type="button">Print</button>
-              <button className="min-h-11 rounded-xl border border-sky-700 px-4 font-semibold text-sky-800 disabled:opacity-50 dark:text-sky-200" disabled={!allowed} onClick={() => { setSendOpen((current) => !current); setSendError(recipientDirectoryError); }} type="button">Send</button>
+              <button className="min-h-11 rounded-xl bg-slate-900 px-4 font-semibold text-white disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900" disabled={!ready || !allowed} onClick={() => frame.current?.contentWindow?.print()} type="button"><Icon name="print"/>Print</button>
+              <button className="min-h-11 rounded-xl border border-sky-700 px-4 font-semibold text-sky-800 disabled:opacity-50 dark:text-sky-200" disabled={!allowed} onClick={() => { setSendOpen((current) => !current); setSendError(recipientDirectoryError); }} type="button"><Icon name="send"/>Send</button>
             </div>
           </div>
           <p className="mt-3 rounded-xl bg-sky-50 p-3 text-sm text-sky-900 dark:bg-sky-950 dark:text-sky-100">Preview, download, print, and Send use the same authoritative saved revision.</p>
@@ -124,7 +125,7 @@ export function WorkOrderPreview({ internalJobId, sourceRevision, visibleIdentif
             {!recipients.length ? <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100">{recipientDirectoryError ?? 'No active DoorGo recipients are available.'}</p> : null}
             <dl className="mt-4 grid gap-2 rounded-xl bg-white p-3 text-sm dark:bg-slate-900"><div><dt className="font-semibold">Subject</dt><dd>{subject}</dd></div><div><dt className="font-semibold">Attachment</dt><dd>{pdfFilename}</dd></div>{preflight.issues.length ? <div><dt className="font-semibold">Review items</dt><dd>{preflight.issues.map((issue) => workOrderPreflightStatusLabel(issue.status) + ': ' + issue.message).join(' | ')}</dd></div> : null}</dl>
             {sendError ? <p className="mt-3 rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-900 dark:bg-rose-950 dark:text-rose-100" role="alert">{sendError}</p> : null}
-            <button className="mt-4 min-h-12 rounded-xl bg-sky-700 px-5 font-bold text-white disabled:opacity-50" disabled={sending || !allowed || !recipients.length} onClick={submitSend} type="button">{sending ? 'Sending…' : 'Send Email'}</button>
+            <button className="mt-4 min-h-12 rounded-xl bg-sky-700 px-5 font-bold text-white disabled:opacity-50" disabled={sending || !allowed || !recipients.length} onClick={submitSend} type="button"><Icon name="send"/>{sending ? 'Sending…' : 'Send Email'}</button>
           </section> : null}
         </header>
         {pdfError ? <p role="alert">{pdfError}</p> : null}

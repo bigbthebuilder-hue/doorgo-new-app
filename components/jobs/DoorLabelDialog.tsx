@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { MAX_LABEL_BATCH, prepareDoorLabels, type LabelSelection } from '@/lib/jobs/door-label-contract';
 import type { NativeJobAggregate } from '@/lib/jobs/job-intake-types';
@@ -35,7 +36,7 @@ export function DoorLabelDialog({ job, onClose, onReady }: { job: NativeJobAggre
     <dialog aria-labelledby="door-label-title" className="m-auto max-h-[90vh] w-[min(95vw,58rem)] overflow-auto rounded-xl bg-white p-4 text-slate-900 shadow-xl backdrop:bg-black/50" onCancel={onClose} ref={dialog}>
       <header className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-lg font-semibold" id="door-label-title">Door Labels</h2>
-        <button className="app-button app-button-secondary" onClick={onClose} type="button">Close</button>
+        <button className="app-button app-button-secondary" onClick={onClose} type="button"><Icon name="close"/>Close</button>
       </header>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="grid content-start gap-2">
@@ -64,7 +65,7 @@ export function DoorLabelDialog({ job, onClose, onReady }: { job: NativeJobAggre
           {overflow ? <p role="alert">The label layout could not be fitted safely. Review the preview and shorten the affected text before printing.</p> : null}
           {!overflow && checked && checked.html === preview.html && checked.pages > (preview.count ?? 0) ? <p role="status">Long content continues onto additional labels. Review all {checked.pages} labels before printing.</p> : null}
           <button className="app-button app-button-primary justify-self-start" disabled={!ready} onClick={() => frame.current?.contentWindow?.print()} type="button">
-            {printCount ? 'Print ' + printCount + (printCount === 1 ? ' label' : ' labels') : 'Print labels'}
+            <Icon name="print"/>{printCount ? 'Print ' + printCount + (printCount === 1 ? ' label' : ' labels') : 'Print labels'}
           </button>
         </div>
         {preview.html ? <iframe key={preview.html} className="h-[min(68vh,38rem)] min-h-64 w-full rounded border border-slate-300" onLoad={() => {

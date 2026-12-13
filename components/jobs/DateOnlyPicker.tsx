@@ -1,4 +1,5 @@
 'use client';
+import { Icon } from '@/components/ui/Icon';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getCurrentDateInTimeZone } from '@/lib/production-board/date-utils';
@@ -80,13 +81,13 @@ export function DateOnlyPicker({
           if (!open) setAvailability(null);
           setMonth((value || today).slice(0, 7));
           setOpen(!open);
-        }} type="button">{value || 'Select date'}</button>
+        }} type="button"><Icon name="schedule"/>{value || 'Select date'}</button>
       {open ? (
         <div aria-label={`${ariaLabel} calendar`} className={capacity ? "job-date-only-popover job-date-capacity-popover" : "job-date-only-popover"} role="dialog">
           <header>
-            <button aria-label="Previous month" onClick={() => changeMonth(shiftDateOnlyMonth(month, -1))} type="button">‹</button>
+            <button aria-label="Previous month" onClick={() => changeMonth(shiftDateOnlyMonth(month, -1))} type="button"><Icon name="previous"/></button>
             <strong>{label}</strong>
-            <button aria-label="Next month" onClick={() => changeMonth(shiftDateOnlyMonth(month, 1))} type="button">›</button>
+            <button aria-label="Next month" onClick={() => changeMonth(shiftDateOnlyMonth(month, 1))} type="button"><Icon name="next"/></button>
           </header>
           <div className="job-date-only-weekdays" aria-hidden="true">
             {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, index) => <span key={`${day}-${index}`}>{day}</span>)}

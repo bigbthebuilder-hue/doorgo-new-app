@@ -39,3 +39,15 @@
 .manager-tabbed-workspace :is(input:not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;min-height:var(--dg-control-height);border:1px solid var(--app-color-border);border-radius:var(--dg-radius);background:var(--app-color-input);padding:.3rem .45rem;font-size:.8125rem}
 .manager-tabbed-workspace :is(input,select,textarea):disabled{background:var(--app-color-readonly)}.manager-tabbed-workspace .app-workspace-panel{box-shadow:none;border-radius:var(--dg-radius);padding:.65rem}.manager-tabbed-workspace h2{font-size:.9375rem}
 @media(max-width:640px){.app-job-shell-fields .app-job-context-field :is(input,select,textarea){min-height:2.5rem;height:2.5rem;font-size:1rem}.app-job-shell-fields{gap:.45rem}.job-line-actions button{min-height:2.75rem}.manager-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.manager-tabbed-workspace :is(input,select,textarea){font-size:1rem}.manager-tabs .manager-tab{font-size:.75rem}.app-button{min-height:2.75rem}}
+
+/* Browser review: remove inherited fixed label columns in compact metadata. */
+.calendar-detail-panel>dl>div{display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;background:transparent}.calendar-detail-panel>dl dd{margin:0;text-align:left}
+.app-job-shell-fields .job-date-only-picker>button{min-height:2rem;width:100%;border:1px solid var(--app-color-border);border-radius:var(--dg-radius);padding:.3rem .45rem;background:var(--app-color-input);font-size:.8125rem;display:flex;align-items:center;gap:.35rem;text-align:left}
+.app-job-shell-fields .job-date-only-picker>button:disabled{background:var(--app-color-readonly)}
+.calendar-toolbar-button,.calendar-phone-search-toggle{display:inline-flex;align-items:center;justify-content:center;gap:.3rem}.calendar-toolbar-button .dg-icon{width:.95rem;height:.95rem}.glass-calculator-actions button{display:inline-flex;align-items:center;gap:.4rem}
+.door-copies-dialog{border-radius:var(--dg-radius);max-width:calc(100vw - 1rem)}.door-copies-dialog :is(input,select){border:1px solid var(--app-color-border);border-radius:var(--dg-radius);min-height:var(--dg-control-height);padding:.35rem .5rem;background:var(--app-color-input)}
+@media(max-width:640px){.app-job-shell-fields .job-date-only-picker>button{min-height:2.5rem;font-size:1rem}}
+
+.phone-calendar-heading>button,.phone-calendar-week>button{display:flex;align-items:center;justify-content:center}.phone-calendar-week>button[aria-pressed]{flex-direction:column}.phone-calendar-week .dg-icon{width:.85rem;height:.85rem}
+.production-window-navigation{flex-wrap:wrap}.production-window-button{font-size:.75rem;padding:.3rem .5rem}.production-window-navigation input{min-height:var(--dg-control-height)}
+.manager-tabbed-workspace button,.production-confirmation-actions button{border-radius:var(--dg-radius);min-height:var(--dg-control-height)}.admin-user-actions button{display:inline-flex;align-items:center;gap:.35rem}

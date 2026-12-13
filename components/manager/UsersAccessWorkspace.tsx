@@ -1,4 +1,5 @@
 'use client';
+import { Icon } from '@/components/ui/Icon';
 
 import { useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
@@ -77,7 +78,7 @@ export function UsersAccessWorkspace({ canEdit, callerId, initialUsers, loadErro
   }
   return <section className="admin-users" aria-labelledby="users-access-heading">
     <div className="admin-users-heading"><div><h2 id="users-access-heading">Users &amp; Access</h2><p>Manage account access as staff complete training.</p></div>
-      <div className="admin-user-actions"><button type="button" disabled={pending} onClick={() => startTransition(async () => { clearEditor(); setMessage(''); await refreshList(); })}>Refresh Users</button>
+      <div className="admin-user-actions"><button type="button" disabled={pending} onClick={() => startTransition(async () => { clearEditor(); setMessage(''); await refreshList(); })}><Icon name="refresh"/>Refresh Users</button>
         {canEdit && <button type="button" disabled={pending || !listReady} onClick={() => { clearEditor(); setCreating(true); setPermissions(emptyPermissions()); setMessage(''); }}>Create User</button>}</div>
     </div>
     {message && <p className="admin-user-message" role="status">{message}</p>}

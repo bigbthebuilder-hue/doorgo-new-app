@@ -54,7 +54,7 @@ export function DoorLabelDialog({ job, onClose, onReady }: { job: NativeJobAggre
     <dialog aria-labelledby="door-label-title" className="door-label-workspace" onCancel={onClose} ref={dialog}>
       <header className="door-label-toolbar">
         <h2 className="text-lg font-semibold" id="door-label-title">Door Labels</h2>
-        <nav aria-label="Label preview actions"><button className="app-button app-button-secondary" onClick={onClose} type="button"><Icon name="previous"/>Back to Job</button><button className="app-button app-button-primary" disabled={!ready} onClick={() => frame.current?.contentWindow?.print()} type="button"><Icon name="print"/>{printCount ? `Print ${printCount} ${printCount === 1 ? 'label' : 'labels'}` : 'Print labels'}</button></nav>
+        <nav aria-label="Label preview actions"><button className="app-button app-button-secondary" onClick={onClose} type="button"><Icon name="previous"/>Back</button><button className="app-button app-button-primary" disabled={!ready} onClick={() => frame.current?.contentWindow?.print()} type="button"><Icon name="print"/>{printCount ? `Print ${printCount} ${printCount === 1 ? 'label' : 'labels'}` : 'Print labels'}</button></nav>
       </header>
       <div className="door-label-panes">
         <div className="door-label-selection">

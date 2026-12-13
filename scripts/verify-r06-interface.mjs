@@ -35,7 +35,7 @@ for(const [width,height] of [[1365,768],[1280,600],[768,1024],[390,844],[320,720
   if(screen==='labels'){
    await page.getByRole('button',{name:'Print 24 labels',exact:true}).waitFor();const frame=page.frameLocator('iframe');await frame.locator('article').first().waitFor();assert.equal(await frame.locator('article').count(),24);
    const fit=await frame.locator('article').first().evaluate(e=>{const b=e.getBoundingClientRect();return {bottom:b.bottom,width:b.width,height:innerHeight}});assert.ok(fit.bottom<=fit.height+1);
-   await page.getByRole('button',{name:'Back to Job',exact:true}).click();assert.equal(await page.locator('dialog[open]').count(),0);
+   await page.getByRole('button',{name:'Back',exact:true}).click();assert.equal(await page.locator('dialog[open]').count(),0);
   }
  });
 }

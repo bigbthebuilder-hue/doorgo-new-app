@@ -1,8 +1,9 @@
 'use client';
+import { useBookingWindowDrag } from './useBookingWindowDrag';
 import {Icon} from '../ui/Icon';
 import { useCalendarActivity } from './CalendarActivity';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { useUnsavedChanges } from '@/components/app-shell/UnsavedChangesGuard';
 import { DateOnlyPicker } from '@/components/jobs/DateOnlyPicker';
 import { loadCalendarDateAvailability, loadCalendarEdit, saveCalendarEdit, type CalendarEditSnapshot } from '@/lib/calendar/calendar-item-actions';
@@ -16,6 +17,8 @@ export function OperationalItemDateEditor({ card, closedDates, onClose, onSave, 
   onClose: () => void;
   onSave: (snapshot: CalendarEditSnapshot) => Promise<void>;
 }) {
+  const panel = useRef<HTMLFormElement>(null);
+  const {dragWindow,windowStyle} = useBookingWindowDrag(panel);
   const [snapshot,setSnapshot]=useState<CalendarEditSnapshot|null>(null);
   const [fields,setFields]=useState<OperationalFieldsValue>({name:'',salesOrder:'',salesperson:'',shopHours:'',timing:'',fulfillmentNote:''});
   const [date, setDate] = useState(card.productionDate ?? '');
@@ -52,8 +55,8 @@ export function OperationalItemDateEditor({ card, closedDates, onClose, onSave, 
     onClose();
   };
 
-  return <div className="calendar-floating-backdrop"><form aria-label={`Edit ${label} schedule`} className="calendar-quick-add calendar-quick-add-form" onSubmit={submit}>
-    <header><strong>Edit {label}</strong><button aria-label={`Close Edit ${label}`} onClick={close} type="button"><Icon name="close"/></button></header>
+  return <div className="calendar-floating-backdrop"><form ref={panel} style={windowStyle} aria-label={`Edit ${label} schedule`} className="calendar-quick-add calendar-quick-add-form" onSubmit={submit}>
+    <header {...dragWindow} title="Drag booking window"><strong>Edit {label}</strong><button aria-label={`Close Edit ${label}`} onClick={close} type="button"><Icon name="close"/></button></header>
     {snapshot ? <fieldset style={{border:0,padding:0,margin:0,minWidth:0}} disabled={saving||snapshot.completed}><OperationalFields kind={snapshot.kind} value={fields} identityReadOnly={snapshot.identityReadOnly} onChange={patch=>setFields(current=>({...current,...patch}))}/></fieldset> : <p>Loading current item...</p>}
     <div className="calendar-note-date-field"><span>Date (blank = Needs Attention)</span><DateOnlyPicker capacity={phone && snapshot?.kind === 'production' ? {estimatedHours:hours,internalJobId:null,loadAvailability:availability} : undefined} ariaLabel={`${label} date`} disabled={!snapshot||snapshot.completed||saving} id="calendar-operational-edit-date" onChange={(value) => { setDate(value); setClosedAcknowledged(false); }} value={date}/></div>
     {requiresClosedAcknowledgement ? <label><input checked={closedAcknowledged} disabled={saving} onChange={(event) => setClosedAcknowledged(event.target.checked)} type="checkbox"/> Confirm scheduling on this closed date.</label> : null}

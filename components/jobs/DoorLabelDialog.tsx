@@ -18,6 +18,24 @@ export function DoorLabelDialog({ job, onClose, onReady }: { job: NativeJobAggre
     dialog.current?.showModal();
   }, []);
 
+  function fitPreview() {
+    const previewFrame = frame.current;
+    const doc = previewFrame?.contentDocument;
+    if (!previewFrame || !doc) return;
+    let style = doc.getElementById('preview-fit');
+    if (!style) { style = doc.createElement('style'); style.id = 'preview-fit'; doc.head.appendChild(style); }
+    const scale = Math.max(.1, Math.min(1, (previewFrame.clientWidth - 20) / 384, (previewFrame.clientHeight - 24) / 576));
+    // Screen-only zoom: label HTML, pagination and physical print dimensions stay authoritative.
+    style.textContent = `@media screen { body { zoom: ${scale}; } }`;
+  }
+  useEffect(() => {
+    const node = frame.current;
+    if (!node) return;
+    const observer = new ResizeObserver(fitPreview);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [preview.html]);
+
   function update(id: string, change: Partial<LabelSelection[string]>) {
     setSelection((previous) => ({ ...previous, [id]: { ...previous[id], ...change } }));
   }
@@ -33,13 +51,13 @@ export function DoorLabelDialog({ job, onClose, onReady }: { job: NativeJobAggre
   const ready = Boolean(preview.html && checked?.html === preview.html && !overflow);
   useEffect(() => { if (ready) onReady?.(); }, [ready, onReady]);
   return (
-    <dialog aria-labelledby="door-label-title" className="m-auto max-h-[90vh] w-[min(95vw,58rem)] overflow-auto rounded-xl bg-white p-4 text-slate-900 shadow-xl backdrop:bg-black/50" onCancel={onClose} ref={dialog}>
-      <header className="mb-3 flex items-center justify-between gap-2">
+    <dialog aria-labelledby="door-label-title" className="door-label-workspace" onCancel={onClose} ref={dialog}>
+      <header className="door-label-toolbar">
         <h2 className="text-lg font-semibold" id="door-label-title">Door Labels</h2>
-        <button className="app-button app-button-secondary" onClick={onClose} type="button"><Icon name="close"/>Close</button>
+        <nav aria-label="Label preview actions"><button className="app-button app-button-secondary" onClick={onClose} type="button"><Icon name="previous"/>Back to Job</button><button className="app-button app-button-primary" disabled={!ready} onClick={() => frame.current?.contentWindow?.print()} type="button"><Icon name="print"/>{printCount ? `Print ${printCount} ${printCount === 1 ? 'label' : 'labels'}` : 'Print labels'}</button></nav>
       </header>
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="grid content-start gap-2">
+      <div className="door-label-panes">
+        <div className="door-label-selection">
           {lines.length > 0 ? <div className="flex gap-2">
             <button className="app-button app-button-secondary" onClick={() => selectAll(true)} type="button">Select all</button>
             <button className="app-button app-button-secondary" onClick={() => selectAll(false)} type="button">Clear selection</button>
@@ -64,14 +82,13 @@ export function DoorLabelDialog({ job, onClose, onReady }: { job: NativeJobAggre
           {preview.error ? <p role="status">{preview.error}</p> : null}
           {overflow ? <p role="alert">The label layout could not be fitted safely. Review the preview and shorten the affected text before printing.</p> : null}
           {!overflow && checked && checked.html === preview.html && checked.pages > (preview.count ?? 0) ? <p role="status">Long content continues onto additional labels. Review all {checked.pages} labels before printing.</p> : null}
-          <button className="app-button app-button-primary justify-self-start" disabled={!ready} onClick={() => frame.current?.contentWindow?.print()} type="button">
-            <Icon name="print"/>{printCount ? 'Print ' + printCount + (printCount === 1 ? ' label' : ' labels') : 'Print labels'}
-          </button>
+
         </div>
-        {preview.html ? <iframe key={preview.html} className="h-[min(68vh,38rem)] min-h-64 w-full rounded border border-slate-300" onLoad={() => {
+        {preview.html ? <iframe key={preview.html} className="door-label-preview" onLoad={() => {
           const pages = frame.current?.contentDocument?.querySelectorAll('article');
           if (!pages?.length) return;
           setChecked({ html: preview.html!, pages: pages.length, overflow: frame.current?.contentDocument?.body.dataset.labelsReady !== 'true' || Array.from(pages).some((page) => page.scrollHeight > page.clientHeight || page.scrollWidth > page.clientWidth) });
+          fitPreview();
         }} ref={frame} srcDoc={preview.html} title="4 × 6 door label preview"/> : null}
       </div>
     </dialog>

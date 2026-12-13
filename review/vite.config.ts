@@ -9,6 +9,7 @@ export default defineConfig({root:at('review'),base:'/interface-review/',publicD
  {find:'@/lib/production-bookings/hour-review-actions',replacement:at('tests/desktop-shell/hour-review-actions-shim.ts')},
  {find:/^@\/lib\/jobs\/(saved-job-print-actions|work-order-send-actions)$/,replacement:at('tests/desktop-shell/saved-job-print-actions-shim.ts')},
  {find:'@/lib/jobs/job-intake-actions',replacement:at('tests/desktop-shell/job-intake-actions-shim.ts')},
+ {find:'@/lib/manager/capacity-actions',replacement:at('review/capacity-shim.ts')},
  {find:'@/lib/manager/shop-time-actions',replacement:at('review/admin-shim.ts')},
  {find:'@',replacement:root}
 ]},build:{outDir:at('public/interface-review'),emptyOutDir:true,sourcemap:false}});

@@ -116,6 +116,7 @@ export function DateOnlyPicker({
             </div>
           ) : null}
           <footer>
+            <button aria-label={`Close ${ariaLabel} calendar`} onClick={() => setOpen(false)} type="button">Close</button>
             <button onClick={() => selectDate('')} type="button">Clear</button>
             {month !== today.slice(0, 7) ? <button onClick={() => changeMonth(today.slice(0, 7))} type="button">Today</button> : null}
           </footer>

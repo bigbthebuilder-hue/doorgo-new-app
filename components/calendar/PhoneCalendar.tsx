@@ -1,4 +1,5 @@
 'use client';
+import { showProductionStarted } from '@/lib/calendar/presentation';
 import { Icon } from '@/components/ui/Icon';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ProductionBoardCard, ProductionBoardDay } from '@/lib/production-board/types';
@@ -101,7 +102,7 @@ export function PhoneCalendar({ date, today, owner, day, loading, loadError, onR
       {!loading && loadError ? <p role="alert">This day could not load. <button onClick={onRetry}>Try again</button></p> : null}
       {!loading && !loadError && cards.map(card => { const identity=calendarCardIdentity(card); const color=calendarCardColor(card,colorId(card)); const operational=card.recordKind==='staff_away'||card.recordKind==='capacity_exception'||card.recordKind==='calendar_item'; return <button className="phone-calendar-row" data-booking-id={card.bookingId} data-completed={Boolean(card.completedAt)||undefined} data-highlighted={card.bookingId===highlighted||undefined} key={card.bookingId} style={{backgroundColor:color.background,color:color.foreground}} onClick={() => { if (!moved.current) { capture(); onOpen(card); } moved.current=false; }} title={[identity.primary,calendarExpandedCardMeta(card),card.siteAddress].filter(Boolean).join(' · ')}>
         <span className="phone-calendar-row-copy"><strong>{identity.primary}</strong><small>{[identity.salesOrder,card.siteAddress,operational ? calendarItemTypeLabel(card) : card.details || card.timing].filter(Boolean).join(' · ') || card.typeLabel}</small></span>
-        <span className="phone-calendar-row-hours">{card.allocation?.startedAt?<span aria-label="Production started">▶ </span>:null}{card.completedAt ? <span aria-label="Completed">✓ </span> : null}{!operational ? card.shopHoursKnown ? (card.allocation?.managed && (card.allocation.allocationCount??2)>1)?`${card.shopHours??0}/${card.allocation.totalHours}h`:`${card.shopHours ?? 0}h` : 'TBD' : card.calendarItemType==='delivery' ? '↗' : card.calendarItemType==='customer_pickup' ? '↙' : '•'}</span>
+        <span className="phone-calendar-row-hours">{showProductionStarted(card)?<span aria-label="Production started">▶ </span>:null}{card.completedAt ? <span aria-label="Completed">✓ </span> : null}{!operational ? card.shopHoursKnown ? (card.allocation?.managed && (card.allocation.allocationCount??2)>1)?`${card.shopHours??0}/${card.allocation.totalHours}h`:`${card.shopHours ?? 0}h` : 'TBD' : card.calendarItemType==='delivery' ? '↗' : card.calendarItemType==='customer_pickup' ? '↙' : '•'}</span>
       </button>; })}
       {!loading&&!loadError&&!cards.length ? <p className="phone-calendar-empty">No visible bookings for this day.</p> : null}
     </div>

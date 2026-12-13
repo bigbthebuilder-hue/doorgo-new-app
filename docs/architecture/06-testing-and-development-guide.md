@@ -386,3 +386,7 @@ Dedicated feature/interface-standardization from9188574. Shared icon/control voc
 Interface review fixtures: `review/README.md` documents a static Vite build of actual UI components against synthetic transports, served at `/interface-review/index.html` on the protected isolated Preview. Width selector uses real320/390/768/1365px frames. It has no database or email authority and is not an authenticated-save test. Keep development review files out of a future Production release unless explicitly reviewed. Full Next build passed; local Chromium download403 is a recorded verification limit, not a test pass.
 
 The interface review gallery at `/interface-review/index.html` runs actual components through local synthetic adapters. Its width selectors render real iframe media-query widths; they do not emulate physical devices. CUA inspection is available when local Playwright Chromium is unavailable. Preserve screenshot evidence and distinguish fixture interaction from hosted persistence checks.
+
+### R06 visual acceptance
+
+`review/` now also offers fictional Staff & Capacity and 24-label batch fixtures. The capacity adapter returns an explicit no-hosted-save response. `scripts/verify-r06-interface.mjs` targets the static review bundle, requires a working Playwright browser (`DOORGO_CHROMIUM_PATH` override), and writes viewport/drag/draft/label evidence. It is not hosted persistence, printer or physical-device proof. Label preview fit is screen-only; canonical label generation remains covered by its existing output contracts.

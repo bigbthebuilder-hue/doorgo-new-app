@@ -119,7 +119,6 @@
 @media(min-width:768px){
  .door-editor-controls{display:grid;grid-template-columns:minmax(6rem,.7fr) minmax(7rem,1fr) minmax(7rem,1fr) minmax(6rem,.7fr);gap:.35rem}
  .door-editor-controls>*{grid-column:1/-1}
- .door-editor-controls>.mobile-intake-section:has(>[class] [data-label-field]),
  .door-editor-controls>.mobile-intake-section:has([data-label-field]),
  .door-editor-controls>.mobile-intake-section:has([data-label-field])>.mobile-intake-section-fields{display:contents}
  .door-editor-controls>.mobile-intake-section:has([data-label-field])>summary{display:none}

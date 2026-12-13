@@ -45,3 +45,13 @@ Candidate ready for owner review, not release. Operational/Admin areas outside t
 ## R06 second refinement pass - implementation checkpoint
 
 Reconciled supplied R06 with newer repository handoff ab708ce. Preserved pre-pass branch recovery/interface-pre-r06 at ab708ce; original isolated runtime 0cbb28c retained. Current changes address booking-window dragging, numeric drafts, Started display, editor scroll ownership and compact controls/document workspace. No database migration, customer change, shared Auth/config change, Production release or stable-Test replacement authorized. This is an intermediate implementation checkpoint; final validation/Preview/report evidence follows before owner review.
+
+## R06 completed - revised owner-review candidate
+
+v1.1.2-ui.2. Implementation remotely preserved on development e070d4e9156ea5c176a67a87b46e0e997516f8e1 and isolated acceptance a5de206f6f89e4969f3608fbf72c0fefa88a812b. Final non-Production Preview dpl_Ga29PBHafVqaYTwJs4Qd1JhBWdD9 is READY: https://doorgo-new-iij8z77s8-bigbthebuilder-hues-projects.vercel.app . Documentation-only successors do not replace that runtime.
+
+[Consolidated visual report](r06-interface/DoorGo_R06_Consolidated_Visual_Report.pdf) and [complete handoff/checklist](r06-interface/HANDOFF.md) record the bounded R06 changes, recovery refs, tests and practical limits. Desktop create/edit window drag, editor scroll containment, blank Staff drafts/explicit zero, Started display, compact sidebar/header/date/entry fields and dedicated label workspace implemented. Preserved accepted phone selector, domain calculations, print template and business rules. No desktop auto-collapse or deferred feature development.
+
+PASS final TypeScript, scoped lint, production build, fixture bundle, whitespace, Calendar interaction/presentation and Started regressions, corrected obsolete Quick Add structural assertion, search/performance pending guards, shared-control semantics, label reference contract and acceptance boundary verifier. Local browser binary/download unavailable (403); no automated Playwright UI pass claimed. Protected browser review supplied 32 width checks plus four final Job rechecks at600px height, create/edit drag, retained lookup/selection, blank/zero drafts, pane scrolling/keyboard and 24-label readiness/Back checks. PDF rendered and inspected. Physical printer/scanner/device and authenticated synthetic persistence acceptance remain owner checks.
+
+Production 0c6c443/dpl_47ppbmnR12xPTXE1HXy1bnyibKia and stable Test00683d8/dpl_BcQuAybqfknEWBPPrjytx2dGELFM remain READY. No migrations, shared Auth/settings changes, customer writes, real emails or physical print. Production release held. Usage unknown. Stop at owner review.

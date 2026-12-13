@@ -44,3 +44,5 @@ Single source: `components/ui/Icon.tsx`. Names describe functions; reuse these n
 | Delete | `delete` |
 | Progress | `progress` |
 | Info | `info` |
+
+| Send existing work order | `send` |

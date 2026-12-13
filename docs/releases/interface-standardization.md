@@ -29,3 +29,7 @@ Protected Preview7201257 was Ready with the original acceptance guards. CUA meas
 ## Package5 — desktop header review correction
 
 Desktop screenshot exposed legacy96px header tracks overlapping the standardized labelled fields. Replaced tracks with content-sized minimum48px rows, removed redundant field separators and aligned workspace overlay offset. Retained field positions and mobile collapse. Shared Back glyph and confirmation surface radius also adopted. Final screenshot/layout verification follows this patch; no changes to save/calculation data paths.
+
+## Package6 — line-card density and existing Send control
+
+Final full-size review found desktop line identifiers occupying four full-width rows and the existing Send entry retaining oversized styling. Group identifiers into four wide-desktop/two tablet columns without hiding any fields; standardize Send row/icon. Phone disclosure behavior, individual IDs, print contents, send gating/recipients and final-save handlers remain unchanged.

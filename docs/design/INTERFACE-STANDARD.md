@@ -22,3 +22,14 @@ Line-card density: show all four identifier fields in four columns on wide deskt
 ## R06 second pass - December 13
 
 R06 supplements the held candidate. Preserve the compact phone interior selector and permanent desktop header; automatic collapse is not approved. Desktop booking create/edit windows move using their header, with button exclusions and viewport clamping. Staff numeric fields keep string drafts, require explicit values on commit and preserve zero. Started presentation uses job-wide outstanding hours; persisted Started/completion/allocation history is unchanged. Door Labels uses persistent Back/Print actions and separate scrolling selection/preview with screen-only fit; physical label HTML is unchanged. Sidebar/header/date/input density is reduced while phone touch targets remain. Production Board redesign and glass catalogue stay deferred. Verification and owner review follow in the R06 release evidence.
+
+
+## v1.1.2-ui.3 — final acceptance corrections (December 13, 2026)
+
+Continues accepted ui.2 development 36c6ffb / acceptance bc02457. Recovery branches recovery/interface-ui2-accepted and recovery/interface-ui2-acceptance preserve those exact candidates. Production release remains held; stable Test and customer records are preserved.
+
+Admin sections share explicit Save styling, purple modified-field treatment and saved-value comparison. Returning to the saved value removes the highlight. Section, record and application navigation use Save and continue / Discard changes / Cancel. Existing native and server validation gate saving; failed saves preserve drafts, successful saves establish a clean baseline. Browser close/reload retains the native unsaved warning. Existing password clearing behavior remains for credential security; permissions and server actions remain authoritative.
+
+Job aggregate validation uses the existing canonical header/door validators before requesting hours review or additional dates. Errors identify the line and named fields, offer direct line selection and focus the first invalid field. Current unapplied door edits are preserved. Completed-job recalculation/allocation architecture remains unchanged; owner-tested DG-000010 continuity is reused. Calendar completed-production details no longer show the persistent reopen instruction; action protections remain unchanged.
+
+Verification: targeted canonical diagnostic tests, TypeScript, scoped lint, production build, synthetic hosted Admin navigation/save-failure and job validation interaction checks. No real customer or account mutations, migrations, Production or stable Test deployment occurred. Owner acceptance of authenticated persistence, physical-device usability and final release authorization remain outstanding. Final runtime and verification details are in ui3-corrections.md.

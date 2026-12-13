@@ -390,3 +390,8 @@ The interface review gallery at `/interface-review/index.html` runs actual compo
 ### R06 visual acceptance
 
 `review/` now also offers fictional Staff & Capacity and 24-label batch fixtures. The capacity adapter returns an explicit no-hosted-save response. `scripts/verify-r06-interface.mjs` targets the static review bundle, requires a working Playwright browser (`DOORGO_CHROMIUM_PATH` override), and writes viewport/drag/draft/label evidence. It is not hosted persistence, printer or physical-device proof. Label preview fit is screen-only; canonical label generation remains covered by its existing output contracts.
+
+
+### ui.3 correction verification
+
+ui.3 adds synthetic admin-editing and job-validation fixtures. Admin adapters simulate success/failure without backend writes. The job fixture contains invalid width/height and counts review requests to verify validation sequencing. Compile and run lib/jobs/door-line-validation-presentation.test.ts for diagnostic/server-path/edit-preservation checks. Hosted interaction checks supplement unavailable local Chromium; they do not establish authenticated persistence or physical-device acceptance.

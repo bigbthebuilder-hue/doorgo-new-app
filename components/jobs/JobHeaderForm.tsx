@@ -1,4 +1,6 @@
 'use client';
+import {doorLineIssues,type DoorLineIssue} from '@/lib/jobs/door-line-validation-presentation';
+import {normalizeJobHeaderInput} from '@/lib/jobs/job-intake-contract';
 import {Icon} from '../ui/Icon';
 import {loadProductionHourReview} from '@/lib/production-bookings/hour-review-actions';
 import {ProductionHoursConfirmation} from '../calendar/ProductionHoursConfirmation';
@@ -155,6 +157,9 @@ export function JobHeaderForm({ productionAllocated=false,
   const snapshot = (nextValues = values, nextLines = lines, nextStage = lifecycleStage, nextPendingPo = pendingPoNumber) => jobAggregateDirtySnapshot({ values: nextValues, lines: nextLines, lifecycleStage: nextStage, pendingPoNumber: nextPendingPo });
   const [baseline, setBaseline] = useState(() => { const initial = initialValues(initialJob, defaultSalesperson, initialDraft?.header); return jobAggregateDirtySnapshot({ values: initial, lines: initialJob?.lines ?? initialDraft?.lines ?? [], lifecycleStage: initialLifecycle(initialJob, initialDraft?.header), pendingPoNumber: poNumberText(initial.poNumbers) }); });
   const [message, setMessage] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+  const [lineIssues,setLineIssues]=useState<DoorLineIssue[]>([]);
+  const [validationTarget,setValidationTarget]=useState<{token:number;issue:DoorLineIssue}|null>(null);
+  const validationToken=useRef(0);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [salesOrderChecking, setSalesOrderChecking] = useState(false);
   const [earlySalesOrderError, setEarlySalesOrderError] = useState(false);
@@ -253,6 +258,11 @@ export function JobHeaderForm({ productionAllocated=false,
       setMessage({ kind: 'error', text: salesOrderChecking ? 'Wait for the Sales Order check.' : fieldErrors.bizTrackSalesOrder });
       return false;
     }
+    const header=normalizeJobHeaderInput(input,defaultSalesperson);
+    if(!header.ok){setFieldErrors(header.fieldErrors);setJobDetailsOpen(true);setMessage({kind:'error',text:header.message});return false;}
+    const issues=doorLineIssues(submittedLines);
+    setLineIssues(issues);
+    if(issues.length){setMessage({kind:'error',text:'Correct the listed door-line fields before saving.'});setValidationTarget({token:++validationToken.current,issue:issues[0]});return false;}
     const normalizedPoNumbers = normalizePoNumbers(poNumbersFromText(pendingPoNumber));
     if (!normalizedPoNumbers.ok) {
       setFieldErrors((current) => ({ ...current, poNumbers: normalizedPoNumbers.message }));
@@ -318,6 +328,8 @@ export function JobHeaderForm({ productionAllocated=false,
       setEarlySalesOrderError(false);
       setMessage({ kind: 'error', text: result.message });
       setFieldErrors(result.fieldErrors ?? {});
+      const issues=doorLineIssues(lines,result.fieldErrors);setLineIssues(issues);
+      if(issues.length)setValidationTarget({token:++validationToken.current,issue:issues[0]});
       if (Object.keys(result.fieldErrors ?? {}).length) setJobDetailsOpen(true);
       return null;
     }
@@ -484,7 +496,7 @@ export function JobHeaderForm({ productionAllocated=false,
         </div> : null}
       </div>
 
-      <div className="mt-3"><DoorLineWorkspace shopTimeRates={shopTimeRates} onLineMutation={(mutation) => { pendingIntakeMutation.current = mutation; }} onPersistLines={transferReview ? undefined : persistIntakeLines} savePending={isPending || intakeSaving} lastSavedChange={lastIntakeChange} canEdit={canEdit} hingeColor={values.hingeColor} lifecycleStage={lifecycleStage} lines={lines} onChange={setLines} onHingeColorChange={(value) => update('hingeColor', value)} onUnappliedChange={setHasUnappliedLineChanges}/></div>
+      <div className="mt-3"><DoorLineWorkspace validationIssues={lineIssues} validationTarget={validationTarget} onValidationTarget={issue=>setValidationTarget({token:++validationToken.current,issue})} shopTimeRates={shopTimeRates} onLineMutation={(mutation) => { pendingIntakeMutation.current = mutation; }} onPersistLines={transferReview ? undefined : persistIntakeLines} savePending={isPending || intakeSaving} lastSavedChange={lastIntakeChange} canEdit={canEdit} hingeColor={values.hingeColor} lifecycleStage={lifecycleStage} lines={lines} onChange={setLines} onHingeColorChange={(value) => update('hingeColor', value)} onUnappliedChange={setHasUnappliedLineChanges}/></div>
 
       {!inAppShell && message ? <p className={`mt-5 rounded-xl p-3 text-sm ${message.kind === 'success' ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100' : 'bg-rose-50 text-rose-900 dark:bg-rose-950 dark:text-rose-100'}`} role="status">{message.text}</p> : null}
       {!inAppShell ? <div className="job-editor-actions flex flex-wrap gap-1 border-t border-slate-200 py-1.5">{bottomActions}</div> : null}

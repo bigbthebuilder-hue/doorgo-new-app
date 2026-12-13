@@ -5,6 +5,7 @@ import { createContext, type MouseEvent, type ReactNode, useCallback, useContext
 
 type GuardContextValue = {
   dirty: boolean;
+  registerBlocker: (id:string,handler:(href:string)=>boolean)=>()=>void;
   register: (id: string, dirty: boolean) => void;
   unregister: (id: string) => void;
   requestNavigation: (href: string) => void;
@@ -13,6 +14,8 @@ type GuardContextValue = {
 const GuardContext = createContext<GuardContextValue | null>(null);
 
 export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
+  const blockers = useRef(new Map<string,(href:string)=>boolean>());
+  const registerBlocker = useCallback((id:string,handler:(href:string)=>boolean)=>{blockers.current.set(id,handler);return()=>{blockers.current.delete(id);};},[]);
   const registrations = useRef(new Map<string, boolean>());
   const [dirty, setDirty] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
@@ -30,6 +33,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
     refreshDirty();
   }, [refreshDirty]);
   const requestNavigation = useCallback((href: string) => {
+    if ([...blockers.current.values()].some(block=>block(href))) return;
     if (registrations.current.size && [...registrations.current.values()].some(Boolean)) setPendingHref(href);
     else window.location.assign(href);
   }, []);
@@ -59,7 +63,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
     return () => { document.removeEventListener('keydown', onKeyDown); previousFocus.current?.focus(); };
   }, [pendingHref]);
 
-  const value = useMemo(() => ({ dirty, register, unregister, requestNavigation }), [dirty, register, unregister, requestNavigation]);
+  const value = useMemo(() => ({ dirty, register, unregister, requestNavigation, registerBlocker }), [dirty, register, unregister, requestNavigation, registerBlocker]);
   return <GuardContext.Provider value={value}>
     {children}
     {pendingHref ? <div className="app-unsaved-overlay" role="presentation">
@@ -136,4 +140,9 @@ function trapDialogFocus(event: KeyboardEvent, container: HTMLElement) {
   const first = nodes[0]; const last = nodes[nodes.length - 1];
   if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
   else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+}
+
+export function useNavigationBlocker(handler:(href:string)=>boolean){
+ const register=useContext(GuardContext)?.registerBlocker;const id=useId();
+ useEffect(()=>register?.(id,handler),[register,id,handler]);
 }

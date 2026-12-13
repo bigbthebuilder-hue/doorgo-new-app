@@ -1,4 +1,5 @@
 'use client';
+import {AdminEditingProvider,useAdminNavigation} from './AdminEditing';
 import {Icon} from '../ui/Icon';
 
 import { ManagerSalesStaffWorkspace } from './ManagerSalesStaffWorkspace';
@@ -23,7 +24,7 @@ const MANAGER_TABS = [
 
 export type ManagerTab = (typeof MANAGER_TABS)[number]['id'] | 'users' | 'shop-time' | 'sales-staff';
 
-export function ManagerTabbedWorkspace({ canEdit, configuration, exceptions, usersAccess, shopTime, salesRoster }: {
+function ManagerTabbedContent({ canEdit, configuration, exceptions, usersAccess, shopTime, salesRoster }: {
   canEdit: boolean;
   salesRoster?: SalesRoster | null;
   shopTime?: PublishedShopTime | null;
@@ -31,15 +32,17 @@ export function ManagerTabbedWorkspace({ canEdit, configuration, exceptions, use
   exceptions: ManagerCapacityExceptions | null;
   usersAccess?: ComponentProps<typeof UsersAccessWorkspace>;
 }) {
+  const request=useAdminNavigation();
   const [activeTab, setActiveTab] = useState<ManagerTab>(usersAccess ? 'users' : configuration ? 'staff' : 'shop-time');
+  const chooseTab=(tab:ManagerTab)=>{if(tab!==activeTab)request(()=>setActiveTab(tab));};
   return <div className="app-workspace app-workspace-region manager-tabbed-workspace" data-active-tab={activeTab}>
     <header className="manager-workspace-header">
       <div><h1>Admin</h1><p>Company administration{configuration ? ` · ${configuration.companyLocation}` : ''}</p></div>
       <nav aria-label="Admin sections" className="manager-tabs">
-        {usersAccess && <button aria-pressed={activeTab === 'users'} className="manager-tab" onClick={() => setActiveTab('users')} type="button"><Icon name="account"/>Users &amp; Access</button>}
-        {configuration && MANAGER_TABS.map(tab => <button aria-pressed={activeTab === tab.id} className="manager-tab" key={tab.id} onClick={() => setActiveTab(tab.id)} type="button"><Icon name={tab.id==='staff'?'staff_away':tab.id==='working-days'?'schedule':tab.id==='overrides'?'edit':'schedule'}/>{tab.label}</button>)}
-        {shopTime && <button aria-pressed={activeTab === 'shop-time'} className="manager-tab" onClick={() => setActiveTab('shop-time')} type="button"><Icon name="hours"/>Shop Time</button>}
-        {salesRoster && <button aria-pressed={activeTab === 'sales-staff'} className="manager-tab" onClick={() => setActiveTab('sales-staff')} type="button"><Icon name="account"/>Sales staff</button>}
+        {usersAccess && <button aria-pressed={activeTab === 'users'} className="manager-tab" onClick={() => chooseTab('users')} type="button"><Icon name="account"/>Users &amp; Access</button>}
+        {configuration && MANAGER_TABS.map(tab => <button aria-pressed={activeTab === tab.id} className="manager-tab" key={tab.id} onClick={() => chooseTab(tab.id)} type="button"><Icon name={tab.id==='staff'?'staff_away':tab.id==='working-days'?'schedule':tab.id==='overrides'?'edit':'schedule'}/>{tab.label}</button>)}
+        {shopTime && <button aria-pressed={activeTab === 'shop-time'} className="manager-tab" onClick={() => chooseTab('shop-time')} type="button"><Icon name="hours"/>Shop Time</button>}
+        {salesRoster && <button aria-pressed={activeTab === 'sales-staff'} className="manager-tab" onClick={() => chooseTab('sales-staff')} type="button"><Icon name="account"/>Sales staff</button>}
       </nav>
     </header>
     {usersAccess && activeTab === 'users' && <UsersAccessWorkspace {...usersAccess}/>}
@@ -50,3 +53,5 @@ export function ManagerTabbedWorkspace({ canEdit, configuration, exceptions, use
     {configuration && exceptions && activeTab !== 'shop-time' && activeTab !== 'sales-staff' && <ManagerCapacityExceptionsWorkspace canEdit={canEdit} data={exceptions} roster={configuration.staff} workweeks={configuration.workweeks}/>}
   </div>;
 }
+
+export function ManagerTabbedWorkspace(props:ComponentProps<typeof ManagerTabbedContent>){return <AdminEditingProvider><ManagerTabbedContent {...props}/></AdminEditingProvider>;}

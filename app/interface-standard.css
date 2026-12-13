@@ -63,3 +63,56 @@
 @media(min-width:768px){.job-line-card>.mobile-intake-section>.mobile-intake-section-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .5rem}.job-line-card>.mobile-intake-section>.mobile-intake-section-fields>:not([data-label-field]){grid-column:1/-1}}
 @media(min-width:1200px){.job-line-card>.mobile-intake-section>.mobile-intake-section-fields{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .job-work-order-menu>div button{display:flex;align-items:center;gap:.4rem;min-height:var(--dg-control-height);padding:.35rem .5rem;color:var(--app-color-text);font-size:.8125rem;font-weight:650;line-height:1.25;text-align:left}
+
+/* R06: compact permanent chrome; working panes own scrolling. */
+@media(min-width:1024px){
+ :root{--app-shell-nav-width:8rem}
+ .app-shell-nav-link{padding:.45rem .5rem;gap:.4rem}.app-shell-nav-label{white-space:nowrap;font-size:.7rem}
+}
+@media(min-width:768px){
+ .app-context-bar:has(.app-job-shell-fields){grid-template-rows:repeat(3,minmax(2.5rem,max-content));row-gap:.15rem;padding-block:.15rem}
+ .app-job-shell-fields .app-job-context-field{gap:.1rem}.app-job-shell-fields .app-job-context-field>span:first-child{font-size:.6rem;line-height:1.1}
+ .app-job-shell-fields .app-job-context-field :is(input,select,textarea),.app-job-shell-fields .job-date-only-picker>button{height:1.75rem;min-height:1.75rem;font-size:.75rem;padding:.2rem .35rem}
+ .app-job-shell-fields .job-date-only-picker>button{white-space:nowrap;gap:.2rem}.app-job-shell-fields .job-date-only-picker .dg-icon{width:.85rem;height:.85rem}
+ .job-editor-workspace .app-overlay-workspace{inset-block-start:8.1rem}
+ .app-shell-main[data-scroll-owner="workspace"]>.app-workspace.job-editor-workspace,
+ .app-shell-main[data-scroll-owner="workspace"]>.app-workspace.job-editor-workspace:has(.door-inline-glass){overflow:hidden;min-height:0}
+ .job-editor-surface,.job-editor-surface:has(.door-inline-glass){display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
+ .job-editor-surface>.mt-3:has(.door-line-workbench),.job-editor-surface:has(.door-inline-glass)>.mt-3:has(.door-line-workbench){flex:1;min-height:0;margin-top:.25rem;overflow:hidden}
+ .job-editor-surface .door-line-workbench,.job-editor-surface .door-line-workbench:has(.door-inline-glass){height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr);align-items:stretch;overflow:hidden}
+ .job-editor-surface .door-workspace-switcher{grid-row:1;grid-column:1/-1}
+ .job-editor-surface .door-line-workbench>.door-input-pane,.job-editor-surface .door-line-workbench>.job-lines-pane{height:100%;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+ .job-editor-surface .door-line-workbench>.mobile-last-saved{display:none}
+ .job-editor-surface .door-line-workbench>.door-input-pane:has(.door-inline-glass){overflow-y:auto}
+ .door-input-pane .mobile-intake-section-fields:has(>[data-label-field]){display:grid;grid-template-columns:minmax(6rem,.7fr) minmax(7rem,1fr) minmax(7rem,1fr) minmax(6rem,.7fr);gap:.35rem}
+ .door-input-pane .mobile-intake-section-fields:has(>[data-label-field])>:not([data-label-field]){grid-column:1/-1}
+ .door-input-pane [data-label-field] input{width:100%;min-width:0}
+}
+.manual-hours-disclosure{position:relative}.manual-hours-disclosure>summary{display:inline-flex;align-items:center;gap:.25rem;min-height:1.6rem;padding:.15rem .4rem;border:1px solid #b59b63;border-radius:var(--dg-radius);background:#fff8e5;font-weight:650;list-style:none}
+.manual-hours-disclosure>summary::after{content:'▾'}.manual-hours-disclosure[open]>summary::after{content:'▴'}.manual-hours-disclosure>span{display:block;padding:.35rem}
+.calendar-quick-add{max-height:calc(100dvh - 16px);overflow:auto}.calendar-quick-add>header,.calendar-detail-panel>header{position:sticky;top:0;z-index:3}
+.calendar-quick-add-form>footer,.production-controls>footer{position:sticky;bottom:0;background:var(--app-color-surface);z-index:2;padding-block:.35rem}
+@media(min-width:641px){
+ .job-date-only-popover{width:18rem;padding:.4rem;max-height:calc(100dvh - 1rem)}
+ .job-date-only-grid{gap:2px}.job-date-only-grid button{min-height:1.65rem;height:1.65rem;padding:.1rem;font-size:.75rem}
+ .job-date-only-popover header button,.job-date-only-popover footer button{min-height:1.8rem;padding:.2rem .4rem}
+ .production-controls .job-date-only-popover{width:100%;max-width:20rem}.production-controls .job-date-only-grid button{min-height:1.65rem}
+ .production-controls{font-size:.8rem}.production-controls>label{margin-top:.35rem}.production-controls input:not([type=checkbox]),.production-controls select{min-height:2rem;font-size:.8rem;padding:.25rem .4rem}
+ .manager-workspace{padding:.5rem;gap:.5rem}.manager-workspace>header,.manager-workspace>section{padding:.5rem}
+ .manager-editor{max-width:48rem}.manager-week-grid{grid-template-columns:minmax(7rem,1fr) 5rem 5rem;max-width:30rem}
+ .manager-editor input,.manager-editor select{min-height:1.8rem;padding:.2rem .35rem}.manager-editor>button{justify-self:start}
+ .standalone-glass-workspace .door-editor-controls{gap:.35rem}.standalone-glass-workspace :is(input,select,button){min-height:2rem;font-size:.8125rem}
+}
+.door-label-workspace{margin:auto;width:calc(100vw - 24px);max-width:96rem;height:calc(100dvh - 24px);max-height:calc(100dvh - 24px);border:1px solid var(--app-color-border);border-radius:var(--dg-radius);padding:0;background:var(--app-color-surface);color:var(--app-color-text);overflow:hidden}
+.door-label-workspace[open]{display:flex;flex-direction:column}.door-label-workspace::backdrop{background:rgb(15 23 42 / .3)}
+.door-label-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.5rem .75rem;border-bottom:1px solid var(--app-color-border);flex:none}.door-label-toolbar h2{font-weight:700}.door-label-toolbar nav{display:flex;gap:.4rem}
+.door-label-panes{display:grid;grid-template-columns:minmax(16rem,22rem) minmax(0,1fr);gap:.6rem;padding:.6rem;min-height:0;flex:1;overflow:hidden}
+.door-label-selection{display:grid;align-content:start;gap:.5rem;min-height:0;overflow:auto;padding:.25rem}.door-label-selection input[type=number]{width:5rem;border:1px solid var(--app-color-border);padding:.3rem}
+.door-label-preview{width:100%;height:100%;min-height:0;border:1px solid var(--app-color-border);border-radius:var(--dg-radius);background:#ddd}
+@media(max-width:640px){
+ .door-label-toolbar{padding:.35rem;flex-wrap:wrap}.door-label-toolbar nav{margin-left:auto}.door-label-panes{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(8rem,.7fr) minmax(12rem,1fr);gap:.35rem;padding:.35rem}
+ .manual-hours-disclosure>summary{min-height:2.5rem}
+ .door-line-workbench[data-server-intake] .door-field-prep{grid-column:span 2}.door-line-workbench[data-server-intake] .door-field-quantity{grid-column:span 1}
+ .door-line-workbench[data-server-intake] .door-field-prep select{font-size:14px}
+ .door-line-workbench[data-server-intake] .mobile-intake-section[data-simple] label.door-field-hinge-color{grid-column:span 3}
+}

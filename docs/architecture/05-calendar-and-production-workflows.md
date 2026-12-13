@@ -211,3 +211,7 @@ Released v1.1.2/runtime0c6c443 on December12: READY Production/current canonical
 ## Overnight interface candidate — package1
 
 Dedicated feature/interface-standardization from9188574. Shared icon/control vocabulary, Calendar search-first stacked creation, Schedule/Production Progress/Documents groups and navigation presentation. Domain RPCs/calculations/permissions unchanged. See [shared standard](../design/INTERFACE-STANDARD.md), [icon vocabulary](../design/ICON-VOCABULARY.md) and [development register](../releases/interface-standardization.md). TypeScript, scoped lint, shared-control SSR/semantic verifier and whitespace passed. Local browser installation is blocked by a403 at the official download; no browser assertions or physical-device checks claimed for this package yet. Production/Test/customer holds remain.
+
+### R06 interface presentation
+
+Calendar Started glyphs use `showProductionStarted` in `lib/calendar/presentation.ts`: show job-wide Started on production allocations only while outstanding hours remain, even on a completed slice. All-completed jobs hide that glyph without clearing plan.started_at or changing completion/audit. Delivery/Pickup remain independent. Create and operational/Note editor headers share `useBookingWindowDrag`; pointer movement changes window placement only, never booking payload/date/order. Phone drag is disabled. Existing retained-query and stale-response search behavior is reused unchanged.

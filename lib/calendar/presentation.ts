@@ -246,3 +246,8 @@ function formatMonth(dateText: string): string {
 export function calendarDayCapacityState(day: ProductionBoardDay) {
   return day.isClosed ? 'closed' : !day.capacityKnown || day.availableHours === null ? 'unknown' : day.totalKnownShopHours > day.availableHours ? 'over' : day.totalKnownShopHours === day.availableHours && day.missingShopHoursCount === 0 ? 'full' : 'free';
 }
+
+// Started is job-wide; completed allocations retain it only while work remains.
+export function showProductionStarted(card: ProductionBoardCard): boolean {
+  return card.recordKind !== 'calendar_item' && Boolean(card.allocation?.startedAt) && (card.allocation?.outstandingHours ?? 0) > 0;
+}

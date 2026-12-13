@@ -1,4 +1,6 @@
 'use client';
+import { showProductionStarted } from '@/lib/calendar/presentation';
+import { useBookingWindowDrag } from './calendar/useBookingWindowDrag';
 import {Icon} from './ui/Icon';
 import {ActionGroup} from './ui/Controls';
 import {ProductionAllocationControls} from './calendar/ProductionAllocationControls';
@@ -782,7 +784,7 @@ function Detail({ label, value }: { label: string; value: string }) {
 }
 
 function QuickAddPicker({canUseCalendar,date,defaultSalesperson,onAwayChanged,onClose,onCreated,roster,today}:{canUseCalendar:boolean;date:string|null;defaultSalesperson:string;onAwayChanged:(dates:string[])=>void;onClose:()=>void;onCreated:(card:ProductionBoardCard)=>void;roster:NonNullable<ProductionBoardViewModel['staffAwayRoster']>;today:string}) {
-  const panel=useRef<HTMLDivElement>(null);const savingRef=useRef(false);const [kind,setKind]=useState<CalendarCreateInput['itemType']|'staff_away'|null>(null);
+  const panel=useRef<HTMLDivElement>(null);const {dragWindow,windowStyle}=useBookingWindowDrag(panel);const savingRef=useRef(false);const [kind,setKind]=useState<CalendarCreateInput['itemType']|'staff_away'|null>(null);
   const [form,setForm]=useState({find:'',linkedInternalJobId:null as string|null,name:'',salesOrder:'',salesperson:defaultSalesperson,shopHours:'',timing:'',fulfillmentNote:'',title:'',details:''});
   const [saving,setSaving]=useState(false);const [error,setError]=useState<string|null>(null);const [highlightedJob,setHighlightedJob]=useState(0);
   useEffect(()=>{const pointer=(event:PointerEvent)=>{const target=event.target as Node;const insideEditor=target instanceof Element&&Boolean(target.closest('.calendar-staff-away-editor'));if(shouldDismissQuickAdd(Boolean(panel.current?.contains(target)),insideEditor)){event.preventDefault();event.stopPropagation();onClose();}};const key=(event:KeyboardEvent)=>{if(event.key==='Escape')onClose();};document.addEventListener('pointerdown',pointer,true);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',pointer,true);document.removeEventListener('keydown',key);};},[onClose]);
@@ -794,7 +796,7 @@ function QuickAddPicker({canUseCalendar,date,defaultSalesperson,onAwayChanged,on
   useCalendarActivity(saving ? 'Saving…' : searching && !matches.length ? 'Loading…' : null);
   if(kind==='staff_away'&&date)return <StaffAwayEditor canEdit initialDate={date} onChanged={onAwayChanged} onClose={onClose} roster={roster}/>;
   const label=date?`Add to ${formatSearchDate(date)}`:'Add to Needs Attention';
-  return <div className="calendar-floating-backdrop"><div className="calendar-quick-add" ref={panel} role="dialog" aria-label={label}><header><strong>{label}</strong><button aria-label="Close Add picker" onClick={onClose} type="button">×</button></header>
+  return <div className="calendar-floating-backdrop"><div className="calendar-quick-add" style={windowStyle} ref={panel} role="dialog" aria-label={label}><header {...dragWindow} title="Drag booking window"><strong>{label}</strong><button aria-label="Close Add picker" onClick={onClose} type="button">×</button></header>
     {!kind?<div className="calendar-quick-add-types">{(['production','delivery','customer_pickup','note'] as const).map((value)=><button disabled={value==='production'&&!canUseCalendar} key={value} onClick={()=>setKind(value)} type="button"><Icon name={value}/><span>{value==='customer_pickup'?'Customer Pickup':value[0].toUpperCase()+value.slice(1)}</span></button>)}{date?<button disabled={!canUseCalendar||!roster.length} onClick={()=>setKind('staff_away')} type="button"><Icon name="staff_away"/><span>Staff Away</span></button>:null}</div>
     :<form className="calendar-quick-add-form" onSubmit={submit}>
 
@@ -827,7 +829,7 @@ function CalendarProductionCard({ card, canDrag, colorId, dropPosition, highligh
   const completed = card.completedAt !== null;
   return <div className="calendar-production-card" data-booking-id={card.bookingId} data-completed={completed || undefined} data-drop-position={dropPosition ?? undefined} data-highlighted={highlighted || undefined} draggable={canDrag || undefined} id={bookingElementId(card.bookingId)} onClick={(event)=>{event.stopPropagation();onClick?.(Boolean((event.target as HTMLElement).closest('button,a,input,select,textarea')));}} onDragEnd={onDragEnd} onDragStart={onDragStart} style={{ backgroundColor: color.background, color: color.foreground }} title={text}>
     <CalendarItemIcon card={card}/><span className="calendar-production-card-text">{text}</span>
-    {card.allocation?.startedAt?<span aria-label="Production started" title="Production started">▶</span>:null}{completed ? <span aria-label="Completed" className="calendar-completion-cue">✓</span> : null}
+    {showProductionStarted(card)?<span aria-label="Production started" title="Production started">▶</span>:null}{completed ? <span aria-label="Completed" className="calendar-completion-cue">✓</span> : null}
     {onDetails ? <button className="calendar-card-actions" aria-label={`Actions for ${card.customer?.trim() || card.title}`} onPointerDown={event=>event.stopPropagation()} onDragStart={event=>{event.preventDefault();event.stopPropagation();}} onClick={event=>{event.stopPropagation();onDetails();}} type="button">⋯</button> : null}
   </div>;
 }

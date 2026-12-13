@@ -25,3 +25,7 @@ PASS fixture production bundle, TypeScript, review lint(no errors), full Next we
 ## Package4 — browser-reviewed presentation corrections
 
 Protected Preview7201257 was Ready with the original acceptance guards. CUA measured six actual-component synthetic fixtures at320/390/768/1365px: all24 had document scroll width equal to viewport width. Inspected search-first creation with retained results, grouped allocation Schedule/Progress, disabled invalid Split Apply, expanded phone Job header and line cards. Found/fixed inherited metadata columns squeezing values. Standardized date controls and remaining toolbar/print/copy/Note/Production-navigation icons; Note editing search precedes Title. Review gallery now uses available columns for a consolidated view. No real record writes or physical-device verification. Final responsive screenshots follow this correction.
+
+## Package5 — desktop header review correction
+
+Desktop screenshot exposed legacy96px header tracks overlapping the standardized labelled fields. Replaced tracks with content-sized minimum48px rows, removed redundant field separators and aligned workspace overlay offset. Retained field positions and mobile collapse. Shared Back glyph and confirmation surface radius also adopted. Final screenshot/layout verification follows this patch; no changes to save/calculation data paths.

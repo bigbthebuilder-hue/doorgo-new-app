@@ -51,3 +51,11 @@
 .phone-calendar-heading>button,.phone-calendar-week>button{display:flex;align-items:center;justify-content:center}.phone-calendar-week>button[aria-pressed]{flex-direction:column}.phone-calendar-week .dg-icon{width:.85rem;height:.85rem}
 .production-window-navigation{flex-wrap:wrap}.production-window-button{font-size:.75rem;padding:.3rem .5rem}.production-window-navigation input{min-height:var(--dg-control-height)}
 .manager-tabbed-workspace button,.production-confirmation-actions button{border-radius:var(--dg-radius);min-height:var(--dg-control-height)}.admin-user-actions button{display:inline-flex;align-items:center;gap:.35rem}
+/* The former 96px Job header cannot contain the shared labelled fields. */
+@media(min-width:768px){
+ .app-context-bar:has(.app-job-shell-fields){height:auto;min-height:0;max-height:none;grid-template-rows:repeat(3,minmax(3rem,max-content));row-gap:.25rem;padding-block:.25rem;align-items:stretch}
+ .app-job-shell-fields .app-job-context-field{padding-inline:.25rem;border-top:0!important}
+ .app-context-bar:has(.app-job-shell-fields) .app-context-primary{border-right:0}
+ .job-editor-workspace .app-overlay-workspace{inset-block-start:10.0625rem}
+}
+.app-unsaved-dialog{border-radius:var(--dg-radius)}.work-order-preview-controls button{display:inline-flex;align-items:center;gap:.4rem}

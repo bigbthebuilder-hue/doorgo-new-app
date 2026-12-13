@@ -3,6 +3,7 @@ import {useState,useRef,useCallback} from 'react';
 import type {ProductionBoardCard} from '@/lib/production-board/types';
 import {changeProductionAllocation,loadProductionAllocationAvailability,type AllocationRequest} from '@/lib/production-bookings/allocation-actions';
 import {CombineProductionAllocations} from './CombineProductionAllocations';
+import {ActionGroup,Button} from '../ui/Controls';
 import {ManualHoursIndicator} from './ManualHoursIndicator';
 import {DateOnlyPicker} from '../jobs/DateOnlyPicker';
 const createSecureCommandId=()=>crypto.randomUUID();
@@ -11,7 +12,7 @@ export function ProductionAllocationControls({card,onChanged,onOperationChange}:
  const [hours,setHours]=useState(String(card.shopHours??''));const [date,setDate]=useState(card.productionDate??'');
  const [closed,setClosed]=useState(false);
  const [error,setError]=useState('');const [pending,setPending]=useState(false);const command=useRef('');
- const availability=useCallback((month:string,_id:string|null,_estimated:number|null)=>{if(!operation||!['split','partial','edit','add'].includes(operation))return Promise.resolve(null);const requested=['split','partial'].includes(operation)?Math.max(0,(card.shopHours??0)-Number(hours)):Number(hours);return loadProductionAllocationAvailability(month,card.bookingId,operation as 'split'|'partial'|'edit'|'add',requested);},[operation,hours,card.bookingId,card.shopHours]);
+ const availability=useCallback((month:string)=>{if(!operation||!['split','partial','edit','add'].includes(operation))return Promise.resolve(null);const requested=['split','partial'].includes(operation)?Math.max(0,(card.shopHours??0)-Number(hours)):Number(hours);return loadProductionAllocationAvailability(month,card.bookingId,operation as 'split'|'partial'|'edit'|'add',requested);},[operation,hours,card.bookingId,card.shopHours]);
  const meta=card.allocation;if(!meta||!card.internalJobId)return null;
  const begin=(op:AllocationRequest['operation'])=>{command.current=createSecureCommandId();setOperation(op);onOperationChange?.(true);setHours(String(op==='add'?1:card.shopHours??''));setDate(card.productionDate??'');setError('');setClosed(false);};
  const run=async(op:AllocationRequest['operation'])=>{
@@ -26,12 +27,18 @@ export function ProductionAllocationControls({card,onChanged,onOperationChange}:
  const valid=!needsHours||(hours.trim()!==''&&Number.isFinite(numeric)&&numeric>0&&Math.abs(numeric*100-Math.round(numeric*100))<1e-6&&(!['split','partial'].includes(operation!)||numeric<Number(card.shopHours)));
  return <section className="production-controls" aria-label="Production allocations">
   <p>{card.shopHours??'?'}h allocation · {meta.completedHours}h completed · {meta.outstandingHours}h outstanding</p>
-  <ManualHoursIndicator calculated={meta.calculatedHours} adjustment={meta.manualAdjustment}/>
-  {!operation?<div className="calendar-note-actions">
-   {!meta.startedAt?<button type="button" disabled={pending||card.locked} onClick={()=>{begin('start');void run('start');}}>Mark started</button>:null}
-   {meta.startedAt&&meta.completedHours===0?<button type="button" disabled={pending||card.locked} onClick={()=>begin('unstart')}>Mark not started</button>:null}
-   {!card.completedAt?<><button type="button" disabled={pending||card.locked} onClick={()=>begin('combine')}>Combine</button><button type="button" disabled={pending||card.locked} onClick={()=>begin('split')}>Split</button><button type="button" disabled={pending||card.locked||!card.productionDate} onClick={()=>begin('partial')}>Partial complete</button><button type="button" disabled={pending||card.locked||!card.productionDate} onClick={()=>{begin('complete');void run('complete');}}>Complete</button><button type="button" disabled={pending||card.locked} onClick={()=>begin('edit')}>Edit allocation</button></>:<button type="button" disabled={pending||card.locked} onClick={()=>begin('reopen')}>Reopen</button>}
-   {card.completedAt?<button type="button" disabled={pending||card.locked} onClick={()=>begin('add')}>Add production hours</button>:null}
+  {operation?<ManualHoursIndicator calculated={meta.calculatedHours} adjustment={meta.manualAdjustment}/>:null}
+  {!operation?<div className="dg-production-groups">
+   <ActionGroup label="Schedule" icon="schedule">
+    <small>{card.shopHours??'?'}h on this allocation · Total {meta.totalHours}h</small>
+    <ManualHoursIndicator calculated={meta.calculatedHours} adjustment={meta.manualAdjustment}/>
+    {!card.completedAt?<><Button icon="edit" disabled={pending||card.locked} onClick={()=>begin('edit')}>Edit allocation</Button><Button icon="split" disabled={pending||card.locked} onClick={()=>begin('split')}>Split</Button><Button icon="combine" disabled={pending||card.locked} onClick={()=>begin('combine')}>Combine</Button></>:<Button icon="add" disabled={pending||card.locked} onClick={()=>begin('add')}>Add production hours</Button>}
+   </ActionGroup>
+   <ActionGroup label="Production Progress" icon="progress">
+    {!meta.startedAt?<Button icon="start" disabled={pending||card.locked} onClick={()=>{begin('start');void run('start');}}>Mark started</Button>:null}
+    {meta.startedAt&&meta.completedHours===0?<Button icon="reopen" disabled={pending||card.locked} onClick={()=>begin('unstart')}>Mark not started</Button>:null}
+    {!card.completedAt?<><Button icon="progress" disabled={pending||card.locked||!card.productionDate} onClick={()=>begin('partial')}>Partial complete</Button><Button icon="complete" disabled={pending||card.locked||!card.productionDate} onClick={()=>{begin('complete');void run('complete');}}>Complete</Button></>:<Button icon="reopen" disabled={pending||card.locked} onClick={()=>begin('reopen')}>Reopen</Button>}
+   </ActionGroup>
   </div>:<form onSubmit={event=>{event.preventDefault();if(valid)void run(operation);}}>
    <h3>{({unstart:'Mark not started',split:'Split production',partial:'Partially complete production',edit:'Edit allocation',reopen:'Reopen allocation',add:'Add production hours',start:'Mark started',complete:'Complete allocation',move:'Move allocation',retire:'Remove allocation'})[operation]}</h3>
    {['split','partial','edit','add'].includes(operation)?<>

@@ -17,3 +17,8 @@ Release execution and observed hosted status: [v1.1.2 register](../releases/2026
 ### Release outcome
 
 v1.1.2 released and read-only production smoke verified December12. Runtime0c6c443; READY Production deployment dpl_47ppbmnR12xPTXE1HXy1bnyibKia is current at the canonical URL. Only the approved two-RPC migration20261212235054 applied. All47 DoorGo table counts/content hashes preserved; no customer, calculation, adjustment, allocation-history or fulfillment changes. Whole-plan removal/card redesign remain deferred. Next owner item: physical phone usability. No further development or release action is implied by this record.
+
+
+## Overnight interface standardization
+
+Owner authorized autonomous reversible presentation development, isolated Preview only. Package1 adopts Calendar palette/density, central SVG vocabulary, labelled compact buttons, stacked menus, search-first booking creation and grouped allocation actions. Existing protections/calculations/search semantics remain. Desktop labels remain visible; mobile uses the same vocabulary. Significant choices and alternatives are in docs/design/INTERFACE-STANDARD.md. No Production release, real-record changes, stable-Test change, auth/permission change, whole-plan removal or future-area development.

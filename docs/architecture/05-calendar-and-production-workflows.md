@@ -206,3 +206,8 @@ The existing hour-proposal capacity service now counts completed load, matching 
 Owner decision: linked production Delete/retire is protected even for the final allocation; whole-plan removal is deferred. Standalone whole-booking Delete retains its existing behavior. See [v1.1.2 register](../releases/2026-12-12-v112-allocation-reversibility.md). Owner accepted checkpoint 064e6f1 and authorized controlled Production release on December 12. Hosted execution and read-only verification are recorded in the release register; physical phone usability remains unverified.
 
 Released v1.1.2/runtime0c6c443 on December12: READY Production/current canonical alias, authenticated read-only Calendar, Job, Board and Planning smoke passed. Same shared controls and capacity ownership verified; all production rows/history/calculation metadata unchanged. Physical phone usability remains unverified. See the [production release evidence](../releases/2026-12-12-v112-allocation-reversibility.md#production-released-and-verified).
+
+
+## Overnight interface candidate — package1
+
+Dedicated feature/interface-standardization from9188574. Shared icon/control vocabulary, Calendar search-first stacked creation, Schedule/Production Progress/Documents groups and navigation presentation. Domain RPCs/calculations/permissions unchanged. See [shared standard](../design/INTERFACE-STANDARD.md), [icon vocabulary](../design/ICON-VOCABULARY.md) and [development register](../releases/interface-standardization.md). TypeScript, scoped lint, shared-control SSR/semantic verifier and whitespace passed. Local browser installation is blocked by a403 at the official download; no browser assertions or physical-device checks claimed for this package yet. Production/Test/customer holds remain.

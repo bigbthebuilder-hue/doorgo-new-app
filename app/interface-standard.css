@@ -141,3 +141,12 @@
  .door-editor-controls>.mobile-intake-section:has([data-label-field])>.mobile-intake-section-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:.35rem}
  .door-editor-controls>.mobile-intake-section .mobile-intake-section-fields>[data-label-field]{grid-column:auto;align-self:start}
 }
+/* Admin explicit editing standard uses the established purple unsaved treatment. */
+[data-admin-form] [data-admin-modified]{border-color:#b49ad6!important;background-color:#f3edfb!important;color:#493264!important;box-shadow:inset 3px 0 #b49ad6}
+[data-admin-form] label:has(>[data-admin-modified][type=checkbox]),[data-admin-form] label:has(>[data-admin-modified][type=radio]){background:#f3edfb;border-radius:var(--dg-radius);box-shadow:inset 3px 0 #b49ad6}
+[data-admin-form] [data-admin-save]{display:inline-flex;align-items:center;justify-content:center;min-height:var(--dg-control-height);padding:.35rem .65rem;border:1px solid var(--app-color-primary);border-radius:var(--dg-radius);background:var(--app-color-primary);color:white;font-size:.8125rem;font-weight:700}
+[data-admin-form] [data-admin-save]:disabled{opacity:.5;cursor:not-allowed}
+.admin-unsaved-dialog{margin:auto}.admin-unsaved-dialog::backdrop{background:rgb(15 23 42 / .5)}.admin-unsaved-dialog .app-unsaved-dialog-actions{flex-wrap:wrap}
+.door-line-validation{grid-column:1/-1;max-height:8rem;overflow:auto;border:1px solid #be123c;border-radius:var(--dg-radius);background:#fff1f2;color:#881337;padding:.4rem;font-size:.8rem}
+.door-line-validation button{font-weight:700;text-decoration:underline}.door-line-validation ul{padding-left:1rem;list-style:disc}
+.door-input-pane [aria-invalid=true]{border-color:#be123c!important;outline:2px solid #be123c;outline-offset:1px}

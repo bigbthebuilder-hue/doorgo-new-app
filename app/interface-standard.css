@@ -116,3 +116,13 @@
  .door-line-workbench[data-server-intake] .door-field-prep select{font-size:14px}
  .door-line-workbench[data-server-intake] .mobile-intake-section[data-simple] label.door-field-hinge-color{grid-column:span 3}
 }
+@media(min-width:768px){
+ .door-editor-controls{display:grid;grid-template-columns:minmax(6rem,.7fr) minmax(7rem,1fr) minmax(7rem,1fr) minmax(6rem,.7fr);gap:.35rem}
+ .door-editor-controls>*{grid-column:1/-1}
+ .door-editor-controls>.mobile-intake-section:has(>[class] [data-label-field]),
+ .door-editor-controls>.mobile-intake-section:has([data-label-field]),
+ .door-editor-controls>.mobile-intake-section:has([data-label-field])>.mobile-intake-section-fields{display:contents}
+ .door-editor-controls>.mobile-intake-section:has([data-label-field])>summary{display:none}
+ .door-editor-controls>[data-label-field],.door-editor-controls>.mobile-intake-section .mobile-intake-section-fields>[data-label-field]{grid-column:auto}
+ .door-editor-controls>.mobile-intake-section .door-line-notes{grid-column:1/-1}
+}

@@ -18,8 +18,10 @@ export function useBookingWindowDrag<T extends HTMLElement>(panel: RefObject<T |
         return {x:Math.max(8, Math.min(current.x, window.innerWidth-box.width-8)),y:Math.max(8, Math.min(current.y, window.innerHeight-box.height-8))};
       });
     };
+    const observer = new ResizeObserver(fit);
+    if (panel.current) observer.observe(panel.current);
     window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    return () => { observer.disconnect(); window.removeEventListener('resize', fit); };
   }, [panel]);
   const dragWindow = {
     onPointerDown(event: ReactPointerEvent<HTMLElement>) {

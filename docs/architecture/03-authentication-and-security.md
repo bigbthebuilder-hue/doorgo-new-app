@@ -306,3 +306,8 @@ The approved schema-only authenticated/service_role USAGE grant is installed; ex
 ### Authenticated acceptance metadata correction
 
 Browser sign-in exposed a candidate defect: Calendar allocation metadata, hour review and allocation-adoption reads used direct native-job table SELECTs, but those tables intentionally have no service-role SELECT grant. Preserve the table ACLs. The prepared dg_read_production_job_metadata RPC is service_role-only, fixed-schema SECURITY DEFINER with empty search_path, at most 100 explicit UUIDs, active jobs only, and manufacturing lines only for an explicit single-job adoption request. A shared validated adapter replaces those direct reads in three consumers. No new public/anonymous/authenticated execution or table grant. Hosted execution is restricted to dg_acceptance in this task. Targeted adapter/role/catalog tests and authenticated Preview verification must establish the correction; prior SQL domain evidence remains reusable.
+
+
+### Stable Test v1.1.3 isolation
+
+The existing Test branch retains fail-closed project/key/host/request checks and disables outbound email. Test Auth metadata permits GET for four synthetic fixture identities and the one existing owner Test account; the added owner exception is GET-only, and its Auth PUT/write paths remain denied. Existing assigned grants/profiles/credentials were preserved. The owner explicitly authorized rebuilding the five accounts’ derived effective-grant cache from their unchanged assignments using the already-released mapping. No shared Auth settings, Production grants or other application changed. See ../releases/stable-test-v113.md for verification and boundaries.

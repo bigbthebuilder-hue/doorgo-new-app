@@ -1,4 +1,5 @@
 'use client';
+import { Icon } from '@/components/ui/Icon';
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
@@ -46,5 +47,5 @@ export function ProductionWindowNavigation({ anchorMonday, currentMonday, pathna
 }
 
 function NavigationButton({ label, disabled, current = false, onClick }: { label: string; disabled: boolean; current?: boolean; onClick: () => void }) {
-  return <button aria-current={current ? 'date' : undefined} className="h-8 rounded-md border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-700 disabled:bg-sky-50 disabled:text-sky-800" disabled={disabled} onClick={onClick} type="button">{label}</button>;
+  return <button aria-current={current ? 'date' : undefined} className="dg-button production-window-button" disabled={disabled} onClick={onClick} type="button"><Icon name={label==='Previous week'?'previous':label==='Next week'?'next':'schedule'}/>{label}</button>;
 }

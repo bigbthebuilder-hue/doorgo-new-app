@@ -1,0 +1,840 @@
+{
+  "productionBaseline": "9ec1ef5bc31c962cd555af3a13b0fa9ccfa16a73",
+  "productionRuntime": "003f51a6a77b78079f9bea5dd0438086bcf8c730",
+  "testBeforeBranch": "c31fa773d3f12c58833fea4dab4cdf0767cf1191",
+  "testBeforeDeployment": "dpl_BcQuAybqfknEWBPPrjytx2dGELFM",
+  "preservation": {
+    "tables": 43,
+    "mismatch": []
+  },
+  "columns": {
+    "missing": [],
+    "extra": [],
+    "productionColumns": 547,
+    "testColumns": 547
+  },
+  "unrelatedFunctionsPreserved": true,
+  "migration": "doorgo_stable_test_v113_released_allocation_package",
+  "workflowFixture": "DG-000019",
+  "tables": [
+    {
+      "relname": "dg_administration_guard",
+      "columns": [
+        "singleton",
+        "revision"
+      ],
+      "count": "1",
+      "hash": "12db1541a6c01e752085c37a573df636"
+    },
+    {
+      "relname": "dg_backend_locations",
+      "columns": [
+        "job_id",
+        "backend",
+        "source_table",
+        "created_at",
+        "updated_at"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_calendar_edit_events",
+      "columns": [
+        "command_id",
+        "item_key",
+        "actor_user_id",
+        "before_values",
+        "after_values",
+        "occurred_at"
+      ],
+      "count": "6",
+      "hash": "f0da8fcfc97668719f0165a7e6036754"
+    },
+    {
+      "relname": "dg_calendar_item_events",
+      "columns": [
+        "event_id",
+        "command_id",
+        "item_id",
+        "action_type",
+        "from_scheduled_date",
+        "to_scheduled_date",
+        "from_day_order",
+        "to_day_order",
+        "actor_user_id",
+        "occurred_at",
+        "destination_was_closed",
+        "detail"
+      ],
+      "count": "1",
+      "hash": "74c265be25351e1d9f946c85f713ae8e"
+    },
+    {
+      "relname": "dg_calendar_item_orders",
+      "columns": [
+        "item_id",
+        "portion_id",
+        "attached_at",
+        "attached_by_user_id",
+        "send_on_completion"
+      ],
+      "count": "1",
+      "hash": "85408923d757e35a9e922fa61527eb82"
+    },
+    {
+      "relname": "dg_calendar_items",
+      "columns": [
+        "item_id",
+        "item_type",
+        "scheduled_date",
+        "linked_internal_job_id",
+        "order_family_key",
+        "customer_name",
+        "sales_order",
+        "salesperson",
+        "timing",
+        "fulfillment_note",
+        "title",
+        "details",
+        "day_order",
+        "completed_at",
+        "completed_by_user_id",
+        "revision",
+        "deleted_at",
+        "deleted_by_user_id",
+        "created_at",
+        "updated_at",
+        "created_by_user_id",
+        "updated_by_user_id",
+        "current_portion_id"
+      ],
+      "count": "3",
+      "hash": "ec30170d50d63e6a3b18798f9b3a60e4"
+    },
+    {
+      "relname": "dg_calendar_links",
+      "columns": [
+        "link_id",
+        "job_id",
+        "calendar_id",
+        "calendar_event_id",
+        "calendar_type",
+        "source",
+        "salesperson",
+        "production_date",
+        "created_at",
+        "updated_at",
+        "mirrored_at",
+        "raw_link"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_capacity_closures",
+      "columns": [
+        "closure_id",
+        "company_location",
+        "start_date",
+        "end_date",
+        "title",
+        "details",
+        "revision",
+        "created_at",
+        "updated_at",
+        "created_by_user_id",
+        "updated_by_user_id",
+        "deleted_at",
+        "deleted_by_user_id"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_capacity_exception_events",
+      "columns": [
+        "event_id",
+        "command_id",
+        "company_location",
+        "entity_type",
+        "entity_key",
+        "action_type",
+        "previous_values",
+        "new_values",
+        "actor_user_id",
+        "occurred_at"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_capacity_overrides",
+      "columns": [
+        "company_location",
+        "override_date",
+        "override_capacity",
+        "reason",
+        "revision",
+        "created_at",
+        "updated_at",
+        "created_by_user_id",
+        "updated_by_user_id"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_capacity_staff",
+      "columns": [
+        "staff_id",
+        "company_location",
+        "display_name",
+        "active",
+        "linked_user_id",
+        "revision",
+        "created_at",
+        "updated_at",
+        "created_by_user_id",
+        "updated_by_user_id",
+        "sales_staff"
+      ],
+      "count": "1",
+      "hash": "9720904a33fe53764eaed3b1be149805"
+    },
+    {
+      "relname": "dg_company_calendar_settings",
+      "columns": [
+        "company_location",
+        "region_code",
+        "updated_at",
+        "updated_by_user_id"
+      ],
+      "count": "1",
+      "hash": "a71a95a061ef25f2b4307f351160e487"
+    },
+    {
+      "relname": "dg_company_workweek_versions",
+      "columns": [
+        "workweek_version_id",
+        "company_location",
+        "effective_from",
+        "revision",
+        "created_at",
+        "created_by_user_id"
+      ],
+      "count": "1",
+      "hash": "95a86ed518ff871aafa936e4eb5d73a1"
+    },
+    {
+      "relname": "dg_company_workweek_weekdays",
+      "columns": [
+        "workweek_version_id",
+        "weekday"
+      ],
+      "count": "5",
+      "hash": "214599232a88149ca439341250661a25"
+    },
+    {
+      "relname": "dg_daily_capacity",
+      "columns": [
+        "production_date",
+        "available_hours",
+        "staff_capacity_hours",
+        "deduction_hours",
+        "capacity_source",
+        "is_closed",
+        "notes",
+        "details",
+        "source_system",
+        "calculated_at",
+        "mirrored_at",
+        "created_at",
+        "updated_at"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_fulfillment_order_portions",
+      "columns": [
+        "portion_id",
+        "linked_internal_job_id",
+        "family_key",
+        "sales_order",
+        "customer_name",
+        "salesperson",
+        "created_at",
+        "created_by_user_id",
+        "deleted_at",
+        "deleted_by_user_id"
+      ],
+      "count": "1",
+      "hash": "91cafc0ac095a8df2c599e40ff093912"
+    },
+    {
+      "relname": "dg_job_lines",
+      "columns": [
+        "line_id",
+        "job_id",
+        "line_index",
+        "mode",
+        "customer",
+        "site_address",
+        "timestamp",
+        "door_type",
+        "config",
+        "width",
+        "height",
+        "custom_slab",
+        "custom_slab_width",
+        "custom_slab_height",
+        "hand",
+        "prep",
+        "glass",
+        "jamb_width",
+        "jamb_type",
+        "sill",
+        "weatherstrip",
+        "hinge_type",
+        "notes",
+        "qty",
+        "line_status",
+        "last_saved_at",
+        "ro_width",
+        "ro_height",
+        "material",
+        "door_thickness",
+        "glass_calc_status",
+        "glass_workorder_detail",
+        "glass_warnings",
+        "glass_blockers",
+        "glass_override",
+        "glass_units",
+        "glass_calc",
+        "vendor_copy_text",
+        "rip_jamb",
+        "mirrored_at",
+        "raw_line",
+        "updated_at"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_jobs",
+      "columns": [
+        "job_id",
+        "customer",
+        "site_address",
+        "status",
+        "active",
+        "created_at",
+        "updated_at",
+        "door_type",
+        "notes",
+        "hinge_color",
+        "shop_hours",
+        "delivery_date",
+        "customer_pickup_date",
+        "fulfillment_plan",
+        "scheduling_status",
+        "salesperson",
+        "shop_hours_source",
+        "po_numbers",
+        "shop_date",
+        "shop_date_source",
+        "job_stage",
+        "mirrored_at",
+        "raw_job"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_native_job_create_commands",
+      "columns": [
+        "command_id",
+        "actor_user_id",
+        "request_fingerprint",
+        "internal_job_id",
+        "created_at"
+      ],
+      "count": "10",
+      "hash": "3cf9c1d6dbd8386925f3a4a63cc61a21"
+    },
+    {
+      "relname": "dg_native_job_lines",
+      "columns": [
+        "line_id",
+        "internal_job_id",
+        "line_index",
+        "line_status",
+        "mode",
+        "door_type",
+        "config",
+        "width",
+        "height",
+        "custom_slab",
+        "custom_slab_width",
+        "custom_slab_height",
+        "hand",
+        "prep",
+        "glass",
+        "jamb_width",
+        "jamb_type",
+        "sill",
+        "weatherstrip",
+        "hinge_type",
+        "notes",
+        "qty",
+        "ro_width",
+        "ro_height",
+        "material",
+        "door_thickness",
+        "rip_jamb",
+        "glass_calc_status",
+        "glass_workorder_detail",
+        "vendor_copy_text",
+        "glass_warnings",
+        "glass_blockers",
+        "glass_override",
+        "glass_units",
+        "glass_calc",
+        "sidelight_type",
+        "sidelight_glass",
+        "transom_glass",
+        "sidelight_measurement_left",
+        "sidelight_measurement_right",
+        "panel_sidelight_width",
+        "panel_sidelights",
+        "include_diagram_on_work_order",
+        "created_at",
+        "updated_at",
+        "created_by_user_id",
+        "updated_by_user_id",
+        "sidelight_specifications",
+        "transom_t_bar_size",
+        "transom_glass_type_code",
+        "transom_custom_glass_description"
+      ],
+      "count": "33",
+      "hash": "ad30ebd4eb056d02825d553ecb1d00e5"
+    },
+    {
+      "relname": "dg_native_jobs",
+      "columns": [
+        "internal_job_id",
+        "biztrack_sales_order",
+        "door_go_reference",
+        "visible_identifier",
+        "visible_identifier_kind",
+        "origin",
+        "legacy_job_id",
+        "legacy_identifier_kind",
+        "revision",
+        "lifecycle_stage",
+        "customer",
+        "site_address",
+        "phone",
+        "email",
+        "salesperson",
+        "notes",
+        "hinge_color",
+        "shop_hours",
+        "shop_hours_source",
+        "po_numbers",
+        "fulfillment_plan",
+        "delivery_date",
+        "customer_pickup_date",
+        "shop_date",
+        "shop_date_source",
+        "archived_at",
+        "archived_by_user_id",
+        "archive_reason",
+        "created_at",
+        "updated_at",
+        "created_by_user_id",
+        "updated_by_user_id",
+        "transfer_source_system",
+        "transfer_schema",
+        "transfer_version",
+        "transfer_source_identifier_kind",
+        "transfer_source_identifier_value",
+        "transfer_source_saved_at",
+        "transfer_exported_at",
+        "transfer_source_fingerprint"
+      ],
+      "count": "11",
+      "hash": "3261b42e2ecf498a8e1f141511949abe"
+    },
+    {
+      "relname": "dg_password_operations",
+      "columns": [
+        "operation_id",
+        "user_id",
+        "generation",
+        "kind",
+        "state",
+        "outcome",
+        "reconciliation_reference",
+        "created_at",
+        "settled_at"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_password_setup_state",
+      "columns": [
+        "user_id",
+        "generation",
+        "setup_required",
+        "reset_pending"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_permission_assignments",
+      "columns": [
+        "user_id",
+        "grants"
+      ],
+      "count": "5",
+      "hash": "ee19f64a850787d8f663974afa574611"
+    },
+    {
+      "relname": "dg_production_booking_completion_events",
+      "columns": [
+        "event_id",
+        "command_id",
+        "booking_id",
+        "production_date",
+        "action_type",
+        "actor_user_id",
+        "actor_display_name_snapshot",
+        "occurred_at",
+        "previous_completed_at",
+        "resulting_completed_at",
+        "reopen_reason",
+        "created_at"
+      ],
+      "count": "1",
+      "hash": "6b31aebc0ecd658e95925bd8bab32ac5"
+    },
+    {
+      "relname": "dg_production_booking_delete_events",
+      "columns": [
+        "event_id",
+        "command_id",
+        "booking_id",
+        "actor_user_id",
+        "actor_display_name_snapshot",
+        "occurred_at",
+        "production_date",
+        "shop_hours_snapshot",
+        "original_updated_at_snapshot",
+        "linked_internal_job_id",
+        "detail"
+      ],
+      "count": "1",
+      "hash": "c977b2665237eb9d6563d377d2a3fae0"
+    },
+    {
+      "relname": "dg_production_booking_moves",
+      "columns": [
+        "move_id",
+        "command_id",
+        "booking_id",
+        "from_production_date",
+        "to_production_date",
+        "shop_hours_snapshot",
+        "actor_user_id",
+        "actor_display_name_snapshot",
+        "moved_at",
+        "original_updated_at_snapshot",
+        "wholly_unstarted_acknowledged",
+        "source_system",
+        "created_at",
+        "action_type",
+        "reason",
+        "destination_was_closed",
+        "closed_date_override_acknowledged"
+      ],
+      "count": "2",
+      "hash": "d1ada3b242cdc6ea91d6bf8fd6e2fc79"
+    },
+    {
+      "relname": "dg_production_bookings",
+      "columns": [
+        "booking_id",
+        "job_id",
+        "calendar_id",
+        "calendar_event_id",
+        "title",
+        "production_date",
+        "start_time",
+        "end_time",
+        "shop_hours",
+        "salesperson",
+        "status",
+        "source",
+        "created_at",
+        "updated_at",
+        "mirrored_at",
+        "raw_booking",
+        "schedule_status",
+        "booking_kind",
+        "board_visible",
+        "all_day",
+        "calendar_sync_state",
+        "last_calendar_sync_at",
+        "locked",
+        "lock_reason",
+        "completed_at",
+        "cancelled_at",
+        "deleted_at",
+        "created_by",
+        "updated_by",
+        "source_system",
+        "day_order",
+        "linked_internal_job_id"
+      ],
+      "count": "2",
+      "hash": "34ff7f80f2a4d99085fde1eddf0dee48"
+    },
+    {
+      "relname": "dg_production_flow_checkpoints",
+      "columns": [
+        "checkpoint_id",
+        "checkpoint_series_id",
+        "production_date",
+        "opening_carry_hours",
+        "checkpoint_status",
+        "revision_number",
+        "supersedes_checkpoint_id",
+        "superseded_by_checkpoint_id",
+        "calculated_opening_carry_snapshot",
+        "adjustment_hours_snapshot",
+        "calculation_version",
+        "note",
+        "recorded_at",
+        "recorded_by_user_id",
+        "actor_type",
+        "confirmed_at",
+        "confirmed_by_user_id",
+        "source_system",
+        "created_at"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_production_reconciliation_runs",
+      "columns": [
+        "run_id",
+        "run_type",
+        "authority",
+        "window_start",
+        "window_end",
+        "actor_user_id",
+        "actor_display_name_snapshot",
+        "source_system",
+        "idempotency_key",
+        "summary",
+        "metadata",
+        "occurred_at",
+        "created_at"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_production_status_events",
+      "columns": [
+        "event_id",
+        "booking_id",
+        "event_type",
+        "effective_at",
+        "recorded_at",
+        "recorded_by_user_id",
+        "actor_type",
+        "source_system",
+        "note",
+        "supersedes_event_id",
+        "metadata",
+        "idempotency_key",
+        "created_at"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_regional_holiday_settings",
+      "columns": [
+        "company_location",
+        "holiday_year",
+        "holiday_key",
+        "enabled",
+        "updated_at",
+        "updated_by_user_id"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_sales_roster_location_aliases",
+      "columns": [
+        "login_location",
+        "roster_location"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_settings",
+      "columns": [
+        "key",
+        "value",
+        "value_json",
+        "updated_at"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_shop_time_rate_versions",
+      "columns": [
+        "company_location",
+        "revision",
+        "rates",
+        "published_by",
+        "published_at"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_special_day_staff",
+      "columns": [
+        "special_day_id",
+        "staff_id",
+        "scheduled_hours",
+        "productive_hours"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_special_days",
+      "columns": [
+        "special_day_id",
+        "company_location",
+        "special_date",
+        "title",
+        "details",
+        "revision",
+        "created_at",
+        "updated_at",
+        "created_by_user_id",
+        "updated_by_user_id",
+        "deleted_at",
+        "deleted_by_user_id"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_staff_away_events",
+      "columns": [
+        "event_id",
+        "command_id",
+        "period_id",
+        "action_type",
+        "previous_values",
+        "new_values",
+        "actor_user_id",
+        "occurred_at"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_staff_away_periods",
+      "columns": [
+        "period_id",
+        "company_location",
+        "staff_id",
+        "start_date",
+        "end_date",
+        "away_mode",
+        "partial_drag_hours",
+        "reason",
+        "revision",
+        "created_at",
+        "updated_at",
+        "created_by_user_id",
+        "updated_by_user_id",
+        "deleted_at",
+        "deleted_by_user_id"
+      ],
+      "count": "0",
+      "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "relname": "dg_staff_capacity_versions",
+      "columns": [
+        "capacity_version_id",
+        "staff_id",
+        "effective_from",
+        "capacity_role",
+        "created_at",
+        "created_by_user_id"
+      ],
+      "count": "1",
+      "hash": "a8f0df279446d117a24fe7f38074b09a"
+    },
+    {
+      "relname": "dg_staff_capacity_weekdays",
+      "columns": [
+        "capacity_version_id",
+        "capacity_role",
+        "weekday",
+        "scheduled_hours",
+        "productive_hours",
+        "away_impact_hours"
+      ],
+      "count": "5",
+      "hash": "9fd363c25b0a86508037ffa435f1b5f8"
+    },
+    {
+      "relname": "dg_user_permissions",
+      "columns": [
+        "user_id",
+        "permission_key",
+        "access_level",
+        "created_at",
+        "updated_at"
+      ],
+      "count": "16",
+      "hash": "3a30aee626a4d4c28a87fd309dd00889"
+    },
+    {
+      "relname": "dg_user_profiles",
+      "columns": [
+        "user_id",
+        "display_name",
+        "active",
+        "is_manager",
+        "company_location",
+        "created_at",
+        "updated_at",
+        "must_change_password",
+        "password_changed_at"
+      ],
+      "count": "5",
+      "hash": "62560ffc5f7bccc737b961038392832d"
+    }
+  ]
+}

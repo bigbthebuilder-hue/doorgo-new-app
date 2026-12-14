@@ -1,10 +1,11 @@
+import { sellingPrice } from './selling-price';
 import { LEGACY_SHOP_TIME_RATES, type ShopTimeItem, type ShopTimeLineBreakdown, type ShopTimeRates } from './shop-time-rates';
 import { combineDoorIds, canCombineDoorIds } from './individual-door-ids';
 import { unitTBarControl, withUnitTBarControl } from './unit-tbar-contract';
 import { usesInteriorBottomGap, gapUnderDoor } from './interior-ro-sizing';
 import { isSlabOnly, SLAB_DRILLING } from './slab-only-contract';
 import { intakeChange } from './mobile-intake';
-import { customSlabAxis, hasCustomSlabAxis, SLAB_SIZING_MODES } from './slab-sizing-contract';
+import { customSlabAxis, hasCustomSlabAxis, slabAxisInput, SLAB_SIZING_MODES } from './slab-sizing-contract';
 import { normalizeConstruction, validConstruction, sillChoice } from './construction-contract';
 import {
   JobIntakeFailure,
@@ -13,7 +14,7 @@ import {
   type JobHeaderInput,
   type NativeDoorLine,
 } from './job-intake-types';
-import { validateDoubleDoorSizing } from './double-door-sizing-contract';
+import { customDoubleDoorSlabs, validateDoubleDoorSizing } from './double-door-sizing-contract';
 import { SHOP_DIMENSION_FORMAT_HELP, parseStoredShopDimension } from './dimension-contract';
 import { isGlassConfiguration, normalizeGlassDomainFields } from './glass-geometry-contract';
 import { calculateNonGlassFrameCut } from './non-glass-frame-cut-contract';
@@ -150,6 +151,8 @@ export function normalizeDoorLineInput(input: DoorLineInput): DoorLineValidation
   const width = text(input.width);
   const height = text(input.height);
   const errors: Record<string, string> = {};
+  const price = sellingPrice(input.sellingPrice);
+  if (price.ok === false) errors.sellingPrice = price.message;
   const slabOnly = isSlabOnly(input);
   const bottomGap = gapUnderDoor(input.gapUnderDoor);
   if (usesInteriorBottomGap(input) && !bottomGap.ok) errors.gapUnderDoor = 'Enter a valid Gap Under Door in inches.';
@@ -256,7 +259,7 @@ export function normalizeDoorLineInput(input: DoorLineInput): DoorLineValidation
       // Presentation uses sillChoice; only construction can select special geometry.
       sill: noJamb && !slabOnly ? null : normalizeConstruction(input.construction) === 'standard' ? text(input.sill) ?? 'STD' : sillChoice(input),
       weatherstrip: mode === 'Interior' ? null : text(input.weatherstrip),
-      hingeType: slabOnly ? text(input.hingeType) : hingeType.ok ? hingeType.value : null, notes: text(input.notes), individualDoorIds: Array.isArray(input.individualDoorIds) ? [...input.individualDoorIds] : [], doorId: text(input.doorId), productCode: typeof input.productCode === 'string' ? input.productCode || null : null, doorSlabSku: typeof input.doorSlabSku === 'string' ? input.doorSlabSku || null : null, qty: quantity,
+      hingeType: slabOnly ? text(input.hingeType) : hingeType.ok ? hingeType.value : null, notes: text(input.notes), individualDoorIds: Array.isArray(input.individualDoorIds) ? [...input.individualDoorIds] : [], doorId: text(input.doorId), productCode: typeof input.productCode === 'string' ? input.productCode || null : null, sellingPrice: price.ok ? price.value : null, sellingPriceExpected: input.sellingPriceExpected ?? null, doorSlabSku: typeof input.doorSlabSku === 'string' ? input.doorSlabSku || null : null, qty: quantity,
       roWidth: !slabOnly && (noJamb || patio) ? null : text(input.roWidth), roHeight: !slabOnly && config === 'PKT' ? null : roHeight,
       material, doorThickness: text(input.doorThickness),
       doubleDoorSizing: input.doubleDoorSizing ? structuredClone(input.doubleDoorSizing) : null,
@@ -330,6 +333,12 @@ export function calculateShopTimeBreakdown(
       components.push({ item, count, minutes: rates[item] * count });
     };
     add(baseItem);
+    // Reuse stored shop dimensions; custom slab height takes precedence over the preset.
+    // Quantity is applied below, once, after counting the leaves in each unit.
+    const doorHeight = parseStoredShopDimension(line.customSlab === 'RO' ? calculateNonGlassFrameCut(line).values?.finalSlabHeight.inches : customDoubleDoorSlabs(line.doubleDoorSizing)?.height ?? slabAxisInput(line, 'height'));
+    if (doorHeight.ok && doorHeight.inches === 96 && String(line.doorType ?? '').trim().toLowerCase() !== 'frame only') {
+      add('eightFootDoor', hasDoubleDoorCore(config) || config === 'B.P.' ? 2 : 1);
+    }
     if (exterior) {
       const sides = totalSidelightCount(exterior);
       if (sides > 0) add('firstSidelight');
@@ -369,13 +378,15 @@ export function withEffectiveShopHours<T extends JobHeaderInput>(
   lines: DoorLineInput[],
   rates?: ShopTimeRates,
 ): T & { shopHours: number | null; shopHoursSource: string | null } {
-  const manual = String(input.shopHoursSource ?? '').trim() === 'Manual';
-  const manualHours = input.shopHours === null || input.shopHours === undefined || String(input.shopHours).trim() === '' ? null : Number(input.shopHours);
-  if (manual && Number.isFinite(manualHours) && (manualHours as number) >= 0) {
-    return { ...input, shopHours: manualHours, shopHoursSource: 'Manual' };
+  const estimate=calculateJ2AShopHours(lines,rates);
+  if(typeof input.productionAdjustment==='number' && Number.isFinite(input.productionAdjustment) && estimate.shopHours!==null){
+    const total=Math.round((estimate.shopHours+input.productionAdjustment)*100)/100;
+    return {...input,shopHours:total,shopHoursSource:input.productionAdjustment===0?'Estimated':'Manual',productionCalculatedHours:estimate.shopHours};
   }
-  const estimate = calculateJ2AShopHours(lines, rates);
-  return { ...input, shopHours: estimate.shopHours, shopHoursSource: estimate.shopHoursSource };
+  const manual = String(input.shopHoursSource ?? '').trim() === 'Manual';
+  const manualHours=input.shopHours===null||input.shopHours===undefined||String(input.shopHours).trim()===''?null:Number(input.shopHours);
+  if(manual&&Number.isFinite(manualHours)&&manualHours!==null&&manualHours>=0)return {...input,shopHours:manualHours,shopHoursSource:'Manual',productionCalculatedHours:estimate.shopHours};
+  return {...input,shopHours:estimate.shopHours,shopHoursSource:estimate.shopHoursSource,productionCalculatedHours:estimate.shopHours};
 }
 
 const DEPLOYED_MERGE_FIELDS = [
@@ -400,6 +411,7 @@ export function doorLineEquivalenceKey(line: DoorLineInput): string {
     supplyType: line.supplyType ?? 'prehung', slabDrilling: line.slabDrilling ?? '', framePreparation: line.framePreparation ?? null, slabPreparation: line.slabPreparation ?? null,
     unitTBarControl: unitTBarControl(line),
     prepSource: line.prepSource === 'automatic' ? 'automatic' : 'manual',
+    sellingPrice: (() => { const price = sellingPrice(line.sellingPrice); return price.ok ? price.value : String(line.sellingPrice); })(),
     productCode: line.productCode ?? '',
     doorSlabSku: line.doorSlabSku ?? '',
     construction: normalizeConstruction(line.construction),

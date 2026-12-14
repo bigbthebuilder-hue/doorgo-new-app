@@ -20,9 +20,9 @@ export function ProductionBoardWeekSection({
   interaction?: ProductionBoardInteraction;
 }) {
   const status = classifyFlowOperationalStatus({
-    unresolved: week.unresolvedFlow,
-    openingCarry: week.openingCarryIn,
-    endingCarry: week.endingCarryOut,
+    unresolved: !week.comparisonComplete,
+    openingCarry: 0,
+    endingCarry: week.overloadHours,
   });
   const weeklyOverload = (week.overloadHours ?? 0) > 0;
 
@@ -55,7 +55,7 @@ export function ProductionBoardWeekSection({
                     : 'bg-emerald-100 text-emerald-700'
               }`}
             >
-              {weeklyFlowStatusLabel(status)}
+              {status==='building'?'Over capacity':status==='unresolved'?'Capacity unknown':'Within capacity'}
             </span> : null}
           </div>
 
@@ -103,53 +103,12 @@ export function ProductionBoardWeekSection({
                   : 'warning'
             }
           />
-          <WeeklyMetric
-            label="Opening carry"
-            value={
-              week.openingCarryKnown && week.openingCarryIn !== null
-                ? `${formatHours(week.openingCarryIn)} hrs`
-                : 'Unresolved'
-            }
-            emphasis={
-              week.openingCarryKnown && week.openingCarryIn !== null
-                ? 'normal'
-                : 'warning'
-            }
-          />
-          <WeeklyMetric
-            label="Flow starts"
-            value={
-              week.plannedStartsKnown && week.plannedStarts !== null
-                ? `${formatHours(week.plannedStarts)} hrs`
-                : 'Unknown'
-            }
-            emphasis={
-              week.plannedStartsKnown && week.plannedStarts !== null
-                ? 'normal'
-                : 'warning'
-            }
-          />
-          <WeeklyMetric
-            label="Flow capacity"
-            value={
-              week.flowCapacity === null
-                ? 'Unknown'
-                : `${formatHours(week.flowCapacity)} hrs`
-            }
-            emphasis={week.flowCapacity === null ? 'warning' : 'normal'}
-          />
-          <WeeklyMetric
-            label="Ending carry"
-            value={
-              week.endingCarryOut === null
-                ? 'Unresolved'
-                : `${formatHours(week.endingCarryOut)} hrs`
-            }
-            emphasis={week.unresolvedFlow ? 'warning' : 'normal'}
-          />
+
+
+
+
           </div><p className="mt-1 text-[10px] text-slate-500">
-            Remaining/Over is the starts-only scheduled balance. Ending Carry is
-            the full rolling-flow result.
+            Remaining/Over compares identifiable outstanding production with shared capacity.
           </p>
         </details> : null}
       </div>
@@ -168,24 +127,10 @@ export function ProductionBoardWeekSection({
         </p>
       ) : null}
 
-      {week.unresolvedFlow ? (
-        <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          Rolling flow is unresolved because required values are unknown. No numeric
-          carry is inferred.
-        </p>
-      ) : week.carriesIntoNextShopDay ? <p className="mt-1 text-xs font-medium text-amber-800">Carry flows into the next shop day.</p> : null}
-
-      {week.hasActualCarryReset ? (
-        <p className="mt-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-medium text-sky-800">
-          {week.checkpointCount} actual carry checkpoint
-          {week.checkpointCount === 1 ? '' : 's'} reset rolling flow this week.
-        </p>
-      ) : null}
-
       {week.weekendBookingExceptionCount > 0 ? (
         <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2">
           <p className="text-xs font-semibold text-amber-900">
-            Weekend booking exceptions — included in rolling flow
+            Weekend booking exceptions
           </p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {week.weekendExceptions.flatMap((exception) =>

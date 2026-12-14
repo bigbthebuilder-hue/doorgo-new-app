@@ -1,5 +1,9 @@
 # 05 — Calendar and production workflows
 
+## DG-02 — prepared Sales Order renumbering
+
+The existing Job header Save can atomically update established portion/family and booking identities through a private trigger, without moving appointments or changing completion. Existing Calendar identity editing remains read-only. Narrow renumber-only guards prevent creation of replacement completed appointments when dates are unchanged; the general DG-03 synchronization behavior is outside scope. See [local evidence and conservative backorder limits](../releases/dg02-sales-order-renumbering.md). No hosted migration/deployment has been applied.
+
 ## Calendar View visibility correction — prepared 2026-11-02
 
 Source base: `f9bbaa02019fe6a0bd2853e85423aa75b8934646` on `main`; the current approved shared-Calendar requirements supersede historical descriptions below. This is not hosted-state verification.
@@ -79,7 +83,7 @@ Verify with `node scripts/verify-shop-date-capacity.mjs` and `npx playwright tes
 
 [Board flow](../../lib/production-board/normalize.ts) distinguishes:
 
-- **Day workload:** scheduled known shop hours versus available hours; missing hours/capacity prevent a complete comparison.
+- **Day capacity consumed (v1.1.1):** all scheduled known production allocation hours, completed plus outstanding, consume capacity on their assigned date exactly once. Explicit and legacy-assumed completion retain that load; partial completion and same-date reopen do not release capacity. Moving outstanding work transfers only its allocation hours. Missing hours on either completed or outstanding production prevent a complete comparison. Calendar and Production use the shared normalizer; destination move preview includes both completion states. Delivery/pickup items merge after normalization and consume no manufacturing capacity. Effective staff/Away/closure/exception capacity remains unchanged.
 - **Carry flow:** authoritative opening carry plus planned starts, less capacity; ending carry/open capacity are clamped at zero. Confirmed checkpoints override calculated opening carry and restore authority after unresolved upstream data.
 - **Closed/unknown dates:** closures and implicit weekends without capacity supply zero flow capacity; missing weekday capacity is not automatically zero. [Date utilities](../../lib/production-board/date-utils.ts) and [baseline constants](../../lib/production-board/flow-constants.ts) define date-only/Vancouver and historical baseline behavior.
 
@@ -174,3 +178,40 @@ Baseline fb9813a. [PhoneCalendar](../../components/calendar/PhoneCalendar.tsx) p
 Phone Production editing uses the existing DateOnlyPicker/capacity projection. `loadCalendarDateAvailability` verifies Calendar Use and an editable current snapshot through the existing authenticated RPC before supplying a server-derived exclusion ID to `loadShopDateIndicators`. It returns day-level statuses only; advisory colours, closures, unknown-hour handling and saves retain existing authority. Site-address fields are projected from existing authorized native/legacy read results. No tables, migrations, RPC definitions or permission grants changed. See [review and release scope](../mc01/REVIEW.md).
 
 MC-01 header acceptance refinement: Calendar-owned Search/Layers controls portal into the existing AppShell phone navigation node and are removed with Calendar unmount; React context/action ownership stays in CalendarWorkspace. Date and day-information popovers are local presentation state. Booking repositories, selected-day/scroll retention, capacity projection and mutation paths remain unchanged. `docs/mc01/HEADER-DENSITY.json` records same-viewport before/after measurements.
+
+
+## DG-04 / DG-05 Shop Time candidate
+
+DG-04/05 candidate: shared Shop Time adds configurable 96-inch leaf minutes; manual overrides remain authoritative. New/edit saves use existing calculation/synchronization only. No bulk job updates, dates/moves or completion changes. See ../releases/dg04-dg05-shop-time.md.
+
+
+## Consolidated production architecture (held candidate)
+
+Source reviewed from recovered `4a367f3`, metadata recovery `bf49c3f` (remote identical tree `0011a4e`) and the final integration changes in this document's commit. Calculated hours plus a persistent signed adjustment form the effective total. Job/Calendar/Planning share confirmed atomic allocation adjustments; completed history and fulfillment commitments stay protected. Published Shop Time revisions bind reviewed calculations; allocation retries bind user commands while allowing server-derived adoption metadata to change. Established plans are balanced at transaction end.
+
+Native Jobs own calculation/adjustment/rate metadata, plans own revision/started state, bookings own identifiable workload and completion, and immutable events retain change history. Legacy unmanaged past work is classified assumed-complete at migration time without changing dates/hours/completed_at; reopening clears that classification. New overdue work remains outstanding. Actual Carry/checkpoint totals are retired from workload and entry paths; historical rows and paired compatibility permission grants remain. No hosted state is certified.
+
+See [runtime, ownership and transition](../production-allocations/CONSOLIDATED-TRANSITION.md) for source/RPC dependencies and [candidate verification/hosted acceptance](../releases/consolidated-production-candidate.md) for exact commands, reused evidence, browser-launch limitations, rollback and the deployment hold. The consolidated migration follows the completed-resurrection guard and managed-allocation package; none was applied hosted in this task.
+
+
+## Final accepted v1.1.0 correction package
+Owner phone-tested core allocation/hour behavior. Final controls use compact DoorGo styling, visual-viewport-aware dialogs, scrollable date selectors, hidden unrelated actions during confirmation and invalid-submit guards. Single outstanding allocation is implicit. Manual Shop Hours retains empty draft until commit validation. Work-order Calendar navigation uses a full route load; Job navigation retained. Reopening needs no typed reason: backend writes automatic audit description while preserving actor/time/transitions. Targeted component tests exercise390/768/1365px and reduced viewport; existing SQL/concurrency/isolation evidence reused. Physical printer acceptance remains outstanding.
+
+## v1.1.2 allocation reversibility (2026-12-12)
+
+Combine transfers all hours of one outstanding production allocation to another eligible outstanding allocation of the same job. A sole receiver is selected automatically; multiple receivers require selection. Receiver identity/date/order, effective/calculated hours, signed adjustment, completed work and linked fulfillment remain unchanged. Source is soft-retired with the existing before/after command audit. The allocation RPC retains job/plan/booking locks, revision snapshots, command identity and retry receipts. `unstart` clears overall Started only when no active explicit/legacy-completed production remains; Reopen never clears Started or combines allocations.
+
+The existing hour-proposal capacity service now counts completed load, matching v1.1.1. Combine previews source/receiver hours and original/projected dated load; same-day deltas cancel, undated work has no dated load, overload is advisory and missing capacity is disclosed. No automatic rescheduling. Single-allocation Calendar presentation uses ordinary hours based on active sibling count, retaining managed accounting.
+
+Owner decision: linked production Delete/retire is protected even for the final allocation; whole-plan removal is deferred. Standalone whole-booking Delete retains its existing behavior. See [v1.1.2 register](../releases/2026-12-12-v112-allocation-reversibility.md). Owner accepted checkpoint 064e6f1 and authorized controlled Production release on December 12. Hosted execution and read-only verification are recorded in the release register; physical phone usability remains unverified.
+
+Released v1.1.2/runtime0c6c443 on December12: READY Production/current canonical alias, authenticated read-only Calendar, Job, Board and Planning smoke passed. Same shared controls and capacity ownership verified; all production rows/history/calculation metadata unchanged. Physical phone usability remains unverified. See the [production release evidence](../releases/2026-12-12-v112-allocation-reversibility.md#production-released-and-verified).
+
+
+## Overnight interface candidate — package1
+
+Dedicated feature/interface-standardization from9188574. Shared icon/control vocabulary, Calendar search-first stacked creation, Schedule/Production Progress/Documents groups and navigation presentation. Domain RPCs/calculations/permissions unchanged. See [shared standard](../design/INTERFACE-STANDARD.md), [icon vocabulary](../design/ICON-VOCABULARY.md) and [development register](../releases/interface-standardization.md). TypeScript, scoped lint, shared-control SSR/semantic verifier and whitespace passed. Local browser installation is blocked by a403 at the official download; no browser assertions or physical-device checks claimed for this package yet. Production/Test/customer holds remain.
+
+### R06 interface presentation
+
+Calendar Started glyphs use `showProductionStarted` in `lib/calendar/presentation.ts`: show job-wide Started on production allocations only while outstanding hours remain, even on a completed slice. All-completed jobs hide that glyph without clearing plan.started_at or changing completion/audit. Delivery/Pickup remain independent. Create and operational/Note editor headers share `useBookingWindowDrag`; pointer movement changes window placement only, never booking payload/date/order. Phone drag is disabled. Existing retained-query and stale-response search behavior is reused unchanged.

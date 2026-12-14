@@ -1,4 +1,10 @@
 'use client';
+import { showProductionStarted } from '@/lib/calendar/presentation';
+import { useBookingWindowDrag } from './calendar/useBookingWindowDrag';
+import {Icon} from './ui/Icon';
+import {ActionGroup} from './ui/Controls';
+import {ProductionAllocationControls} from './calendar/ProductionAllocationControls';
+import {changeProductionAllocation} from '@/lib/production-bookings/allocation-actions';
 import { CalendarSalespersonField } from '@/components/calendar/CalendarSalespersonField';
 import { PhoneCalendar, isPhoneCalendarViewport, usePhoneCalendar, usePhoneDate } from './calendar/PhoneCalendar';
 import { SavedJobPrint, type SavedPrintRequest } from './jobs/SavedJobPrint';
@@ -31,7 +37,7 @@ import { calendarItemLayerKey, calendarOrderCards, calendarRecordKey, isCalendar
 import { getProductionScheduleCompletionBlockReason } from '@/lib/production-schedule/completion-ui-contract';
 import { getCalendarProductionMoveBlockReason } from '@/lib/calendar/production-move-eligibility';
 import { jobEditorHref } from '@/lib/jobs/job-editor-navigation';
-import { beginCalendarCardDrag, calendarDayDropTarget, canRestoreCalendarOrder, getCalendarMoveRequirements, insertCalendarCardLocally, isActiveCalendarDragOrigin, needsAttentionDismissal, placeCalendarBookingLocally, reorderBookingIds, reorderCalendarDayLocally, shouldDismissQuickAdd } from '@/lib/calendar/interaction';
+import { beginCalendarCardDrag, calendarUndoInsertionBefore, calendarDayDropTarget, canRestoreCalendarOrder, getCalendarMoveRequirements, insertCalendarCardLocally, isActiveCalendarDragOrigin, needsAttentionDismissal, placeCalendarBookingLocally, reorderBookingIds, reorderCalendarDayLocally, shouldDismissQuickAdd } from '@/lib/calendar/interaction';
 import {
   buildCalendarLayers,
   calendarCapacityLabel,
@@ -62,6 +68,8 @@ const loadCalendarSearch = async (query: string) => {
 type ReopenState = { card: ProductionBoardCard; reason: string; pending: boolean; error: string | null };
 type CalendarDropTarget = { date: string; targetId: string | null; before: boolean };
 type CalendarMoveState = {
+  beforeId?:string;
+
   card: ProductionBoardCard;
   destinationDate: string | null;
   sourceOrder: string[];
@@ -394,7 +402,7 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
     setDragBusy(true);
     const result = await (snapshot.card.recordKind==='calendar_item'
       ? moveCalendarItem({commandId:createSecureCommandId(),itemId:snapshot.card.bookingId.slice(5),expectedRevision:snapshot.card.revision??0,destinationDate:snapshot.destinationDate,closedAcknowledged:snapshot.closedAcknowledged})
-      : placeCalendarProductionBooking({commandId:createSecureCommandId(),bookingId:snapshot.card.bookingId,expectedProductionDate:snapshot.card.productionDate,destinationProductionDate:snapshot.destinationDate,
+      : snapshot.card.allocation&&snapshot.card.internalJobId ? changeProductionAllocation({commandId:createSecureCommandId(),jobId:snapshot.card.internalJobId,expectedRevision:snapshot.card.allocation.planRevision,operation:'move',input:{jobRevision:snapshot.card.allocation.jobRevision,bookingId:snapshot.card.bookingId,updatedAt:snapshot.card.updatedAt,date:snapshot.destinationDate,beforeId:snapshot.beforeId,closedAcknowledged:snapshot.closedAcknowledged}}) : placeCalendarProductionBooking({commandId:createSecureCommandId(),bookingId:snapshot.card.bookingId,expectedProductionDate:snapshot.card.productionDate,destinationProductionDate:snapshot.destinationDate,
         whollyUnstartedAcknowledged:false,backdateReason:null,closedDateOverrideAcknowledged:snapshot.requiresClosedOverride?snapshot.closedAcknowledged:false})).catch(()=>({ok:false as const,code:'unavailable',message:'Connection interrupted. The move may have saved; checking the current schedule.'}));
     setDragBusy(false);
     if (!result.ok) {
@@ -405,10 +413,14 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
       if (['stale_booking','stale_item','not_found','ineligible_booking','completed_item','permission_required','unavailable'].includes(result.code)) setMoveState(null);
       return;
     }
+    if(!snapshot.card.allocation&&snapshot.beforeId&&snapshot.destinationDate){
+      const day=optimistic.days.find(d=>d.date===snapshot.destinationDate);const ids=calendarOrderCards(day?.cards??[]).map(c=>c.bookingId).filter(id=>id!==snapshot.card.bookingId);const at=ids.indexOf(snapshot.beforeId);if(at>=0){ids.splice(at,0,snapshot.card.bookingId);await restoreUndoOrder(optimistic,snapshot.destinationDate,ids,snapshot.card.bookingId);}
+    }
     setMoveState(null);
+    if(snapshot.card.allocation)await reconcileDays([snapshot.card.productionDate,snapshot.destinationDate].filter((v):v is string=>Boolean(v)));
     setMoveUndo(snapshot.undoing ? null : { bookingId: snapshot.card.bookingId, fromDate: snapshot.card.productionDate, toDate: snapshot.destinationDate, sourceOrder: snapshot.sourceOrder });
     if (snapshot.undoing) announce('success', 'Move undone.');
-    if (snapshot.undoing && snapshot.destinationDate) await restoreUndoOrder(optimistic, snapshot.destinationDate, snapshot.sourceOrder, snapshot.card.bookingId);
+    if (snapshot.undoing && snapshot.destinationDate && !snapshot.card.allocation) await restoreUndoOrder(optimistic, snapshot.destinationDate, snapshot.sourceOrder, snapshot.card.bookingId);
   };
   const restoreUndoOrder = async (authoritativeCandidate: ProductionBoardViewModel, date: string, desiredOrder: string[], movedId: string) => {
     const day = authoritativeCandidate.days.find((item) => item.date === date);
@@ -430,22 +442,23 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
       setDisplayBoard((current)=>reorderCalendarDayLocally(current,date,desiredOrder));
     }
   };
-  const beginDateMove = (card: ProductionBoardCard, destinationDate: string | null, sourceOrder: string[], undoing = false) => {
+  const beginDateMove = (card: ProductionBoardCard, destinationDate: string | null, sourceOrder: string[], undoing = false, beforeId?:string) => {
     if (!undoing) setMoveUndo(null);
     const destination = destinationDate ? displayBoard.days.find((day) => day.date === destinationDate) : null;
     const blocked = !canUseCalendar ? 'Calendar use permission is required.'
       : card.completedAt ? 'Reopen this Calendar item before moving it.'
       : destinationDate && !destination ? 'The destination is not loaded. Reopen Calendar and try again.'
-      : card.recordKind !== 'calendar_item' ? getCalendarProductionMoveBlockReason(card, false) : null;
+      : card.recordKind !== 'calendar_item' && !card.allocation?.managed ? getCalendarProductionMoveBlockReason(card, false) : null;
     if (blocked) {
       announce('error', blocked);
       return;
     }
+    if(undoing&&card.allocation){const destinationIds=calendarOrderCards(destination?.cards??displayBoard.needsAttentionCards).map(c=>c.bookingId);beforeId=calendarUndoInsertionBefore(sourceOrder,card.bookingId,destinationIds);}
     const requirements = destinationDate
       ? getCalendarMoveRequirements(card.productionDate ?? destinationDate, destinationDate, today, destination?.isExplicitlyClosed ?? false)
       : { requiresClosedOverride: false };
     const exceptional: CalendarMoveState = {
-      card, destinationDate, sourceOrder,
+      card, destinationDate, sourceOrder, beforeId,
       ...requirements,
       closedAcknowledged: false, pending: false, error: null, undoing,
     };
@@ -466,6 +479,7 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
     const byId=new Map(sortableCards.map((card)=>[card.bookingId,card]));
     const result = await reorderCalendarItems({ scheduledDate:date,expectedKeys:expected.map((id)=>calendarRecordKey(byId.get(id)!)),orderedKeys:ordered.map((id)=>calendarRecordKey(byId.get(id)!)) }).catch(()=>({ok:false as const,code:'unavailable',message:'Connection interrupted. Checking the current card order.'}));
     setDragBusy(false);
+    if(result.ok&&sortableCards.some(c=>c.allocation?.managed))void reconcileDays([date]);
     if (!result.ok) {
       setDisplayBoard(before);
       announce('error', result.message);
@@ -515,7 +529,9 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
       }
       return;
     }
-    beginDateMove(card, date, calendarOrderCards(sourceDay?.cards ?? displayBoard.needsAttentionCards).map((item) => item.bookingId));
+    const destinationIds=calendarOrderCards(displayBoard.days.find(day=>day.date===date)?.cards??[]).map(c=>c.bookingId).filter(id=>id!==card.bookingId);
+    const insertion=target?.targetId?(target.before?target.targetId:destinationIds[destinationIds.indexOf(target.targetId)+1]):undefined;
+    beginDateMove(card, date, calendarOrderCards(sourceDay?.cards ?? displayBoard.needsAttentionCards).map((item) => item.bookingId),false,insertion);
   };
   const onCardDragEnd = () => { draggedCard.current = null; setDragging(false); setDropTarget(null); setNeedsAttentionDropReady(false); window.setTimeout(()=>{suppressCardClick.current=false;},0); };
   const needsAttentionModel = needsAttentionToolbarModel(displayBoard.needsAttentionCards, visibleLayers);
@@ -543,10 +559,10 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
     beginDateMove(card, null, calendarOrderCards(source?.cards ?? []).map((item) => item.bookingId));
   };
 
-  const phoneTools = <>{isPhone ? <button type="button" className="calendar-phone-search-toggle" aria-label="Search Calendar" aria-expanded={phoneSearchExpanded} onClick={()=>{setPhoneSearchExpanded(open=>!open);setLayersOpen(false);setNeedsAttentionOpen(false);}}>Search</button> : null}
+  const phoneTools = <>{isPhone ? <button type="button" className="calendar-phone-search-toggle" aria-label="Search Calendar" aria-expanded={phoneSearchExpanded} onClick={()=>{setPhoneSearchExpanded(open=>!open);setLayersOpen(false);setNeedsAttentionOpen(false);}}><Icon name="search"/>Search</button> : null}
       <div className="calendar-search" data-phone-search-open={phoneSearchExpanded || undefined} ref={searchWrapper} onBlur={() => window.setTimeout(() => { if (!searchWrapper.current?.contains(document.activeElement)) setSearchOpen(false); }, 0)}>
         <label><span className="sr-only">Search by name or sales order</span><input aria-activedescendant={searchOpen&&activeSearchId?searchResultId(activeSearchId):undefined} aria-autocomplete="list" aria-controls="calendar-search-results" aria-expanded={searchOpen} onChange={(event) => { const value = event.target.value; calendarSearch.invalidate(!value.trim()); setSearch(value); setHighlightedResult(0); setSearchOpen(Boolean(value.trim())); }} onFocus={() => { setNeedsAttentionOpen(false); setSearchOpen(Boolean(search.trim())); }} onKeyDown={onSearchKeyDown} placeholder="Name / SO Search" role="combobox" type="search" value={search}/></label>
-        {isPhone ? <button type="button" aria-label="Close Calendar search" onClick={()=>{setPhoneSearchExpanded(false);setSearchOpen(false);}}>×</button> : null}
+        {isPhone ? <button type="button" aria-label="Close Calendar search" onClick={()=>{setPhoneSearchExpanded(false);setSearchOpen(false);}}><Icon name="close"/></button> : null}
         {searchOpen ? <div className="calendar-search-results" id="calendar-search-results" role="listbox">
           {/* React's refs rule cannot trace that these callbacks run only from click events. */}
           {/* eslint-disable-next-line react-hooks/refs */}
@@ -565,7 +581,7 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
       </div>
       {isPhone && phoneNavigation ? createPortal(<div className="phone-calendar-tools">{phoneTools}</div>,phoneNavigation) : isPhone ? <div className="phone-calendar-tools">{phoneTools}</div> : phoneTools}
       <NeedsAttentionToolbar calendarWeek={isPhone ? getMondayForDate(phone.date) : navigationMonday} canInteract={canInteract} canDrag={!isPhone} canUseCalendar={canUseCalendar} canOpenJobs={canOpenJobs} cards={visibleNeedsAttention} colorIdForCard={colorIdForCard} count={displayBoard.needsAttentionCards.length} dropReady={needsAttentionDropReady} highlightedBookingId={highlightedBookingId} onAdd={()=>openQuickAdd(null)} onDetails={openDetails} onDragEnd={onCardDragEnd} onDragStart={onCardDragStart} onDrop={onNeedsAttentionDrop} onToggle={() => setNeedsAttentionOpen((open) => !open)} open={needsAttentionOpen} wrapperRef={needsAttentionWrapper}/>
-      <button className="calendar-toolbar-button" type="button" title="Calendar document workflow is planned for a later pass">Documents · 0</button>
+      <button className="calendar-toolbar-button" type="button" title="Calendar document workflow is planned for a later pass"><Icon name="documents"/>Documents · 0</button>
       {isPhone ? <details className="phone-calendar-sync"><summary aria-label="Synchronization status" title="Synchronization status">↻</summary><span className="calendar-refresh-status" data-state={refreshStatus.state} role="status" title={refreshStatus.checkedAt ? 'Last checked '+new Date(refreshStatus.checkedAt).toLocaleTimeString() : 'Checks for shared changes every 10 seconds while idle'}>{refreshStatus.label}</span></details> : <span className="calendar-refresh-status" data-state={refreshStatus.state} role="status" title={refreshStatus.checkedAt ? 'Last checked '+new Date(refreshStatus.checkedAt).toLocaleTimeString() : 'Checks for shared changes every 10 seconds while idle'}>{refreshStatus.label}</span>}
       {pending ? <span className="sr-only" role="status">Loading Calendar…</span> : null}
     </header>
@@ -595,7 +611,7 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
       </section>)}
     </main></>}
     {printRequest ? <SavedJobPrint key={printRequest.internalJobId + printRequest.kind} request={printRequest} onClose={() => setPrintRequest(null)} onReady={() => setDetailBookingId(null)}/> : null}
-    {detailCard ? detailCard.recordKind==='staff_away'?<StaffAwayEditor canEdit={canUseCalendar} card={detailCard} onChanged={(dates)=>{announce('success','Staff Away updated.');void reconcileDays(dates);}} onClose={()=>setDetailBookingId(null)} roster={displayBoard.staffAwayRoster??[]}/>:detailCard.recordKind==='capacity_exception'?<CapacityExceptionDetails canEdit={canManageSettings} card={detailCard} onClose={()=>setDetailBookingId(null)}/>:<ProductionDetailPanel key={detailCard.bookingId + ":" + detailGeneration} onPrint={kind => { if (detailCard.internalJobId && canOpenJobs) setPrintRequest({ internalJobId: detailCard.internalJobId, kind }); }} calendarWeek={isPhone ? getMondayForDate(phone.date) : navigationMonday} canAddBackorders={canAddBackorders&&canInteract} canDelete={canInteract} canDeleteProduction={canUseCalendar} completionPending={completionPendingId === detailCard.bookingId} onProductionCompletion={() => void (detailCard.completedAt ? reopenCard(detailCard) : completeCard(detailCard))} canEdit={canInteract} canOpenJobs={canOpenJobs} card={detailCard} onCardCreated={(created)=>{setDisplayBoard((current)=>insertCalendarCardLocally(current,created));setDetailBookingId(current => current === detailCard.bookingId ? null : current);void reconcileDays([created.productionDate].filter((value):value is string=>Boolean(value)));}} onCardDeleted={(deleted)=>{setDisplayBoard((current)=>removeCalendarCardLocally(current,deleted.bookingId));setDetailBookingId(null);announce('success','Deleted');void reconcileDays([deleted.productionDate].filter((value):value is string=>Boolean(value)));}} onCardUpdated={(updated)=>{setDisplayBoard((current)=>replaceCalendarCardLocally(current,updated));setDetailBookingId(current => current === detailCard.bookingId ? null : current);void reconcileDays([updated.productionDate].filter((value):value is string=>Boolean(value)));}} onClose={() => setDetailBookingId(null)} onEditOperational={(card)=>{setDetailBookingId(null);setQuickAdd(null);setNoteAction(null);setOperationalEditCard(card);}} onNoteAction={(mode,card)=>{setDetailBookingId(null);setQuickAdd(null);setOperationalEditCard(null);setNoteAction({mode,card});}} position={detailPosition} setPosition={setDetailPosition}/> : null}
+    {detailCard ? detailCard.recordKind==='staff_away'?<StaffAwayEditor canEdit={canUseCalendar} card={detailCard} onChanged={(dates)=>{announce('success','Staff Away updated.');void reconcileDays(dates);}} onClose={()=>setDetailBookingId(null)} roster={displayBoard.staffAwayRoster??[]}/>:detailCard.recordKind==='capacity_exception'?<CapacityExceptionDetails canEdit={canManageSettings} card={detailCard} onClose={()=>setDetailBookingId(null)}/>:<ProductionDetailPanel onAllocationChanged={(dates)=>{setDetailBookingId(null);void reconcileDays(dates);}} key={detailCard.bookingId + ":" + detailGeneration} onPrint={kind => { if (detailCard.internalJobId && canOpenJobs) setPrintRequest({ internalJobId: detailCard.internalJobId, kind }); }} calendarWeek={isPhone ? getMondayForDate(phone.date) : navigationMonday} canAddBackorders={canAddBackorders&&canInteract} canDelete={canInteract} canDeleteProduction={canUseCalendar} completionPending={completionPendingId === detailCard.bookingId} onProductionCompletion={() => void (detailCard.completedAt ? reopenCard(detailCard) : completeCard(detailCard))} canEdit={canInteract} canOpenJobs={canOpenJobs} card={detailCard} onCardCreated={(created)=>{setDisplayBoard((current)=>insertCalendarCardLocally(current,created));setDetailBookingId(current => current === detailCard.bookingId ? null : current);void reconcileDays([created.productionDate].filter((value):value is string=>Boolean(value)));}} onCardDeleted={(deleted)=>{setDisplayBoard((current)=>removeCalendarCardLocally(current,deleted.bookingId));setDetailBookingId(null);announce('success','Deleted');void reconcileDays([deleted.productionDate].filter((value):value is string=>Boolean(value)));}} onCardUpdated={(updated)=>{setDisplayBoard((current)=>replaceCalendarCardLocally(current,updated));setDetailBookingId(current => current === detailCard.bookingId ? null : current);void reconcileDays([updated.productionDate].filter((value):value is string=>Boolean(value)));}} onClose={() => setDetailBookingId(null)} onEditOperational={(card)=>{setDetailBookingId(null);setQuickAdd(null);setNoteAction(null);setOperationalEditCard(card);}} onNoteAction={(mode,card)=>{setDetailBookingId(null);setQuickAdd(null);setOperationalEditCard(null);setNoteAction({mode,card});}} position={detailPosition} setPosition={setDetailPosition}/> : null}
     {operationalEditCard ? <OperationalItemDateEditor phone={isPhone} card={operationalEditCard} closedDates={displayBoard.days.filter((day)=>day.isExplicitlyClosed).map((day)=>day.date)} onClose={()=>setOperationalEditCard(null)} onSave={(snapshot)=>saveOperationalEdit(operationalEditCard,snapshot)}/> : null}
     {noteAction ? <NoteActionPanel boardStart={displayBoard.startDate} canUseCalendar={canUseCalendar} card={noteAction.card} mode={noteAction.mode} onClose={()=>setNoteAction(null)} onConverted={(dates)=>{setDisplayBoard(current=>removeCalendarCardLocally(current,noteAction.card.bookingId));setNoteAction(null);announce('success','Note converted.');void reconcileDays(dates);}} onSaved={(updated)=>setDisplayBoard((current)=>replaceCalendarCardLocally(current,updated))} roster={displayBoard.staffAwayRoster??[]} today={today} weeks={Math.max(1,Math.ceil(displayBoard.days.length/7))}/> : null}
     {quickAdd ? <QuickAddPicker canUseCalendar={canUseCalendar} date={quickAdd.date} defaultSalesperson={defaultSalesperson} onAwayChanged={(dates)=>{setQuickAdd(null);announce('success','Staff Away added.');void reconcileDays(dates);}} onClose={() => setQuickAdd(null)} onCreated={(card)=>{setDisplayBoard((current)=>insertCalendarCardLocally(current,card));setQuickAdd(null);announce('success','Calendar item added.');}} roster={displayBoard.staffAwayRoster??[]} today={today}/> : null}
@@ -644,7 +660,7 @@ function LayersPicker({ colors, layers, onColor, open, setOpen, toggle, visible 
     ['OTHER', layers.filter((layer) => !['production', 'delivery', 'customer_pickup'].includes(layer.kind))],
   ] as const;
   return <div className="calendar-layers" ref={wrapper}>
-    <button aria-expanded={open} className="calendar-toolbar-button" onClick={() => setOpen(!open)} type="button">Layers</button>
+    <button aria-expanded={open} className="calendar-toolbar-button" onClick={() => setOpen(!open)} type="button"><Icon name="filter"/>Layers</button>
     {open ? <div className="calendar-layers-menu">
       {groups.map(([label, groupLayers]) => <fieldset key={label}><legend>{label}</legend>{groupLayers.map((layer) => <div className="calendar-layer-row" data-unavailable={!layer.available || undefined} key={layer.key}><label><input checked={layer.available && visible.includes(layer.key)} disabled={!layer.available} onChange={() => toggle(layer.key)} type="checkbox"/><span>{layer.label}</span></label>{!layer.available?<small>Later</small>:null}<LayerColorPicker label={layer.label} onChange={(color)=>onColor(layer.key,color)} value={colors[layer.key]??layer.colorId??'sky'}/></div>)}</fieldset>)}
     </div> : null}
@@ -659,7 +675,7 @@ function LayerColorPicker({label,onChange,value}:{label:string;onChange:(color:C
   return <div className="calendar-layer-color-picker" onKeyDown={keyDown} ref={wrapper}><button aria-expanded={open} aria-haspopup="listbox" aria-label={`${label} color: ${selected.label}`} className="calendar-layer-color-button" onClick={()=>setOpen((current)=>!current)} style={{backgroundColor:selected.background,color:selected.foreground}} type="button">{selected.label}<span aria-hidden="true">▾</span></button>{open?<div aria-label={`${label} colors`} className="calendar-layer-color-list" role="listbox">{CALENDAR_LAYER_PALETTE.map((color,index)=><button aria-selected={color.id===value} data-color-index={index} key={color.id} onClick={()=>{onChange(color.id);setOpen(false);}} role="option" style={{backgroundColor:color.background,color:color.foreground}} type="button">{color.label}</button>)}</div>:null}</div>;
 }
 
-function ProductionDetailPanel({ onPrint, completionPending, onProductionCompletion, calendarWeek, canAddBackorders, canDelete, canDeleteProduction, canEdit, canOpenJobs, card, onCardCreated, onCardDeleted, onCardUpdated, onClose, onEditOperational, onNoteAction, position, setPosition }: { onPrint: (kind: SavedPrintRequest['kind']) => void; completionPending: boolean; onProductionCompletion: () => void; calendarWeek: string; canAddBackorders:boolean;canDelete:boolean;canDeleteProduction:boolean;canEdit:boolean; canOpenJobs: boolean; card: ProductionBoardCard; onCardCreated:(card:ProductionBoardCard)=>void;onCardDeleted:(card:ProductionBoardCard)=>void;onCardUpdated:(card:ProductionBoardCard)=>void;onClose: () => void;onEditOperational:(card:ProductionBoardCard)=>void;onNoteAction:(mode:'edit'|'convert',card:ProductionBoardCard)=>void; position: { x: number; y: number } | null; setPosition: (position: { x: number; y: number }) => void }) {
+function ProductionDetailPanel({ onAllocationChanged, onPrint, completionPending, onProductionCompletion, calendarWeek, canAddBackorders, canDelete, canDeleteProduction, canEdit, canOpenJobs, card, onCardCreated, onCardDeleted, onCardUpdated, onClose, onEditOperational, onNoteAction, position, setPosition }: { onAllocationChanged:(dates:string[])=>void; onPrint: (kind: SavedPrintRequest['kind']) => void; completionPending: boolean; onProductionCompletion: () => void; calendarWeek: string; canAddBackorders:boolean;canDelete:boolean;canDeleteProduction:boolean;canEdit:boolean; canOpenJobs: boolean; card: ProductionBoardCard; onCardCreated:(card:ProductionBoardCard)=>void;onCardDeleted:(card:ProductionBoardCard)=>void;onCardUpdated:(card:ProductionBoardCard)=>void;onClose: () => void;onEditOperational:(card:ProductionBoardCard)=>void;onNoteAction:(mode:'edit'|'convert',card:ProductionBoardCard)=>void; position: { x: number; y: number } | null; setPosition: (position: { x: number; y: number }) => void }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const phonePanel = usePhoneCalendar();
   useEffect(() => {
@@ -677,6 +693,7 @@ function ProductionDetailPanel({ onPrint, completionPending, onProductionComplet
     return () => {document.removeEventListener('keydown',trap);previous?.focus({preventScroll:true});};
   },[phonePanel]);
 
+  const [allocationOperation,setAllocationOperation]=useState(false);
   const [addingBackorder,setAddingBackorder]=useState(false);const [savingOrders,setSavingOrders]=useState(false);const [deleting,setDeleting]=useState(false);const [orderError,setOrderError]=useState<string|null>(null);
   const [noteCompletionPending,setNoteCompletionPending]=useState(false);
   useCalendarActivity(deleting ? 'Deleting…' : savingOrders || noteCompletionPending ? 'Updating calendar…' : null);
@@ -705,7 +722,7 @@ function ProductionDetailPanel({ onPrint, completionPending, onProductionComplet
       setPosition(centre ? centreActionCard(bounds, viewport) : clampActionCard({ x: bounds.left, y: bounds.top }, bounds, viewport));
     };
     fit(true);
-    const resize = () => fit();
+    const resize = () => {fit();const active=document.activeElement;if(active instanceof HTMLElement&&panel.contains(active))requestAnimationFrame(()=>active.scrollIntoView({block:'nearest'}));};
     const observer = new ResizeObserver(resize);
     observer.observe(panel);
     window.addEventListener('resize', resize);
@@ -727,7 +744,7 @@ function ProductionDetailPanel({ onPrint, completionPending, onProductionComplet
   };
   const deleteBackorder=async()=>{const order=card.nativeSalesOrder;if(savingOrders||!order||!window.confirm(`Delete backorder ${order}? This removes its current fulfillment item but preserves history.`))return;setSavingOrders(true);setOrderError(null);try{const result=await deleteFulfillmentBackorder({commandId:createSecureCommandId(),itemId:card.bookingId.slice(5),expectedRevision:card.revision??0,salesOrder:order});if(!result.ok){setOrderError(result.message);return;}onCardDeleted(card);}catch{setOrderError('Backorder fulfillment could not be deleted. Please try again.');}finally{setSavingOrders(false);}};
   const changeType=async(itemType:'delivery'|'customer_pickup')=>{if(savingOrders||itemType===card.calendarItemType)return;setSavingOrders(true);setOrderError(null);try{const result=await setFulfillmentItemType({commandId:createSecureCommandId(),itemId:card.bookingId.slice(5),expectedRevision:card.revision??0,itemType});if(!result.ok){setOrderError(result.message);return;}onCardUpdated({...card,calendarItemType:itemType,bookingKind:itemType,revision:Number(result.data.revision)});}catch{setOrderError('The fulfillment type could not be updated. Please try again.');}finally{setSavingOrders(false);}};
-  const remove=async()=>{const label=card.recordKind==='calendar_item'?(card.calendarItemType==='customer_pickup'?'Customer Pickup':card.calendarItemType==='delivery'?'Delivery':'Note'):'Production';if(deleting||!window.confirm(`Delete this ${label}?`))return;setDeleting(true);setOrderError(null);try{const result=card.recordKind==='calendar_item'?await deleteCalendarItem({commandId:createSecureCommandId(),itemId:card.bookingId.slice(5),expectedRevision:card.revision??0}):card.updatedAt?await deleteCalendarProductionBooking({commandId:createSecureCommandId(),bookingId:card.bookingId,expectedProductionDate:card.productionDate,expectedUpdatedAt:card.updatedAt}):{ok:false as const,message:'This Production item is missing its concurrency version. Reopen Calendar and try again.'};if(!result.ok){setOrderError(result.message);return;}onCardDeleted(card);}catch{setOrderError(`This ${label} could not be deleted. Please try again.`);}finally{setDeleting(false);}};
+  const remove=async()=>{const label=card.recordKind==='calendar_item'?(card.calendarItemType==='customer_pickup'?'Customer Pickup':card.calendarItemType==='delivery'?'Delivery':'Note'):'Production';if(deleting||!window.confirm(`Delete this ${label}?`))return;setDeleting(true);setOrderError(null);try{const result=card.recordKind==='calendar_item'?await deleteCalendarItem({commandId:createSecureCommandId(),itemId:card.bookingId.slice(5),expectedRevision:card.revision??0}):card.allocation?.managed&&card.internalJobId?await changeProductionAllocation({commandId:createSecureCommandId(),jobId:card.internalJobId,expectedRevision:card.allocation.planRevision,operation:'retire',input:{jobRevision:card.allocation.jobRevision,bookingId:card.bookingId,updatedAt:card.updatedAt}}):card.updatedAt?await deleteCalendarProductionBooking({commandId:createSecureCommandId(),bookingId:card.bookingId,expectedProductionDate:card.productionDate,expectedUpdatedAt:card.updatedAt}):{ok:false as const,message:'This Production item is missing its concurrency version. Reopen Calendar and try again.'};if(!result.ok){setOrderError(result.message);return;}onCardDeleted(card);}catch{setOrderError(`This ${label} could not be deleted. Please try again.`);}finally{setDeleting(false);}};
   const toggleNoteCompletion=async()=>{if(noteCompletionPending||!noteCard)return;setNoteCompletionPending(true);setOrderError(null);const completed=!card.completedAt;const result=await setCalendarItemCompletion({commandId:createSecureCommandId(),itemId:card.bookingId.slice(5),expectedRevision:card.revision??0,completed}).catch(()=>({ok:false as const,message:'Calendar could not update this Note.',code:'unavailable'}));setNoteCompletionPending(false);if(!result.ok){setOrderError(result.message);return;}onCardUpdated({...card,completedAt:completed?new Date().toISOString():null,revision:(card.revision??0)+1});onClose();};
   return <aside role={phonePanel ? 'dialog' : undefined} aria-modal={phonePanel || undefined} aria-label="Calendar job actions" className="calendar-detail-panel" ref={panelRef} style={position ? { left: position.x, top: position.y } : undefined}>
     <header onPointerDown={(event) => { if (isPhoneCalendarViewport() || event.button !== 0 || (event.target as HTMLElement).closest('button')) return; const panel = panelRef.current?.getBoundingClientRect(); if (!panel) return; dragOffset.current = { x: event.clientX - panel.left, y: event.clientY - panel.top }; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerCancel={() => { dragOffset.current = null; }} onLostPointerCapture={() => { dragOffset.current = null; }} onPointerMove={move} onPointerUp={(event) => { dragOffset.current = null; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }}>
@@ -745,15 +762,16 @@ function ProductionDetailPanel({ onPrint, completionPending, onProductionComplet
       {card.details?<Detail label="Details" value={card.details}/>:null}
       <Detail label="Status" value={card.completedAt ? 'Completed' : card.productionDate ? 'Scheduled' : 'Needs Attention'}/>
     </dl>
-    {canEdit&&!noteCard?<div className="calendar-note-actions"><button aria-busy={completionPending||undefined} disabled={completionPending || !card.productionDate || (card.recordKind!=='calendar_item'&&Boolean(getProductionScheduleCompletionBlockReason(card, false)))} onClick={onProductionCompletion} type="button">{completionPending ? card.completedAt?'Reopening…':'Completing…' : card.completedAt?'Reopen':'Complete'}</button></div>:null}
+    {canEdit&&!noteCard&&card.allocation?<ProductionAllocationControls card={card} onChanged={onAllocationChanged} onOperationChange={setAllocationOperation}/>:null}
+    {canEdit&&!noteCard&&!card.allocation?<div className="calendar-note-actions"><button aria-busy={completionPending||undefined} disabled={completionPending || !card.productionDate || (card.recordKind!=='calendar_item'&&Boolean(getProductionScheduleCompletionBlockReason(card, false)))} onClick={onProductionCompletion} type="button">{completionPending ? card.completedAt?'Reopening…':'Completing…' : card.completedAt?'Reopen':'Complete'}</button></div>:null}
     {noteCard&&canDelete?<div className="calendar-note-actions"><button aria-busy={noteCompletionPending||undefined} disabled={noteCompletionPending} onClick={()=>void toggleNoteCompletion()} type="button">{noteCompletionPending?'Saving…':card.completedAt?'Reopen':'Complete'}</button><NoteDetailsActions card={card} onConvert={()=>onNoteAction('convert',card)} onEdit={()=>onNoteAction('edit',card)}/>{!card.completedAt?<button aria-busy={deleting||undefined} className="calendar-detail-delete" disabled={deleting} onClick={()=>void remove()} type="button">{deleting?'Deleting…':'Delete'}</button>:null}</div>:null}
-    {canEdit&&!noteCard&&!card.completedAt?<div className="calendar-note-actions"><button onClick={()=>onEditOperational(card)} type="button">Edit</button></div>:null}
+    {canEdit&&!noteCard&&!card.allocation&&!card.completedAt?<div className="calendar-note-actions"><button onClick={()=>onEditOperational(card)} type="button">Edit</button></div>:null}
     {card.recordKind==='calendar_item'&&card.calendarItemType!=='note'?<section aria-busy={savingOrders||undefined} className="calendar-included-orders"><strong>{savingOrders?'Updating…':'Operational item'}</strong><div className="calendar-order-disposition">{card.nativeSalesOrder?<span>SO {card.nativeSalesOrder}</span>:null}<label>Type <select disabled={!canEdit||savingOrders||Boolean(card.completedAt)} onChange={(event)=>void changeType(event.target.value as 'delivery'|'customer_pickup')} value={card.calendarItemType}><option value="delivery">Delivery</option><option value="customer_pickup">Customer Pickup</option></select></label></div>{(card.availableFamilyOrders?.length??0)>1?<small>Related order family: {card.availableFamilyOrders?.join(', ')}</small>:null}{canDelete&&!card.completedAt&&card.currentPortionId&&card.nativeSalesOrder&&card.primarySalesOrder&&card.nativeSalesOrder!==card.primarySalesOrder?<button aria-busy={savingOrders||undefined} className="calendar-order-delete" disabled={savingOrders} onClick={()=>void deleteBackorder()} type="button">{savingOrders?'Deleting…':<>Delete Backorder {card.nativeSalesOrder}</>}</button>:null}{orderError?<p role="alert">{orderError}</p>:null}</section>:null}
-    {card.internalJobId && canOpenJobs ? <Link className="calendar-detail-job-link" href={jobHref(card.internalJobId, calendarWeek)} onClick={onClose}>Open Job</Link> : null}
-    {card.internalJobId && canOpenJobs ? <div className="calendar-note-actions"><button type="button" onClick={() => onPrint('work-order')}>Print Work Order</button><button type="button" onClick={() => onPrint('labels')}>Print Labels</button></div> : null}
+    {!allocationOperation && card.internalJobId && canOpenJobs ? <Link className="calendar-detail-job-link dg-button" href={jobHref(card.internalJobId, calendarWeek)} onClick={onClose}><Icon name="jobs"/>Open Job</Link> : null}
+    {!allocationOperation && card.internalJobId && canOpenJobs ? <ActionGroup label="Documents" icon="documents"><button type="button" onClick={() => onPrint('work-order')}><Icon name="print"/>Print Work Order</button><button type="button" onClick={() => onPrint('labels')}><Icon name="label"/>Print Labels</button></ActionGroup> : null}
     {canAddBackorders&&card.internalJobId&&card.primarySalesOrder&&card.recordKind==='calendar_item'&&card.calendarItemType!=='note'?<button className="calendar-detail-job-link" onClick={()=>setAddingBackorder(true)} type="button">Add Backorder Delivery / Pickup</button>:null}
-    {deleteAllowed&&!noteCard&&!card.completedAt&&!(card.recordKind==='calendar_item'&&card.currentPortionId&&card.nativeSalesOrder&&card.primarySalesOrder&&card.nativeSalesOrder!==card.primarySalesOrder)?<button aria-busy={deleting||undefined} className="calendar-detail-delete" disabled={deleting} onClick={()=>void remove()} type="button">{deleting?'Deleting…':'Delete'}</button>:null}
-    {deleteAllowed&&card.completedAt?<small>Reopen before deleting.</small>:null}
+    {!allocationOperation&&deleteAllowed&&!noteCard&&!card.completedAt&&!(card.recordKind==='calendar_item'&&card.currentPortionId&&card.nativeSalesOrder&&card.primarySalesOrder&&card.nativeSalesOrder!==card.primarySalesOrder)?<button aria-busy={deleting||undefined} className="calendar-detail-delete" disabled={deleting} onClick={()=>void remove()} type="button">{deleting?'Deleting…':'Delete'}</button>:null}
+    {card.recordKind!=='calendar_item'&&orderError?<p role="alert">{orderError}</p>:null}
     {addingBackorder&&card.internalJobId&&card.primarySalesOrder?<AddBackorderDialog baseSalesOrder={card.primarySalesOrder} customer={card.customer||card.primarySalesOrder} linkedInternalJobId={card.internalJobId} onClose={()=>setAddingBackorder(false)} onCreated={onCardCreated}/>:null}
   </aside>;
 }
@@ -765,7 +783,7 @@ function Detail({ label, value }: { label: string; value: string }) {
 }
 
 function QuickAddPicker({canUseCalendar,date,defaultSalesperson,onAwayChanged,onClose,onCreated,roster,today}:{canUseCalendar:boolean;date:string|null;defaultSalesperson:string;onAwayChanged:(dates:string[])=>void;onClose:()=>void;onCreated:(card:ProductionBoardCard)=>void;roster:NonNullable<ProductionBoardViewModel['staffAwayRoster']>;today:string}) {
-  const panel=useRef<HTMLDivElement>(null);const savingRef=useRef(false);const [kind,setKind]=useState<CalendarCreateInput['itemType']|'staff_away'|null>(null);
+  const panel=useRef<HTMLDivElement>(null);const {dragWindow,windowStyle}=useBookingWindowDrag(panel);const savingRef=useRef(false);const [kind,setKind]=useState<CalendarCreateInput['itemType']|'staff_away'|null>(null);
   const [form,setForm]=useState({find:'',linkedInternalJobId:null as string|null,name:'',salesOrder:'',salesperson:defaultSalesperson,shopHours:'',timing:'',fulfillmentNote:'',title:'',details:''});
   const [saving,setSaving]=useState(false);const [error,setError]=useState<string|null>(null);const [highlightedJob,setHighlightedJob]=useState(0);
   useEffect(()=>{const pointer=(event:PointerEvent)=>{const target=event.target as Node;const insideEditor=target instanceof Element&&Boolean(target.closest('.calendar-staff-away-editor'));if(shouldDismissQuickAdd(Boolean(panel.current?.contains(target)),insideEditor)){event.preventDefault();event.stopPropagation();onClose();}};const key=(event:KeyboardEvent)=>{if(event.key==='Escape')onClose();};document.addEventListener('pointerdown',pointer,true);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',pointer,true);document.removeEventListener('keydown',key);};},[onClose]);
@@ -777,13 +795,14 @@ function QuickAddPicker({canUseCalendar,date,defaultSalesperson,onAwayChanged,on
   useCalendarActivity(saving ? 'Saving…' : searching && !matches.length ? 'Loading…' : null);
   if(kind==='staff_away'&&date)return <StaffAwayEditor canEdit initialDate={date} onChanged={onAwayChanged} onClose={onClose} roster={roster}/>;
   const label=date?`Add to ${formatSearchDate(date)}`:'Add to Needs Attention';
-  return <div className="calendar-floating-backdrop"><div className="calendar-quick-add" ref={panel} role="dialog" aria-label={label}><header><strong>{label}</strong><button aria-label="Close Add picker" onClick={onClose} type="button">×</button></header>
-    {!kind?<div className="calendar-quick-add-types">{(['production','delivery','customer_pickup','note'] as const).map((value)=><button disabled={value==='production'&&!canUseCalendar} key={value} onClick={()=>setKind(value)} type="button"><span>{value==='customer_pickup'?'Customer Pickup':value[0].toUpperCase()+value.slice(1)}</span></button>)}{date?<button disabled={!canUseCalendar||!roster.length} onClick={()=>setKind('staff_away')} type="button"><span>Staff Away</span></button>:null}</div>
+  return <div className="calendar-floating-backdrop"><div className="calendar-quick-add" style={windowStyle} ref={panel} role="dialog" aria-label={label}><header {...dragWindow} title="Drag booking window"><strong>{label}</strong><button aria-label="Close Add picker" onClick={onClose} type="button">×</button></header>
+    {!kind?<div className="calendar-quick-add-types">{(['production','delivery','customer_pickup','note'] as const).map((value)=><button disabled={value==='production'&&!canUseCalendar} key={value} onClick={()=>setKind(value)} type="button"><Icon name={value}/><span>{value==='customer_pickup'?'Customer Pickup':value[0].toUpperCase()+value.slice(1)}</span></button>)}{date?<button disabled={!canUseCalendar||!roster.length} onClick={()=>setKind('staff_away')} type="button"><Icon name="staff_away"/><span>Staff Away</span></button>:null}</div>
     :<form className="calendar-quick-add-form" onSubmit={submit}>
-      {kind==='note'?<label><span>Title *</span><input autoFocus required value={form.title} onChange={(event)=>setForm({...form,title:event.target.value})}/></label>:<OperationalFields kind={kind} value={form} identityReadOnly={Boolean(form.linkedInternalJobId)} nameReadOnly={Boolean(form.linkedInternalJobId)} onChange={patch=>setForm(current=>({...current,...patch}))}/>}
-      <label><span>Find job / Sales Order{kind==='note'?' (optional)':''}</span><input aria-autocomplete="list" aria-controls="calendar-quick-add-job-results" aria-expanded={matches.length>0} onChange={(event)=>{jobSearch.invalidate(!event.target.value.trim());setForm({...form,find:event.target.value,linkedInternalJobId:null});setHighlightedJob(0);}} onKeyDown={(event)=>{if(!matches.length)return;if(event.key==='ArrowDown'){event.preventDefault();setHighlightedJob((value)=>(value+1)%matches.length);}else if(event.key==='ArrowUp'){event.preventDefault();setHighlightedJob((value)=>(value-1+matches.length)%matches.length);}else if(event.key==='Enter'){event.preventDefault();choose(matches[activeJob]);}}} placeholder="Customer, Sales Order, or DoorGo reference" role="combobox" value={form.find}/>{searching&&!matches.length?<small aria-live="polite" role="status">Searching DoorGo Jobs…</small>:null}{matches.length?<div className="calendar-quick-add-results" id="calendar-quick-add-job-results" role="listbox">{matches.map((job,index)=><button aria-selected={index===activeJob} key={job.internalJobId} onClick={()=>choose(job)} role="option" type="button"><strong>{job.customer||'Unnamed'}</strong><span>{job.salesOrder||job.doorGoReference}</span><small>{job.fulfillmentPlan||'Fulfillment unspecified'}</small></button>)}</div>:null}</label>
+
+      <label><span>Find job / Sales Order{kind==='note'?' (optional)':''}</span><input autoFocus aria-autocomplete="list" aria-controls="calendar-quick-add-job-results" aria-expanded={matches.length>0} onChange={(event)=>{jobSearch.invalidate(!event.target.value.trim());setForm({...form,find:event.target.value,linkedInternalJobId:null});setHighlightedJob(0);}} onKeyDown={(event)=>{if(!matches.length)return;if(event.key==='ArrowDown'){event.preventDefault();setHighlightedJob((value)=>(value+1)%matches.length);}else if(event.key==='ArrowUp'){event.preventDefault();setHighlightedJob((value)=>(value-1+matches.length)%matches.length);}else if(event.key==='Enter'){event.preventDefault();choose(matches[activeJob]);}}} placeholder="Customer, Sales Order, or DoorGo reference" role="combobox" value={form.find}/>{searching&&!matches.length?<small aria-live="polite" role="status">Searching DoorGo Jobs…</small>:null}{matches.length?<div className="calendar-quick-add-results" id="calendar-quick-add-job-results" role="listbox">{matches.map((job,index)=><button aria-selected={index===activeJob} key={job.internalJobId} onClick={()=>choose(job)} role="option" type="button"><strong>{job.customer||'Unnamed'}</strong><span>{job.salesOrder||job.doorGoReference}</span><small>{job.fulfillmentPlan||'Fulfillment unspecified'}</small></button>)}</div>:null}</label>
       {jobSearch.error ? <p role="alert">{jobSearch.error}</p> : null}
       {!searching&&form.find.trim()&&!form.linkedInternalJobId&&!matches.length&&!error&&!jobSearch.error?<p className="calendar-quick-add-empty">No matching DoorGo jobs.</p>:null}
+      {kind==='note'?<label><span>Title *</span><input required value={form.title} onChange={(event)=>setForm({...form,title:event.target.value})}/></label>:<OperationalFields kind={kind} value={form} identityReadOnly={Boolean(form.linkedInternalJobId)} nameReadOnly={Boolean(form.linkedInternalJobId)} onChange={patch=>setForm(current=>({...current,...patch}))}/>}
       {kind==='note'?<label><span>Salesperson</span><CalendarSalespersonField value={form.salesperson} onChange={salesperson=>setForm({...form,salesperson})}/></label>:null}
       {kind==='note'?<label><span>Details</span><textarea value={form.details} onChange={(event)=>setForm({...form,details:event.target.value})}/></label>:null}{error?<p role="alert">{error}</p>:null}<footer><button disabled={saving} onClick={()=>setKind(null)} type="button">Back</button><button disabled={saving} type="submit">{saving?'Adding…':'Add'}</button></footer></form>}
   </div></div>;
@@ -809,19 +828,19 @@ function CalendarProductionCard({ card, canDrag, colorId, dropPosition, highligh
   const completed = card.completedAt !== null;
   return <div className="calendar-production-card" data-booking-id={card.bookingId} data-completed={completed || undefined} data-drop-position={dropPosition ?? undefined} data-highlighted={highlighted || undefined} draggable={canDrag || undefined} id={bookingElementId(card.bookingId)} onClick={(event)=>{event.stopPropagation();onClick?.(Boolean((event.target as HTMLElement).closest('button,a,input,select,textarea')));}} onDragEnd={onDragEnd} onDragStart={onDragStart} style={{ backgroundColor: color.background, color: color.foreground }} title={text}>
     <CalendarItemIcon card={card}/><span className="calendar-production-card-text">{text}</span>
-    {completed ? <span aria-label="Completed" className="calendar-completion-cue">✓</span> : null}
+    {showProductionStarted(card)?<span aria-label="Production started" title="Production started">▶</span>:null}{completed ? <span aria-label="Completed" className="calendar-completion-cue">✓</span> : null}
     {onDetails ? <button className="calendar-card-actions" aria-label={`Actions for ${card.customer?.trim() || card.title}`} onPointerDown={event=>event.stopPropagation()} onDragStart={event=>{event.preventDefault();event.stopPropagation();}} onClick={event=>{event.stopPropagation();onDetails();}} type="button">⋯</button> : null}
   </div>;
 }
 
 function CalendarItemIcon({card}:{card:ProductionBoardCard}){
   if(card.recordKind!=='calendar_item'&&card.recordKind!=='staff_away'&&card.recordKind!=='capacity_exception')return null;
-  const path=card.recordKind==='capacity_exception'?'M3 3l14 14M17 3L3 17':card.recordKind==='staff_away'?'M10 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM4 17a6 6 0 0 1 12 0M15 4l3 3m0-3-3 3':card.calendarItemType==='delivery'?'M2 5h9v8H2zM11 8h4l3 3v2h-7zM5 16a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z':card.calendarItemType==='customer_pickup'?'M4 6h12l-1 11H5L4 6Zm3 1V5a3 3 0 0 1 6 0v2':'M4 2h12v16H4zM7 6h6M7 10h6M7 14h4';
-  return <span aria-hidden="true" className="calendar-item-icon"><svg viewBox="0 0 20 20"><path d={path}/></svg></span>;
+  const name=card.recordKind==='capacity_exception'?'close':card.recordKind==='staff_away'?'staff_away':card.calendarItemType==='delivery'?'delivery':card.calendarItemType==='customer_pickup'?'customer_pickup':'note';
+  return <span aria-hidden="true" className="calendar-item-icon"><Icon name={name}/></span>;
 }
 
 function ToolbarButton({ children, disabled, label, onClick }: { children: React.ReactNode; disabled: boolean; label: string; onClick: () => void }) {
-  return <button aria-label={label} className="calendar-toolbar-button" disabled={disabled} onClick={onClick} type="button">{children}</button>;
+  return <button aria-label={label} className="calendar-toolbar-button" disabled={disabled} onClick={onClick} type="button"><Icon name={label.toLowerCase().includes('previous')?'previous':label.toLowerCase().includes('next')?'next':'schedule'}/><span className="sr-only">{children}</span></button>;
 }
 
 function formatDay(dateText: string): string {

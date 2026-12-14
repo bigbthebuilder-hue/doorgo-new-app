@@ -1,5 +1,6 @@
 'use client';
 
+import {Icon} from '../ui/Icon';
 import Link from 'next/link';
 import { useState } from 'react';
 import type { AppNavigationItem } from '@/lib/app-shell/navigation';
@@ -31,7 +32,7 @@ export function JobsWorkspace({ jobs, navigation, canCreate, currentSalesperson 
             {salespeople.map(name => <option key={salespersonKey(name)} value={salespersonKey(name)}>{name}</option>)}
           </select>
         </label></>}
-      actions={canCreate ? <Link className="app-button app-button-primary" href="/jobs/new">New Job</Link> : null}
+      actions={canCreate ? <Link className="app-button app-button-primary" href="/jobs/new"><Icon name="add"/>New Job</Link> : null}
     />}
   >
     <div className="app-workspace app-workspace-fluid app-workspace-region"><JobsList filter={filter} jobs={jobs} salesperson={salesperson}/></div>

@@ -76,6 +76,7 @@ export async function loadProductionScheduleDestinationPreview(
       supabase
         .from('dg_production_bookings')
         .select('shop_hours')
+        .eq('booking_kind','production')
         .eq('production_date', request.destinationProductionDate)
         .is('deleted_at', null)
         .is('cancelled_at', null)

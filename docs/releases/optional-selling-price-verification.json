@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-07",
+  "branch": "feature/optional-selling-price",
+  "baseline": "d5b32a95ee41a38075ab0f3d2e5e12ab3839601b",
+  "status": "local_implementation_and_samples_ready",
+  "hostedChanges": false,
+  "applicationDeployment": false,
+  "newTablesOrColumns": false,
+  "tests": {
+    "archivedProductionAdapterOmissionReproduced": true,
+    "disposablePostgresMigrationAndTransactions": "passed",
+    "oldClientOmissionPreserved": true,
+    "explicitNullClearsPrice": true,
+    "legacyStructuralAmbiguityRejected": true,
+    "priceAndJobRevisionConflictsRejected": true,
+    "lateBarcodeConflictRollsBackWholeTransaction": true,
+    "samePriceConsolidationAndSplit": "passed",
+    "differentPriceConsolidationRejected": true,
+    "unpricedJobsAndExistingAclsPreserved": true,
+    "viewerAndInactiveDenied": true,
+    "sqlRestorationAfterSyntheticPricesRemoved": "passed",
+    "unscheduledPricedDraftQuoteWithoutDatedProductionBooking": "passed",
+    "priceAdapterAndDomain": "passed",
+    "existingLabelAndHostedAdapterRegressions": "passed",
+    "existingConsolidationAndShopTimeRegressions": "passed",
+    "browser": {"passed": 4, "widths": [1600, 900, 390]},
+    "typescript": "passed",
+    "productionBuild": "passed_with_nonsecret_local_build_settings",
+    "diffWhitespace": "passed"
+  },
+  "labelReview": {
+    "generator": "existing prepareDoorLabels",
+    "cases": 8,
+    "pdfPages": 9,
+    "pagePoints": [288, 432],
+    "unintendedContinuationClippingOrOverlap": false,
+    "threeUnpricedConfigurationsPixelIdenticalToBaseline": true,
+    "allBarcodeSvgSymbolsIdenticalToBaseline": true,
+    "barcodeRasterDpi": 203,
+    "decodedCode128Symbols": 16,
+    "physicalPrintingAndScannerAcceptance": "pending"
+  },
+  "limitations": [
+    "Single-connection disposable PostgreSQL and local Auth stand-ins; not true concurrent hosted sessions",
+    "Browser save transport is synthetic; actual SQL transaction tests are separate",
+    "Prepared migration not applied to Personal Apps or Commercial Apps",
+    "Application rollback must retain database price protection",
+    "Separate preview isolation and hosted acceptance require later authorization"
+  ]
+}

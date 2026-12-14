@@ -1,3 +1,5 @@
+import {PlanningAllocationActions} from './calendar/PlanningAllocationActions';
+import {ManualHoursIndicator} from './calendar/ManualHoursIndicator';
 import type { ProductionBoardCard } from '@/lib/production-board/types';
 import type { ProductionBoardInteraction } from './production-board-interaction';
 
@@ -62,6 +64,7 @@ export function ProductionBookingCard({
             >
               {hoursLabel}
             </span>
+            <ManualHoursIndicator calculated={card.allocation?.calculatedHours} adjustment={card.allocation?.manualAdjustment}/>
           </div>
 
           <p className="text-[10px] leading-tight text-slate-600">
@@ -115,6 +118,7 @@ export function ProductionBookingCard({
           </div>
         </details>
       ) : null}
+      {interaction&&card.allocation?<PlanningAllocationActions card={card}/>:null}
     </article>
   );
 }

@@ -1,0 +1,12 @@
+# Stable Test v1.1.3 baseline update
+
+
+## Stable Test baseline v1.1.3 — December 13, 2026 (Vancouver)
+
+Production verified READY / Current at runtime 003f51a, source main 9ec1ef5. Existing Test branch c31fa77 and immutable deployment dpl_BcQuAybqfknEWBPPrjytx2dGELFM were preserved; recovery/stable-test-before-v113 retains the branch. Existing Test URL and /doorgo-test PWA identity are retained. Test branch now uses current Production functionality with only its retained isolation, host/request/Auth/email guards, Test PWA and banner adapters. Application version is v1.1.3; no feature/layout change.
+
+The separate pxklvpkngpyglrgiwmwy public schema required six already-released migrations: completed-resurrection guard, managed allocations, consolidated hours, bounded metadata read, optional reopen reason and v1.1.2 reversibility. Applied atomically as doorgo_stable_test_v113_released_allocation_package; exact source bundle under supabase/development/stable-v113-released-package.sql. Already-present price, renumbering, height rates and roster migrations were not replayed. No customer data copied.
+
+All 43 original DoorGo table projections/counts were fingerprint-equal after migration. All 547 DoorGo columns/types/nullability match Production; selected migrated RPC definitions match byte-for-byte. Unrelated public functions and dg_acceptance fingerprint unchanged. Existing profiles/permission records retained. Only new synthetic verification job DG-000019 was created, edited, scheduled for 2027-01-12 and completed through real RPCs under the existing Test editor identity. Initial verification-payload mistakes rolled back, then the corrected canonical payload succeeded; no application patch was needed. Sequence gaps from failed creates are harmless. This is hosted SQL/RPC evidence, not browser credential or UI acceptance.
+
+Passed: TypeScript, current build, scoped lint, original guard tests, actual local HTTP Test title/banner/PWA checks and actual email-factory no-send test. Production business/interface components compare unchanged; only Test integration adapters differ. Final deployment/browser/preservation status follows in stable-test-v113.md. Existing administrator login and hosted UI/document previews require a signed-in browser; no credential reset or Auth configuration change is authorized or performed. Development allowance counters are unavailable, so exact consumption cannot be reported.

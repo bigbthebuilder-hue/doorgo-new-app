@@ -1,14 +1,5 @@
 # DoorGo Current Checkpoint
 
-## Current approved development — 2026-11-30
-
-`development/doorgo-test-environment` preserves 720423e mobile/consolidation/atomic work and reconstructs isolated Test preparation. See [recovery runbook](development-environment-recovery.md) and [verification results](releases/test-environment-verification.json). GitHub checkpoints are published incrementally with branch auto-deployment disabled. Production/main and hosted data remain unchanged. The historical checkpoint below is retained for context, not current deployment authority.
-
-
-## Windows hosted-Test continuation
-
-Use [Windows PowerShell handoff](DoorGo_Windows_Vercel_Handoff.md), Groups 1-3 only initially. Current workspace Vercel authentication is stopped. The e0a250d application checkpoint is preserved; only handoff scripts/documentation and new offline handoff checks are added. Hosted writes/configuration/deployment stay gated on read-only project/isolation review. See [new helper verification](releases/windows-vercel-handoff-verification.json).
-
 ## Development state
 - Branch: `feature/native-job-intake-glass-unit-builder`
 - Previous governance checkpoint: `e06f2fcc6658a8d643ae4c73bda3a43574079d5f`
@@ -76,7 +67,3 @@ Manual acceptance passed. Minor visual polish is deferred.
 - Tagline: `Measure. Build. Schedule.`
 - Approved logo direction: simplified T/SD mark with navy transom, narrow navy sidelight, larger blue door, crisp geometry, and only a very slight corner radius.
 - No handle hole.
-
-## Final job-save refinement — 2026-12-01
-
-Continue from accepted 653da5c: [final-save refinement](releases/final-job-save.md) implements the approved amber dirty indicator and final consolidation on Save/Save & Exit with atomic multi-line metadata. Local regression/build results are separate from owner-local browser and Preview acceptance. Use the committed Final Job Save Windows helper; do not change Production or database structure. The branch automatic-deployment hold remains disabled.

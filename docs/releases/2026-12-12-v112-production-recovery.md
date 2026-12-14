@@ -1,0 +1,9 @@
+# v1.1.2 compatible production recovery
+
+Pre-release application/source checkpoint: 716a7e28eb8fd8e4b062c0bebc72f319438a5896 (v1.1.1), remotely retained on recovery/v112-production-compatible. Existing immutable READY Production deployment: dpl_Hzg8Xa59kebKNP3HC5pgag8jeUKV, https://doorgo-new-r61utlyv3-bigbthebuilder-hues-projects.vercel.app .
+
+The v1.1.2 migration changes only two RPC definitions, preserving signatures, grants and the existing tables/model. Retain the extended RPCs when reverting the application. The v1.1.1 application understands the same active/soft-retired booking identities, effective hours, completed flags, plan revisions and audit schema. Its existing operations continue through the retained transaction envelope; linked Delete remains safely rejected. It has no Combine/unstart UI, and may display the prior divided-hours presentation. Do not reverse a completed Combine, resurrect retired allocations, restore older SQL definitions or clear audit history to roll back the application.
+
+Recovery is an application rollback/redeployment through the existing Production configuration, retaining current database schema and data. No actual rollback is requested or performed by this record. The older v1.0.0/destructive rollback packages remain incompatible with consolidated accounting use. Stable Test and isolated acceptance/fallback deployments are not Production rollback targets.
+
+Before hosted change, the effective Production RPC definitions/ACLs were captured and the exact approved transformation compared with accepted dg_acceptance definitions after schema normalization. Both matched byte-for-byte. Pre-release hashes/counts of all47 public DoorGo tables and the definition/ACL fingerprint of every other public function were captured for post-migration/read-only-smoke comparison. No customer row export or auth credential capture is required.

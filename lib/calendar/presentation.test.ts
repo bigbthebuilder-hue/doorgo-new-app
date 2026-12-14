@@ -1,3 +1,4 @@
+import {showProductionStarted} from './presentation';
 import assert from 'node:assert/strict';
 import {
   buildCalendarLayers,
@@ -130,3 +131,15 @@ assert.deepEqual(calendarMonthSegments(['2026-08-31', '2026-09-01', '2026-09-02'
 ]);
 
 console.log('Calendar presentation tests passed');
+
+const restored=card('TEST');
+restored.allocation={managed:true,allocationCount:1,planRevision:4,jobRevision:3,totalHours:4,completedHours:0,outstandingHours:4,differenceHours:0,startedAt:null};
+assert.ok(!calendarCardText(restored).includes('4/4h'),'Restored single allocation uses ordinary hours');
+restored.allocation.allocationCount=2;
+assert.ok(calendarCardText(restored).includes('4/4h'),'Multiple allocations retain divided hours');
+
+const startedMeta={managed:true,planRevision:1,jobRevision:1,totalHours:7,completedHours:3,outstandingHours:4,differenceHours:0,startedAt:'2026-12-01'};
+assert.equal(showProductionStarted({...card('Alex'),allocation:startedMeta,completedAt:'2026-12-02'}),true,'completed slice retains Started while sibling work remains');
+assert.equal(showProductionStarted({...card('Alex'),allocation:{...startedMeta,completedHours:7,outstandingHours:0},completedAt:'2026-12-02'}),false,'fully completed job hides Started');
+assert.equal(showProductionStarted({...card('Alex'),allocation:{...startedMeta,startedAt:null}}),false);
+assert.equal(showProductionStarted({...delivery,allocation:startedMeta}),false,'fulfillment independent');

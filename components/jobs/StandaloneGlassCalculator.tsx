@@ -1,4 +1,5 @@
 'use client';
+import { Icon } from '@/components/ui/Icon';
 
 import { hasCustomSlabAxis, slabAxisInput } from '@/lib/jobs/slab-sizing-contract';
 import { statusLabel } from '@/lib/jobs/status-presentation';
@@ -60,8 +61,8 @@ export function StandaloneGlassCalculator() {
     : null;
   const selectedAstragal = hasDoubleDoorCore(line.config) ? DOUBLE_DOOR_ASTRAGALS[normalizeDoubleDoorAstragal(line.doubleDoorAstragal)].label : null;
   const actions = <div className="glass-calculator-actions flex flex-wrap justify-end gap-1.5">
-    <button className="app-button app-button-primary disabled:cursor-not-allowed disabled:opacity-50" disabled={!printable} onClick={() => { if (printable) window.print(); }} type="button">Print</button>
-    <button className="app-button" onClick={() => { setLine(initialLine()); setHingeColor(''); setEditorKey((value) => value + 1); }} type="button">Reset</button>
+    <button className="app-button app-button-primary disabled:cursor-not-allowed disabled:opacity-50" disabled={!printable} onClick={() => { if (printable) window.print(); }} type="button"><Icon name="print"/>Print</button>
+    <button className="app-button" onClick={() => { setLine(initialLine()); setHingeColor(''); setEditorKey((value) => value + 1); }} type="button"><Icon name="recovery"/>Reset</button>
   </div>;
 
   return <div className="standalone-glass-workspace min-w-0">

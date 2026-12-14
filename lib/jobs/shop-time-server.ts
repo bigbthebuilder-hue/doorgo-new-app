@@ -17,7 +17,7 @@ export function parsePublishedShopTime(value: unknown): PublishedShopTime {
 
 export async function loadPublishedShopTime(): Promise<PublishedShopTime> {
   const client = await createAuthenticatedSupabaseServerClient();
-  const { data, error } = await client.rpc('dg_load_shop_time_rates');
+  const { data, error } = await client.rpc('dg_load_shop_time_rates_with_height');
   if (error) throw new Error('Shop Time settings could not be loaded.');
   return parsePublishedShopTime(data);
 }

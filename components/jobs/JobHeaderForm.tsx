@@ -1,4 +1,10 @@
 'use client';
+import {doorLineIssues,type DoorLineIssue} from '@/lib/jobs/door-line-validation-presentation';
+import {normalizeJobHeaderInput} from '@/lib/jobs/job-intake-contract';
+import {Icon} from '../ui/Icon';
+import {loadProductionHourReview} from '@/lib/production-bookings/hour-review-actions';
+import {ProductionHoursConfirmation} from '../calendar/ProductionHoursConfirmation';
+import {ManualHoursIndicator} from '../calendar/ManualHoursIndicator';
 
 import type { ShopTimeRates } from '@/lib/jobs/shop-time-rates';
 
@@ -38,6 +44,7 @@ type FormValues = {
   hingeColor: string;
   shopHours: string;
   shopHoursSource: string;
+  productionAdjustment?:number;
   poNumbers: string[];
   fulfillmentPlan: string;
   deliveryDate: string;
@@ -64,6 +71,7 @@ function initialValues(job: NativeJobAggregate | null, defaultSalesperson: strin
     notes: typeof source?.notes === 'string' ? source.notes : '', hingeColor: typeof source?.hingeColor === 'string' ? source.hingeColor : '',
     shopHours: source?.shopHours === null || source?.shopHours === undefined ? '' : String(source.shopHours),
     shopHoursSource: typeof source?.shopHoursSource === 'string' ? source.shopHoursSource : '',
+    ...(typeof source?.productionAdjustment==='number'?{productionAdjustment:source.productionAdjustment}:{}),
     poNumbers: Array.isArray(source?.poNumbers) ? source.poNumbers.filter((value): value is string => typeof value === 'string') : [],
     fulfillmentPlan: typeof source?.fulfillmentPlan === 'string' ? source.fulfillmentPlan : '',
     deliveryDate: typeof source?.deliveryDate === 'string' ? source.deliveryDate : '', customerPickupDate: typeof source?.customerPickupDate === 'string' ? source.customerPickupDate : '',
@@ -105,12 +113,12 @@ function Field({ label, name, children, error }: { label: string; name: string; 
   );
 }
 
-export function JobHeaderForm({
+export function JobHeaderForm({ productionAllocated=false,
   initialJob,
   canEdit,
   canPermanentlyDelete = false,
   defaultSalesperson,
-  shopTimeRates,
+  shopTimeRates,shopTimeRevision,
   salespersonChoices,
   initialDraft,
   transferReview,
@@ -122,12 +130,16 @@ export function JobHeaderForm({
   canPermanentlyDelete?: boolean;
   defaultSalesperson: string;
   salespersonChoices?: string[];
+  productionAllocated?:boolean;
   shopTimeRates?: ShopTimeRates;
+  shopTimeRevision?:number;
   initialDraft?: { header: JobHeaderInput; lines: DoorLineInput[] };
   transferReview?: LegacyTransferReviewContext;
   inAppShell?: boolean;
   returnTo?: JobEditorReturnTarget;
 }) {
+  const [hourReview,setHourReview]=useState<{review:NonNullable<Awaited<ReturnType<typeof loadProductionHourReview>>>;calculated:number;desired:number}|null>(null);
+  const hourResolution=useRef<((model:JobHeaderInput['productionModel']|null)=>void)|null>(null);
   const router = useRouter();
   const requestNavigation = useGuardedNavigation();
   const [job, setJob] = useState(initialJob);
@@ -145,6 +157,9 @@ export function JobHeaderForm({
   const snapshot = (nextValues = values, nextLines = lines, nextStage = lifecycleStage, nextPendingPo = pendingPoNumber) => jobAggregateDirtySnapshot({ values: nextValues, lines: nextLines, lifecycleStage: nextStage, pendingPoNumber: nextPendingPo });
   const [baseline, setBaseline] = useState(() => { const initial = initialValues(initialJob, defaultSalesperson, initialDraft?.header); return jobAggregateDirtySnapshot({ values: initial, lines: initialJob?.lines ?? initialDraft?.lines ?? [], lifecycleStage: initialLifecycle(initialJob, initialDraft?.header), pendingPoNumber: poNumberText(initial.poNumbers) }); });
   const [message, setMessage] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+  const [lineIssues,setLineIssues]=useState<DoorLineIssue[]>([]);
+  const [validationTarget,setValidationTarget]=useState<{token:number;issue:DoorLineIssue}|null>(null);
+  const validationToken=useRef(0);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [salesOrderChecking, setSalesOrderChecking] = useState(false);
   const [earlySalesOrderError, setEarlySalesOrderError] = useState(false);
@@ -177,14 +192,17 @@ export function JobHeaderForm({
 
   const input = useMemo<JobHeaderInput>(() => withEffectiveShopHours({
     ...values,
+    productionRateRevision:shopTimeRevision,
+    productionAdjustment:values.productionAdjustment??(job&&job.shopHoursSource==='Manual'&&job.shopHours!==null?job.shopHours-(withEffectiveShopHours({shopHoursSource:''},job.lines,shopTimeRates).shopHours??job.shopHours):0),
     poNumbers: poNumbersFromText(pendingPoNumber),
     lifecycleStage,
     shopHoursSource: values.shopHoursSource || null,
     deliveryDate: values.fulfillmentPlan === 'Delivery' ? values.deliveryDate : null,
     customerPickupDate: values.fulfillmentPlan === 'Customer Pickup' ? values.customerPickupDate : null,
     shopDateSource: values.shopDate.trim() ? 'Manual' : null,
-  }, lines, shopTimeRates), [values, lifecycleStage, lines, pendingPoNumber, shopTimeRates]);
-  const effectiveShopHours = input.shopHours === null || input.shopHours === undefined ? '' : String(input.shopHours);
+  }, lines, shopTimeRates), [values, lifecycleStage, lines, pendingPoNumber, shopTimeRates,shopTimeRevision]);
+  const [hoursDraft,setHoursDraft]=useState<string|null>(null);
+  const effectiveShopHours = hoursDraft ?? (input.shopHours === null || input.shopHours === undefined ? '' : String(input.shopHours));
   const effectiveShopHoursSource = input.shopHoursSource ?? '';
   const shopDateCapacity = {
     estimatedHours: typeof input.shopHours === 'number' ? input.shopHours : null,
@@ -193,12 +211,13 @@ export function JobHeaderForm({
   };
 
   function update(name: keyof FormValues, value: string) {
+    if(name==='shopHours'){setHoursDraft(value);if(!value.trim())return;}
     if (name === 'bizTrackSalesOrder') {
       setEarlySalesOrderError(false);
       salesOrderRequest.current += 1;
       setSalesOrderChecking(false);
     }
-    setValues((current) => ({ ...current, [name]: value, ...(name === 'shopHours' ? { shopHoursSource: value.trim() ? 'Manual' : '' } : {}) }));
+    setValues((current) => ({ ...current, [name]: value, ...(name === 'shopHours' ? { shopHoursSource: value.trim() ? 'Manual' : '', productionAdjustment:value.trim()?Number(value)-Number(input.productionCalculatedHours??0):0 } : {}) }));
     setFieldErrors((current) => ({ ...current, [name]: '' }));
     setMessage(null);
   }
@@ -233,11 +252,17 @@ export function JobHeaderForm({
   }
 
   function validateAggregateBeforeSave(submittedLines = lines): boolean {
+    if(hoursDraft!==null&&(!hoursDraft.trim()||!Number.isFinite(Number(hoursDraft))||Number(hoursDraft)<0)){setFieldErrors(current=>({...current,shopHours:'Enter zero or positive Shop Hours.'}));setMessage({kind:'error',text:'Enter zero or positive Shop Hours before saving.'});return false;}
     if (salesOrderChecking || fieldErrors.bizTrackSalesOrder) {
       setJobDetailsOpen(true);
       setMessage({ kind: 'error', text: salesOrderChecking ? 'Wait for the Sales Order check.' : fieldErrors.bizTrackSalesOrder });
       return false;
     }
+    const header=normalizeJobHeaderInput(input,defaultSalesperson);
+    if(!header.ok){setFieldErrors(header.fieldErrors);setJobDetailsOpen(true);setMessage({kind:'error',text:header.message});return false;}
+    const issues=doorLineIssues(submittedLines);
+    setLineIssues(issues);
+    if(issues.length){setMessage({kind:'error',text:'Correct the listed door-line fields before saving.'});setValidationTarget({token:++validationToken.current,issue:issues[0]});return false;}
     const normalizedPoNumbers = normalizePoNumbers(poNumbersFromText(pendingPoNumber));
     if (!normalizedPoNumbers.ok) {
       setFieldErrors((current) => ({ ...current, poNumbers: normalizedPoNumbers.message }));
@@ -271,6 +296,7 @@ export function JobHeaderForm({
   }
 
   async function persistAggregateUnlocked(lines: DoorLineInput[], submittedLines: DoorLineInput[]) {
+    if(hoursDraft!==null&&!hoursDraft.trim()){validateAggregateBeforeSave(lines);return null;}
     // One transaction covers the aggregate and all existing-line label CAS changes.
     const specificationsChanged = jobSpecificationSnapshot(snapshot(values, lines)) !== jobSpecificationSnapshot(baseline);
     const atomicLabels = job ? pendingDoorLabelSaves(job, lines).map(({ lineId, changes }) => ({ lineId, changes })) : [];
@@ -281,8 +307,20 @@ export function JobHeaderForm({
       return null;
     }
     setMessage(null); setFieldErrors({}); commandId.current ??= globalThis.crypto.randomUUID();
+    const saveInput=withEffectiveShopHours(input,lines,shopTimeRates);
+    let productionModel:JobHeaderInput['productionModel'];
+    if(job){
+      let review:Awaited<ReturnType<typeof loadProductionHourReview>>;
+      try{review=await loadProductionHourReview(job.internalJobId);}catch{setMessage({kind:'error',text:'Production review is unavailable. Your edits have been kept.'});return null;}
+      if(!review){setMessage({kind:'error',text:'Production could not be reviewed. No changes saved.'});return null;}
+      productionModel={calculated:Number(saveInput.productionCalculatedHours),rateRevision:shopTimeRevision,planRevision:review.planRevision??undefined};
+      if(review.planRevision!==null && review.total!==Number(saveInput.shopHours)){
+        const confirmed=await new Promise<JobHeaderInput['productionModel']|null>(resolve=>{hourResolution.current=resolve;setHourReview({review,calculated:Number(saveInput.productionCalculatedHours),desired:Number(saveInput.shopHours)});});
+        if(!confirmed)return null;productionModel={...confirmed,rateRevision:shopTimeRevision};
+      }
+    }
     const result = job
-      ? await updateDraftJobAction({ internalJobId: job.internalJobId, expectedRevision: job.revision, input: withEffectiveShopHours(input, lines, shopTimeRates), lines, ...(atomicLabels.length ? { labelChanges: atomicLabels } : {}) })
+      ? await updateDraftJobAction({ internalJobId: job.internalJobId, expectedRevision: job.revision, input: {...saveInput,productionModel}, lines, ...(atomicLabels.length ? { labelChanges: atomicLabels } : {}) })
       : transferReview
         ? await createTransferredJobAction({ commandId: commandId.current as string, rawPayload: transferReview.rawPayload, input: withEffectiveShopHours(input, lines, shopTimeRates), lines })
         : await createDraftJobAction({ commandId: commandId.current as string, input: withEffectiveShopHours(input, lines, shopTimeRates), lines });
@@ -290,6 +328,8 @@ export function JobHeaderForm({
       setEarlySalesOrderError(false);
       setMessage({ kind: 'error', text: result.message });
       setFieldErrors(result.fieldErrors ?? {});
+      const issues=doorLineIssues(lines,result.fieldErrors);setLineIssues(issues);
+      if(issues.length)setValidationTarget({token:++validationToken.current,issue:issues[0]});
       if (Object.keys(result.fieldErrors ?? {}).length) setJobDetailsOpen(true);
       return null;
     }
@@ -362,8 +402,8 @@ export function JobHeaderForm({
   const archiveTarget = jobArchiveTarget(job, canEdit && !intakeSaving && !isPending);
   const deleteTarget = jobDeleteTarget(job, canPermanentlyDelete && !intakeSaving && !isPending);
   const bottomActions = <>
-    <button className="app-button app-button-secondary" onClick={leave} type="button">Exit</button>
-    {job ? <details className="job-work-order-menu relative" open={openBottomMenu === 'documents'} ref={documentsMenu}><summary className="app-button app-button-secondary cursor-pointer list-none" onClick={(event) => { event.preventDefault(); setOpenBottomMenu((current) => current === 'documents' ? null : 'documents'); }}>Documents ▾</summary><div className="absolute bottom-full right-0 z-20 mb-1 grid min-w-44 gap-1 rounded-md border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"><span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Work Order</span><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => openWorkOrder('preview')} type="button">Preview</button><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => openWorkOrder('download')} type="button">Download</button><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => openWorkOrder('print')} type="button">Print Work Order</button><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => {
+    <button className="app-button app-button-secondary" onClick={leave} type="button"><Icon name="exit"/>Exit</button>
+    {job ? <details className="job-work-order-menu relative" open={openBottomMenu === 'documents'} ref={documentsMenu}><summary className="app-button app-button-secondary cursor-pointer list-none" onClick={(event) => { event.preventDefault(); setOpenBottomMenu((current) => current === 'documents' ? null : 'documents'); }}><Icon name="documents"/>Documents <Icon name="chevron"/></summary><div className="absolute bottom-full right-0 z-20 mb-1 grid min-w-44 gap-1 rounded-md border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"><span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Work Order</span><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => openWorkOrder('preview')} type="button"><Icon name="documents"/>Preview</button><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => openWorkOrder('download')} type="button"><Icon name="download"/>Download</button><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => openWorkOrder('print')} type="button"><Icon name="print"/>Print Work Order</button><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => {
       setOpenBottomMenu(null);
       if (hasUnappliedLineChanges) {
         setMessage({ kind: 'error', text: 'Apply or cancel the door editor changes before printing door labels.' });
@@ -379,9 +419,9 @@ export function JobHeaderForm({
           setMessage({ kind: 'error', text: 'DoorGo could not save this Job. Please try again.' });
         }
       });
-    }} type="button">Print Door Labels</button><WorkOrderSendEntryButton dirty={dirty} disabled={isPending || intakeSaving} hasSavedJob={Boolean(job)} hasUnappliedLineChanges={hasUnappliedLineChanges} onBlocked={(text) => setMessage({ kind: 'error', text })} onOpen={() => router.push(outputPath(job.internalJobId, 'send'))}/></div></details> : null}
-    {archiveTarget || deleteTarget ? <details className="job-actions-menu relative" open={openBottomMenu === 'job-actions'} ref={jobActionsMenu}><summary className="app-button app-button-secondary cursor-pointer list-none" onClick={(event) => { event.preventDefault(); setOpenBottomMenu((current) => current === 'job-actions' ? null : 'job-actions'); }}>Job Actions ▾</summary><div className="absolute right-0 z-20 grid min-w-52 gap-1 rounded-md border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"><span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Job Actions</span><JobArchiveControl onArchive={archiveDraftJobAction} onNavigate={(path) => router.push(path)} target={archiveTarget}/><JobDeleteControl onDelete={deleteDraftJobAction} onNavigate={(path) => router.push(path)} target={deleteTarget}/></div></details> : null}
-    {canEdit ? <>{navigationDirty ? <span className="job-unsaved-hint" role="status">Save to apply changes</span> : null}<button aria-busy={pendingSaveIntent==='save'||undefined} className="app-button app-button-primary" disabled={isPending || intakeSaving || salesOrderChecking || Boolean(fieldErrors.bizTrackSalesOrder) || Boolean(transferReview && unresolvedTransferBlockers(transferReview.blockers).length)} onClick={() => save(false)} type="button">{pendingSaveIntent==='save' ? 'Saving…' : transferReview ? 'Save as Native Job' : 'Save'}</button>{!transferReview ? <button aria-busy={pendingSaveIntent==='exit'||undefined} className="app-button app-button-dark" disabled={isPending || intakeSaving || salesOrderChecking || Boolean(fieldErrors.bizTrackSalesOrder)} onClick={() => save(true)} type="button">{pendingSaveIntent==='exit'?'Saving…':'Save and Exit'}</button> : null}</> : null}
+    }} type="button"><Icon name="label"/>Print Door Labels</button><WorkOrderSendEntryButton dirty={dirty} disabled={isPending || intakeSaving} hasSavedJob={Boolean(job)} hasUnappliedLineChanges={hasUnappliedLineChanges} onBlocked={(text) => setMessage({ kind: 'error', text })} onOpen={() => router.push(outputPath(job.internalJobId, 'send'))}/></div></details> : null}
+    {archiveTarget || deleteTarget ? <details className="job-actions-menu relative" open={openBottomMenu === 'job-actions'} ref={jobActionsMenu}><summary className="app-button app-button-secondary cursor-pointer list-none" onClick={(event) => { event.preventDefault(); setOpenBottomMenu((current) => current === 'job-actions' ? null : 'job-actions'); }}><Icon name="menu"/>Job Actions <Icon name="chevron"/></summary><div className="absolute right-0 z-20 grid min-w-52 gap-1 rounded-md border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"><span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Job Actions</span><JobArchiveControl onArchive={archiveDraftJobAction} onNavigate={(path) => router.push(path)} target={archiveTarget}/><JobDeleteControl onDelete={deleteDraftJobAction} onNavigate={(path) => router.push(path)} target={deleteTarget}/></div></details> : null}
+    {canEdit ? <>{navigationDirty ? <span className="job-unsaved-hint" role="status">Save to apply changes</span> : null}<button aria-busy={pendingSaveIntent==='save'||undefined} className="app-button app-button-primary" disabled={isPending || intakeSaving || salesOrderChecking || Boolean(fieldErrors.bizTrackSalesOrder) || Boolean(transferReview && unresolvedTransferBlockers(transferReview.blockers).length)} onClick={() => save(false)} type="button"><Icon name="save"/>{pendingSaveIntent==='save' ? 'Saving…' : transferReview ? 'Save as Native Job' : 'Save'}</button>{!transferReview ? <button aria-busy={pendingSaveIntent==='exit'||undefined} className="app-button app-button-dark" disabled={isPending || intakeSaving || salesOrderChecking || Boolean(fieldErrors.bizTrackSalesOrder)} onClick={() => save(true)} type="button"><Icon name="exit"/>{pendingSaveIntent==='exit'?'Saving…':'Save and Exit'}</button> : null}</> : null}
   </>;
   return (
     <>
@@ -402,9 +442,9 @@ export function JobHeaderForm({
         <label className="app-job-context-field job-shell-sales-order" htmlFor="bizTrackSalesOrder"><span>BizTrack Sales Order</span><input aria-invalid={fieldErrors.bizTrackSalesOrder ? true : undefined} disabled={!canEdit || intakeSaving || Boolean(transferReview)} aria-describedby={fieldErrors.bizTrackSalesOrder || salesOrderChecking ? "sales-order-check" : undefined} className={fieldErrors.bizTrackSalesOrder ? "outline outline-2 outline-rose-600" : undefined} id="bizTrackSalesOrder" onBlur={checkSalesOrder} onChange={(event) => update('bizTrackSalesOrder', event.target.value)} placeholder="Optional" title={salesOrderFieldMessage || undefined} value={values.bizTrackSalesOrder}/>{fieldErrors.bizTrackSalesOrder || salesOrderChecking ? <span id="sales-order-check" role="status" className="job-sales-order-message">{salesOrderChecking ? "Checking Sales Order..." : salesOrderFieldMessage}</span> : null}</label>
         <label className="app-job-context-field job-shell-phone" htmlFor="phone"><span>Phone</span><input autoComplete="tel" disabled={!canEdit || intakeSaving} id="phone" onChange={(event) => update('phone', event.target.value)} placeholder="Not entered" type="tel" value={values.phone}/></label>
         <label className="app-job-context-field job-shell-email" htmlFor="email"><span>Email</span><input aria-invalid={fieldErrors.email ? true : undefined} autoComplete="email" disabled={!canEdit || intakeSaving} id="email" onChange={(event) => update('email', event.target.value)} placeholder="Not entered" title={fieldErrors.email || undefined} type="email" value={values.email}/></label>
-        <label className="app-job-context-field job-shell-hours" htmlFor="shopHours"><span>Shop Hours</span><input aria-invalid={fieldErrors.shopHours ? true : undefined} disabled={!canEdit || intakeSaving} id="shopHours" min="0" onChange={(event) => update('shopHours', event.target.value)} step="0.25" type="number" value={effectiveShopHours}/></label>
+        <label className="app-job-context-field job-shell-hours" htmlFor="shopHours"><span>Shop Hours</span><input aria-invalid={fieldErrors.shopHours ? true : undefined} disabled={!canEdit || intakeSaving} id="shopHours" onBlur={()=>{if(hoursDraft?.trim())setHoursDraft(null);}} min="0" onChange={(event) => update('shopHours', event.target.value)} step="0.25" type="number" value={effectiveShopHours}/></label>
         <label className="app-job-context-field job-shell-fulfillment" htmlFor="fulfillmentPlan"><span>Fulfillment Plan</span><span className="job-shell-fulfillment-controls"><select disabled={!canEdit || intakeSaving} id="fulfillmentPlan" onChange={(event) => update('fulfillmentPlan', event.target.value)} value={values.fulfillmentPlan}><option value="">Not selected</option><option value="Delivery">Delivery</option><option value="Customer Pickup">Customer Pickup</option></select>{values.fulfillmentPlan === 'Delivery' ? <DateOnlyPicker ariaLabel="Delivery Date" disabled={!canEdit || intakeSaving} id="deliveryDate" onChange={(value)=>update('deliveryDate',value)} value={values.deliveryDate}/> : null}{values.fulfillmentPlan === 'Customer Pickup' ? <DateOnlyPicker ariaLabel="Customer Pickup Date" disabled={!canEdit || intakeSaving} id="customerPickupDate" onChange={(value)=>update('customerPickupDate',value)} value={values.customerPickupDate}/> : null}</span></label>
-        <label className="app-job-context-field job-shell-shop-date" htmlFor="shopDate"><span>Shop Date</span><DateOnlyPicker ariaLabel="Shop Date" capacity={shopDateCapacity} disabled={!canEdit || intakeSaving} id="shopDate" onChange={(value)=>update('shopDate',value)} value={values.shopDate}/></label>
+        <label className="app-job-context-field job-shell-shop-date" htmlFor="shopDate"><span>{productionAllocated?'Production dates in Calendar':'Shop Date'}</span><DateOnlyPicker ariaLabel="Shop Date" capacity={shopDateCapacity} disabled={!canEdit || intakeSaving || productionAllocated} id="shopDate" onChange={(value)=>update('shopDate',value)} value={values.shopDate}/></label>
         <label className="app-job-context-field job-shell-po" htmlFor="poNumbers"><span>PO Number(s)</span><input aria-describedby={fieldErrors.poNumbers ? 'poNumbers-error' : undefined} aria-invalid={fieldErrors.poNumbers ? true : undefined} disabled={!canEdit || intakeSaving} id="poNumbers" inputMode="numeric" onChange={(event) => { setPendingPoNumber(event.target.value); setFieldErrors((current) => ({ ...current, poNumbers: '' })); setMessage(null); }} placeholder="Optional · comma separated" title={fieldErrors.poNumbers || undefined} value={pendingPoNumber}/></label>
         <label className="app-job-context-field job-shell-notes" htmlFor="notes"><span>Job Notes</span><textarea disabled={!canEdit || intakeSaving} id="notes" onChange={(event) => update('notes', event.target.value)} placeholder="Job notes" rows={1} value={values.notes}/></label>
       </div>}
@@ -448,7 +488,7 @@ export function JobHeaderForm({
           {inAppShell && fieldErrors.siteAddress ? <p className="mt-2 text-sm text-rose-700" role="alert">Site / Address: {fieldErrors.siteAddress}</p> : null}
         </section>
 
-        {!inAppShell ? <section className="job-production-strip rounded-md border border-slate-200 p-1.5 dark:border-slate-700" aria-label="Production Setup"><div className="job-production-fields grid gap-1.5 md:grid-cols-3 xl:grid-cols-5"><Field error={fieldErrors.shopHours} label={`Shop Hours${effectiveShopHoursSource ? ` · ${effectiveShopHoursSource}` : ''}`} name="shopHours"><input className={inputClass} disabled={!canEdit || intakeSaving} id="shopHours" min="0" onChange={(event) => update('shopHours', event.target.value)} step="0.25" type="number" value={effectiveShopHours}/></Field><Field label="Fulfillment Plan" name="fulfillmentPlan"><select className={inputClass} disabled={!canEdit || intakeSaving} id="fulfillmentPlan" onChange={(event) => update('fulfillmentPlan', event.target.value)} value={values.fulfillmentPlan}><option value="">Not selected</option><option value="Delivery">Delivery</option><option value="Customer Pickup">Customer Pickup</option></select></Field>{values.fulfillmentPlan === 'Delivery' ? <Field label="Delivery Date" name="deliveryDate"><DateOnlyPicker ariaLabel="Delivery Date" className={inputClass} disabled={!canEdit || intakeSaving} id="deliveryDate" onChange={(value)=>update('deliveryDate',value)} value={values.deliveryDate}/></Field> : null}{values.fulfillmentPlan === 'Customer Pickup' ? <Field label="Customer Pickup Date" name="customerPickupDate"><DateOnlyPicker ariaLabel="Customer Pickup Date" className={inputClass} disabled={!canEdit || intakeSaving} id="customerPickupDate" onChange={(value)=>update('customerPickupDate',value)} value={values.customerPickupDate}/></Field> : null}<Field label="Shop Date" name="shopDate"><DateOnlyPicker ariaLabel="Shop Date" capacity={shopDateCapacity} className={inputClass} disabled={!canEdit || intakeSaving} id="shopDate" onChange={(value)=>update('shopDate',value)} value={values.shopDate}/></Field></div></section> : null}
+        {!inAppShell ? <section className="job-production-strip rounded-md border border-slate-200 p-1.5 dark:border-slate-700" aria-label="Production Setup"><div className="job-production-fields grid gap-1.5 md:grid-cols-3 xl:grid-cols-5"><Field error={fieldErrors.shopHours} label={`Shop Hours${effectiveShopHoursSource ? ` · ${effectiveShopHoursSource}` : ''}`} name="shopHours"><input className={inputClass} disabled={!canEdit || intakeSaving} id="shopHours" onBlur={()=>{if(hoursDraft?.trim())setHoursDraft(null);}} min="0" onChange={(event) => update('shopHours', event.target.value)} step="0.25" type="number" value={effectiveShopHours}/></Field><Field label="Fulfillment Plan" name="fulfillmentPlan"><select className={inputClass} disabled={!canEdit || intakeSaving} id="fulfillmentPlan" onChange={(event) => update('fulfillmentPlan', event.target.value)} value={values.fulfillmentPlan}><option value="">Not selected</option><option value="Delivery">Delivery</option><option value="Customer Pickup">Customer Pickup</option></select></Field>{values.fulfillmentPlan === 'Delivery' ? <Field label="Delivery Date" name="deliveryDate"><DateOnlyPicker ariaLabel="Delivery Date" className={inputClass} disabled={!canEdit || intakeSaving} id="deliveryDate" onChange={(value)=>update('deliveryDate',value)} value={values.deliveryDate}/></Field> : null}{values.fulfillmentPlan === 'Customer Pickup' ? <Field label="Customer Pickup Date" name="customerPickupDate"><DateOnlyPicker ariaLabel="Customer Pickup Date" className={inputClass} disabled={!canEdit || intakeSaving} id="customerPickupDate" onChange={(value)=>update('customerPickupDate',value)} value={values.customerPickupDate}/></Field> : null}<Field label="Shop Date" name="shopDate"><DateOnlyPicker ariaLabel="Shop Date" capacity={shopDateCapacity} className={inputClass} disabled={!canEdit || intakeSaving || productionAllocated} id="shopDate" onChange={(value)=>update('shopDate',value)} value={values.shopDate}/></Field></div></section> : null}
 
         {!inAppShell ? <div className="job-details-strip">
           <div className="job-po-numbers"><Field error={fieldErrors.poNumbers} label="PO Number(s)" name="poNumbers"><input aria-describedby={fieldErrors.poNumbers ? 'poNumbers-error' : undefined} className={inputClass} disabled={!canEdit || intakeSaving} id="poNumbers" inputMode="numeric" onChange={(event) => { setPendingPoNumber(event.target.value); setFieldErrors((current) => ({ ...current, poNumbers: '' })); setMessage(null); }} placeholder="Optional · separate multiple numbers with commas" value={pendingPoNumber}/></Field></div>
@@ -456,7 +496,7 @@ export function JobHeaderForm({
         </div> : null}
       </div>
 
-      <div className="mt-3"><DoorLineWorkspace shopTimeRates={shopTimeRates} onLineMutation={(mutation) => { pendingIntakeMutation.current = mutation; }} onPersistLines={transferReview ? undefined : persistIntakeLines} savePending={isPending || intakeSaving} lastSavedChange={lastIntakeChange} canEdit={canEdit} hingeColor={values.hingeColor} lifecycleStage={lifecycleStage} lines={lines} onChange={setLines} onHingeColorChange={(value) => update('hingeColor', value)} onUnappliedChange={setHasUnappliedLineChanges}/></div>
+      <div className="mt-3"><DoorLineWorkspace validationIssues={lineIssues} validationTarget={validationTarget} onValidationTarget={issue=>setValidationTarget({token:++validationToken.current,issue})} shopTimeRates={shopTimeRates} onLineMutation={(mutation) => { pendingIntakeMutation.current = mutation; }} onPersistLines={transferReview ? undefined : persistIntakeLines} savePending={isPending || intakeSaving} lastSavedChange={lastIntakeChange} canEdit={canEdit} hingeColor={values.hingeColor} lifecycleStage={lifecycleStage} lines={lines} onChange={next=>{setLines(next);if(lineIssues.length)setLineIssues(doorLineIssues(next));}} onHingeColorChange={(value) => update('hingeColor', value)} onUnappliedChange={setHasUnappliedLineChanges}/></div>
 
       {!inAppShell && message ? <p className={`mt-5 rounded-xl p-3 text-sm ${message.kind === 'success' ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100' : 'bg-rose-50 text-rose-900 dark:bg-rose-950 dark:text-rose-100'}`} role="status">{message.text}</p> : null}
       {!inAppShell ? <div className="job-editor-actions flex flex-wrap gap-1 border-t border-slate-200 py-1.5">{bottomActions}</div> : null}
@@ -469,6 +509,8 @@ export function JobHeaderForm({
       /> : null}
     </JobEditorWorkspaceFrame>
     {inAppShell ? <ContextBottomBar label="Job actions" status={<span className={message?.kind === 'error' ? 'text-rose-700' : undefined}>{bottomStatus}</span>} context="Confirmation requires one valid active door line · saving does not schedule production" actions={bottomActions}/> : null}
+      <ManualHoursIndicator calculated={input.productionCalculatedHours} adjustment={input.productionAdjustment}/>
+      {hourReview?<ProductionHoursConfirmation jobId={job!.internalJobId} {...hourReview} onCancel={()=>{setHourReview(null);hourResolution.current?.(null);}} onConfirm={model=>{setHourReview(null);hourResolution.current?.(model);}}/>:null}
     </>
   );
 }

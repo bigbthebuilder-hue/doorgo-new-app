@@ -1,0 +1,41 @@
+// Disposable PostgreSQL only; never takes hosted credentials or URLs.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+assert.ok(process.env.DOORGO_LOCAL_PGLITE_MODULE?.startsWith('/'));
+const {PGlite}=await import(pathToFileURL(process.env.DOORGO_LOCAL_PGLITE_MODULE).href);
+const db=new PGlite();
+try {
+ await db.exec(`CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE service_role;
+ CREATE SCHEMA auth;CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$SELECT 'd0600000-0000-4000-8000-000000000001'::uuid$$;
+ CREATE FUNCTION public.dg_require_business_access() RETURNS void LANGUAGE plpgsql AS $$BEGIN IF current_setting('test.business',true)='denied' THEN RAISE EXCEPTION 'business_denied'; END IF;END;$$;
+ CREATE FUNCTION public.dg_sales_roster_location(text) RETURNS text LANGUAGE sql AS $$SELECT coalesce($1,'default')$$;
+ CREATE TABLE public.dg_user_profiles(user_id uuid,company_location text,active boolean,must_change_password boolean);
+ CREATE TABLE public.dg_user_permissions(user_id uuid,permission_key text,access_level text);
+ INSERT INTO public.dg_user_profiles VALUES(auth.uid(),'default',true,false);
+ INSERT INTO public.dg_user_permissions VALUES(auth.uid(),'administration','use'),(auth.uid(),'jobs','use');
+ CREATE TABLE public.dg_shop_time_rate_versions(company_location text,revision bigint,rates jsonb,published_by uuid,published_at timestamptz DEFAULT now(),PRIMARY KEY(company_location,revision));`);
+ await db.exec(readFileSync('supabase/migrations/20261204060000_share_shop_time_across_roster_alias.sql','utf8'));
+ await db.exec(`REVOKE ALL ON FUNCTION public.dg_load_shop_time_rates(),public.dg_publish_shop_time_rates(bigint,jsonb) FROM PUBLIC,anon,service_role;GRANT EXECUTE ON FUNCTION public.dg_load_shop_time_rates(),public.dg_publish_shop_time_rates(bigint,jsonb) TO authenticated;`);
+ const one=async(q,args=[])=>Object.values((await db.query(q,args)).rows[0])[0];
+ const old=await one('SELECT public.dg_load_shop_time_rates()');
+ const acl=await one(`SELECT proacl::text FROM pg_proc WHERE oid='public.dg_publish_shop_time_rates(bigint,jsonb)'::regprocedure`);
+ await db.exec(readFileSync('supabase/migrations/20261210000000_eight_foot_shop_time.sql','utf8'));
+ assert.deepEqual(await one('SELECT public.dg_load_shop_time_rates()'),old);
+ assert.equal(await one(`SELECT proacl::text FROM pg_proc WHERE oid='public.dg_publish_shop_time_rates(bigint,jsonb)'::regprocedure`),acl);
+ assert.equal((await one('SELECT public.dg_load_shop_time_rates_with_height()')).rates.eightFootDoor,5);
+ const updated=await one('SELECT public.dg_publish_shop_time_rates_with_height(0,$1)',[{...old.rates,eightFootDoor:7}]);
+ assert.equal(updated.rates.eightFootDoor,7);assert.equal(updated.revision,1);
+ const legacy=await one('SELECT public.dg_load_shop_time_rates()');assert.ok(!('eightFootDoor' in legacy.rates));
+ await one('SELECT public.dg_publish_shop_time_rates(1,$1)',[legacy.rates]);
+ assert.equal((await one('SELECT public.dg_load_shop_time_rates_with_height()')).rates.eightFootDoor,7,'older-client omission preserves configured height');
+ await assert.rejects(()=>one('SELECT public.dg_publish_shop_time_rates_with_height(1,$1)',[{...old.rates,eightFootDoor:5}]),/stale_revision/);
+ for(const invalid of [-1,1.5,'5',null])await assert.rejects(()=>one('SELECT public.dg_publish_shop_time_rates_with_height(2,$1)',[{...old.rates,eightFootDoor:invalid}]),/invalid_rates/);
+ assert.equal((await one('SELECT public.dg_load_shop_time_rates_with_height()')).revision,2,'failed publishes atomic');
+ await db.exec("DELETE FROM public.dg_user_permissions WHERE permission_key='administration'");
+ await assert.rejects(()=>one('SELECT public.dg_publish_shop_time_rates_with_height(2,$1)',[{...old.rates,eightFootDoor:5}]),/permission_required/);
+ await db.exec("SELECT set_config('test.business','denied',false)");
+ await assert.rejects(()=>one('SELECT public.dg_load_shop_time_rates_with_height()'),/business_denied/);
+ assert.equal(await one("SELECT has_function_privilege('anon','public.dg_load_shop_time_rates_with_height()','EXECUTE')"),false);
+ console.log('PASS DG04/05 database: default/configured rates, legacy response/omission/rollback compatibility, permission and business gates, invalid values, revision and atomic failure; no hosted access.');
+} finally {await db.close();}

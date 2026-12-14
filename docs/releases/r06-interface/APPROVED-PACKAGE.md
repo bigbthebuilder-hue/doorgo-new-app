@@ -1,0 +1,28 @@
+# DoorGo — second interface refinement pass
+December 13, 2026 | Owner authorized focused development; Production release held.
+
+## Recovery and boundaries
+Recover repository bigbthebuilder-hue/doorgo-new-app, branch feature/interface-standardization. Reported baseline v1.1.2, candidate v1.1.2-ui.1, development checkpoint 5181719, isolated acceptance checkpoint 0cbb28c. Owner reviewed https://doorgo-new-6prc1fq41-bigbthebuilder-hues-projects.vercel.app (synthetic acceptance data). Verify actual branch, latest living ledgers, interface design standard, handoff report and deployment before editing; preserve current candidate remotely. Reconcile newer repository evidence with R06; do not overwrite newer history or repeat completed tests. No Production promotion, stable Test replacement, customer edits, shared authentication changes, migrations or unrelated features. Use isolated acceptance only, fail closed. Stop at owner review.
+
+## Required corrections
+- Restore desktop dragging of Calendar create/edit booking windows: visible drag affordance must work; preserve phone behavior and ability to see Calendar behind dialog. Test both creation and editing, with controls still usable.
+- Correct job editor scrolling: intended content pane scrolls for standard door, glass unit and Job Lines; avoid competing page scroll, preserve accessible header/navigation/save controls. Check reduced viewport and keyboard behavior.
+- Numeric input drafts can be empty while editing (Staff & Capacity zero repopulation is concrete example); do not restore zero or prior value during typing. Validate on commit using existing rules; preserve legitimate zero. Check shared fields, quantity and hours, without changing calculations.
+- Started indicator remains alongside completed allocations only while overall production has outstanding work; remove Started when all production complete, retain completion marks. Delivery/pickup independent. No history or allocation changes.
+- Verify booking search responsiveness improvements from previous run; correct demonstrated remaining regressions only. Preserve search semantics and selection.
+
+## Interface refinements
+- Restore narrower desktop sidebar using previous baseline as reference; keep icons and readable labels, single-line labels where practical.
+- Compact job header first, align fields, avoid date wrapping and excessive vertical space. Collapsible header NOT yet approved. If compact permanent header insufficient, present alternatives for owner review; do not introduce automatic collapse without approval. Potential retained fields: customer, job/SO, status/revision, quantity, hours, production/fulfillment dates.
+- Preserve accepted phone interior door selector. Improve upper Door Input/Job Lines to Door Style arrangement, proportional drilling prep and quantity, readable hinge color, Supply labels exactly Prehung / Slab only (display only). Desktop Door ID, Product Code, Door Slab SKU and Selling Price should use proportionate compact widths rather than separate full-width rows where space permits; notes remain useful. Aim to minimize scrolling without sacrificing readability.
+- Make M/Hr disclosure visibly interactive with compact consistent treatment; retain calculated + signed adjustment = effective total and existing edit behavior.
+- Compact desktop date picker (including additional production confirmation) so month and actions fit ordinary laptop viewport; maintain phone touch targets and viewport-aware scrolling. Keep modal heading/close and confirmation actions accessible. Standardize menu spacing/alignment.
+- Compact Glass Calculator and Staff & Capacity layouts; preserve diagram, calculated dimensions, vendor copy, print output and existing business rules.
+- Door Labels: dedicated larger preview workspace following Work Order structure; persistent navigation/header and Print action; independently scroll selection and preview panes as needed; default fit whole label; preserve quantity, individual IDs, omit notes, barcodes and exact printed format. Verify return navigation and long batches. No label template redesign.
+- Production Board redesign explicitly deferred; no targeted changes beyond necessary shared component compatibility.
+
+## Shared design and acceptance
+Read and update existing repository interface standard with the accompanying R06 addendum. Calendar is visual benchmark; one icon per function, compact consistent buttons, stacked menus, input/read-only treatments, established palette and status colors. Avoid decorative additions and unnecessary text. Use physical owner feedback as primary design evidence. Test desktop laptop-sized and reduced-height views, tablet and phone; preserve accepted mobile layout. Targeted regression tests, TypeScript, scoped lint, production build, whitespace checks. Reuse valid earlier evidence. Capture before/after screenshots and downloadable consolidated report, including unresolved issues. Verify isolated Preview Ready and direct URL, remote commit/tree, clean state and unchanged Production/stable Test. No actual outbound email or physical printing claims without verification. Record usage counters if available, otherwise unknown.
+
+## Deferred
+Configurable glass catalogue: per glass type default shared sidelight/transom vendor specification, optional separate specifications, add/edit/deactivate, preserve historical jobs. Dimension-based rules undecided. No implementation now. Production Board purpose/layout, label template expansion, deliveries, multi-location and other backlog remain separate. Crown Isle owner recovery closed; do not execute special correction. Physical printer verification outstanding.

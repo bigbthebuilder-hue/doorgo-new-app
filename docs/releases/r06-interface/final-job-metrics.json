@@ -1,0 +1,42 @@
+[
+  {
+    "clientWidth": 1365,
+    "footerBottom": 600,
+    "height": 600,
+    "pageHeight": 600,
+    "scrollWidth": 1365,
+    "width": 1365,
+    "workspaceClient": 417,
+    "workspaceScroll": 417
+  },
+  {
+    "clientWidth": 768,
+    "footerBottom": 600,
+    "height": 600,
+    "pageHeight": 600,
+    "scrollWidth": 768,
+    "width": 768,
+    "workspaceClient": 406,
+    "workspaceScroll": 406
+  },
+  {
+    "clientWidth": 390,
+    "footerBottom": 600,
+    "height": 600,
+    "pageHeight": 600,
+    "scrollWidth": 390,
+    "width": 390,
+    "workspaceClient": 435,
+    "workspaceScroll": 712
+  },
+  {
+    "clientWidth": 320,
+    "footerBottom": 600,
+    "height": 600,
+    "pageHeight": 600,
+    "scrollWidth": 320,
+    "width": 320,
+    "workspaceClient": 395,
+    "workspaceScroll": 723
+  }
+]

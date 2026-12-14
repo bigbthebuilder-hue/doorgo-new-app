@@ -1,0 +1,193 @@
+{
+  "tables": [
+    {
+      "table": "dg_administration_guard",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>1</count>\n  <hash>e2bd82149800d7e40c62b0410266ebf3</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_backend_locations",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>0</count>\n  <hash>d41d8cd98f00b204e9800998ecf8427e</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_calendar_edit_events",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>91</count>\n  <hash>a92672c3948d60a0a36b5b7d74f6efaa</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_calendar_item_events",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>789</count>\n  <hash>ddd578ae42a6108cc2bc88a9b4cd9c32</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_calendar_item_orders",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>115</count>\n  <hash>fed99ac554d961065cfb550592797306</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_calendar_items",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>258</count>\n  <hash>c38635e53b894c2a4db5e0c4ef360ac0</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_calendar_links",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>89</count>\n  <hash>493becc66e3bc09d53beb17217f9c2e4</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_capacity_closures",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>1</count>\n  <hash>2a952c2324014c3e672dbeb744d7592b</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_capacity_exception_events",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>6</count>\n  <hash>a404e1d3a13d7cdf6b056c85557a69d8</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_capacity_overrides",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>0</count>\n  <hash>d41d8cd98f00b204e9800998ecf8427e</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_capacity_staff",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>9</count>\n  <hash>b22eb609e4f553deb5f29e4e13a1e744</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_company_calendar_settings",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>1</count>\n  <hash>959ae7f6c1f6cafd6fc47885f14e4642</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_company_workweek_versions",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>3</count>\n  <hash>8234d62c056c420092b210ff825a2e7e</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_company_workweek_weekdays",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>15</count>\n  <hash>2197f7d0984b7cb2dbdeae97cf84f2f6</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_daily_capacity",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>130</count>\n  <hash>68771094b581973487dfaabce8c70a35</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_fulfillment_order_portions",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>111</count>\n  <hash>beedd1794e0a09774c0a1188afc15576</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_job_lines",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>387</count>\n  <hash>8950cbe98085c6a4e82e8a80079a78ee</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_jobs",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>132</count>\n  <hash>a75b68f0dcdb0374d3d642a7081e9a64</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_native_job_create_commands",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>191</count>\n  <hash>1aeb43ecee5459af5eacaa8e8897f7c8</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_native_job_lines",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>595</count>\n  <hash>661e0e4be938b1090aa188dd0278554a</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_native_jobs",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>191</count>\n  <hash>4ba809bb2c66e7ddc23f2166f1f48919</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_password_operations",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>2</count>\n  <hash>4b64b2f6474c60947a5b361db3597768</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_password_setup_state",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>2</count>\n  <hash>5f6903b249f1c47d727477d5b1188516</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_permission_assignments",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>5</count>\n  <hash>0ace60220fd4463b5aa839b558dd0625</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_production_allocation_context",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>0</count>\n  <hash>d41d8cd98f00b204e9800998ecf8427e</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_production_allocation_events",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>17</count>\n  <hash>32399987cb516001d39769f9588363c3</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_production_booking_completion_events",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>347</count>\n  <hash>84a7e79123edb2b7cb6266e63e24cdad</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_production_booking_delete_events",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>31</count>\n  <hash>0d00cc57a9404a66ad9938a926c031ea</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_production_booking_moves",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>841</count>\n  <hash>9dd7790e077122289e1b7362e9f0de4a</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_production_bookings",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>418</count>\n  <hash>47f9aa37ed1432fd28f6d135f2a192cf</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_production_flow_checkpoints",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>3</count>\n  <hash>6f370bf412306226d954d8e89434a384</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_production_hour_events",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>2</count>\n  <hash>67220563980203b53fc720d97db320bd</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_production_plans",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>4</count>\n  <hash>58f8b516afec48271426341f826ef284</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_production_reconciliation_runs",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>1</count>\n  <hash>cb768a671293b8c26abff09759df6621</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_production_status_events",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>0</count>\n  <hash>d41d8cd98f00b204e9800998ecf8427e</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_regional_holiday_settings",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>0</count>\n  <hash>d41d8cd98f00b204e9800998ecf8427e</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_sales_roster_location_aliases",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>1</count>\n  <hash>095522b57715151e29b8562c3e68795f</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_settings",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>5</count>\n  <hash>79775826c2de6445184ebb014716168b</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_shop_time_rate_versions",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>1</count>\n  <hash>e46600b03c7af44c3fad0ba2676b39ff</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_special_day_staff",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>8</count>\n  <hash>9769ae18bc459875708f1539258db3d3</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_special_days",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>2</count>\n  <hash>868a42d1de33fc2af2693c74f6e98634</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_staff_away_events",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>50</count>\n  <hash>a6baf8cf5ec377ccede6336f54314458</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_staff_away_periods",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>39</count>\n  <hash>6756e590ff600f9822838d043a70a38a</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_staff_capacity_versions",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>27</count>\n  <hash>979f6d036b96ddfd7e41cd1d3b833105</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_staff_capacity_weekdays",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>189</count>\n  <hash>f45d54b9b707573853107f5b338ac802</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_user_permissions",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>50</count>\n  <hash>65536436af93859c990cac04d2d7c689</hash>\n</row>\n\n"
+    },
+    {
+      "table": "dg_user_profiles",
+      "snapshot": "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <count>5</count>\n  <hash>c56b045c11a29f82be4a24ea80b4659f</hash>\n</row>\n\n"
+    }
+  ],
+  "other_functions": "e82b0275583f6dc6ffaffb17b5f1ebbd"
+}

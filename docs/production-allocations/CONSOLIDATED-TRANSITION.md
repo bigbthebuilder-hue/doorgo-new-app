@@ -1,0 +1,31 @@
+# Consolidated production architecture — held candidate
+
+Source reviewed 2026-12-10 from recovered local `4a367f3`, recovery `bf49c3f` (published with identical tree as `0011a4e`), plus the final scoped integration changes recorded in Git. Production baseline remains `9609f68`. This document supersedes its earlier pending-decision checkpoint; product and transition decisions are settled. No hosted migration, deployment or customer correction is authorized by this record.
+
+## Implemented target and ownership
+
+Calculated hours + signed adjustment = effective total. The shared [Shop Time calculator](../../lib/jobs/door-line-contract.ts) retains quarter-hour rounding. Users enter desired totals; the signed adjustment survives specification/quantity recalculation. Entering the calculated total clears it. [M/Hr](../../components/calendar/ManualHoursIndicator.tsx) exposes calculated, adjustment and total values in Job and allocation contexts.
+
+`dg_native_jobs` owns `production_calculated_hours`, `production_adjustment`, `production_rate_revision` and effective `shop_hours`. `dg_production_plans` owns revision/started state. Identifiable `dg_production_bookings` rows own dated workload and completion. The locally prepared [consolidated migration](../../supabase/migrations/20261210030000_consolidated_production_hours.sql) follows the completed-resurrection guard and managed-allocation migrations. Immutable hour/allocation events retain changes. New tables have RLS and no direct client mutation authority; authenticated RPCs retain business/profile and module authorization.
+
+## Atomic runtime integration
+
+[JobHeaderForm](../../components/jobs/JobHeaderForm.tsx) calculates the proposal from the exact submitted lines, including immediate quantity changes. [Job actions](../../lib/jobs/job-intake-actions.ts) recalculate through the same published rates, reject a stale reviewed revision even when rounding leaves hours unchanged, and preserve the signed adjustment. The SQL writer checks the rate revision again at the write boundary. New Job and legacy-transfer creation persist calculation metadata atomically; repeated create does not reinitialize a saved model.
+
+[Production hour review](../../lib/production-bookings/hour-review-actions.ts), [shared proposals](../../lib/production-bookings/production-hours.ts) and [confirmation](../../components/calendar/ProductionHoursConfirmation.tsx) show total/completed/outstanding changes and affected-date capacity. The latest outstanding allocation is the default; explicit alternatives and multi-item reductions are supported. Completed rows remain immutable. Increasing an entirely completed plan requires a new dated outstanding item; closed dates require acknowledgement. Capacity is advisory and an unavailable preview is reported. Stale Job/plan/booking snapshots reject atomically. Existing labels, per-copy IDs, prices, Sales Order identity, delivery/pickup and unrelated jobs remain under the retained writers.
+
+[Calendar/Planning allocation actions](../../lib/production-bookings/allocation-actions.ts) use the same atomic hour operation. First hour editing adopts legacy calculation metadata from saved specifications and shared rates without discarding the saved total. Server-derived adoption metadata is excluded from allocation command retry identity; actor, job, operation, user inputs and reviewed revisions remain bound. Same-command retry returns the original result; changed user inputs conflict. Established plans enforce completed + outstanding = effective total at transaction end. There is no live discrepancy pool.
+
+## Settled transition and retirement
+
+At migration time, existing unmanaged past-dated production retains historical assumed-complete treatment through `legacy_assumed_completed`, using the Vancouver date. Original dates, hours and `completed_at` are preserved. Reopening explicitly clears the classification. New overdue unfinished allocations stay outstanding and visible in Needs Attention rather than becoming complete merely because the date passed. Unknown legacy calculation metadata stays unknown until a reliable explicit edit; no bulk estimate recalculation or actual Crown Isle correction occurs.
+
+Actual Carry/checkpoint amounts no longer contribute to workload, capacity or carry warnings. Checkpoint entry and aggregate carry-forward routes redirect; their navigation/account/administration controls are retired and checkpoint mutation RPC grants are revoked by the candidate migration. Historical rows and old definitions remain for audit/rollback. Existing paired Production/checkpoint permission grants remain an internal compatibility representation: editing Production maintains the pair and effective access is preserved; no user permission data is rewritten. Outstanding carry-forward uses individual allocation movement and preserves identity, origin, siblings, started state and Undo.
+
+Synthetic Crown Isle recovery remains an administrator-only reviewed operation requiring exact snapshots and a verified shared estimate, retaining canonical date/order and retiring the experimental row with audit. Real records are excluded from development tests and require separate correction authorization.
+
+## Verification and remaining gate
+
+See [candidate verification and hosted acceptance](../releases/consolidated-production-candidate.md). Local synthetic SQL covers signed Job/Calendar changes, confirmation, balanced rollback, saved metadata/create retry, stale rates, changed-command rejection, allocation retry, completed history, quotations and additional scheduling. Existing allocation, permission, DG02/price and synthetic recovery checks remain reused in the same local runner. Pure calculator/proposal/accounting, repository adapter and permission/navigation tests cover the runtime boundary. Browser test bundles compile, but Chromium cannot launch in this environment; interactive acceptance is still required.
+
+Deployment remains disabled in `vercel.json`. Prepared rollback restores predecessor definitions/grants only before consolidated model/event use and refuses afterward; retain compatible schema for any application rollback after use. Local files do not certify hosted definitions or lock concurrency.

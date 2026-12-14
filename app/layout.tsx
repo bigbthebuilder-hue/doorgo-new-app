@@ -3,6 +3,7 @@ const testEnvironment = serverEnvironment() === 'test';
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./interface-standard.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -40,7 +41,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{testEnvironment && <div className="doorgo-test-banner" role="status">TEST ENVIRONMENT · Synthetic data only · External sending disabled</div>}{children}</body>
+      <body className="min-h-full flex flex-col">{testEnvironment && <div className="doorgo-test-banner" role="status">TEST ENVIRONMENT · v1.1.3 · Synthetic data only · External sending disabled</div>}{children}</body>
     </html>
   );
 }

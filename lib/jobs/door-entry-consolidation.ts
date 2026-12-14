@@ -53,7 +53,7 @@ export function changeDoorCopy(line: DoorLineInput, action: 'add' | 'remove' | '
   const next = { ...line, qty: qty - 1, doorId: null, individualDoorIds: [...active, ...retained, removed] };
   if (action === 'remove') return { line: next, separated: null };
   if (!newLineId || newLineId === line.lineId) throw new Error('A separated door requires a new line identity.');
-  const separated = { ...structuredClone(line), lineId: newLineId, qty: 1, doorId: removed || null,
+  const separated = { ...structuredClone(line), lineId: newLineId, sellingPriceExpected: null, qty: 1, doorId: removed || null,
     individualDoorIds: [], intakeChange: undefined, glassOverride: null, glassCalcStatus: line.glassCalcStatus === 'Manual Override' ? 'Warning' : line.glassCalcStatus };
   return { line: next, separated };
 }

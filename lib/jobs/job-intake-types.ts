@@ -109,6 +109,8 @@ export type NativeDoorLine = {
   individualDoorIds?: string[];
   productCode?: string | null;
   doorSlabSku?: string | null;
+  sellingPriceExpected?: string | null; // Server-returned CAS baseline; not an editable field.
+  sellingPrice?: string | null; // Optional per-unit dollars, canonical decimal text.
   qty: number;
   roWidth: string | null;
   roHeight: string | null;
@@ -163,6 +165,9 @@ export type NativeJobHeader = {
   hingeColor: string | null;
   shopHours: number | null;
   shopHoursSource: string | null;
+  productionCalculatedHours?: number | null;
+  productionRateRevision?: number | null;
+  productionAdjustment?: number | null;
   poNumbers: string[];
   fulfillmentPlan: string | null;
   deliveryDate: string | null;
@@ -219,6 +224,10 @@ export type JobHeaderFields = Pick<NativeJobHeader,
 
 export type JobHeaderInput = Partial<Record<keyof JobHeaderFields, unknown>> & {
   lifecycleStage?: unknown;
+  productionAdjustment?: number | null;
+  productionCalculatedHours?: number | null;
+  productionRateRevision?: number | null;
+  productionModel?: {calculated:number;rateRevision?:number;planRevision?:number;confirmed?:boolean;changes?:{id:string;updatedAt:string;hours:number;date?:string;closedAcknowledged?:boolean}[]};
 };
 
 export type CreateJobHeaderCommand = {

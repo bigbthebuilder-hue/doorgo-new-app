@@ -1,11 +1,8 @@
+import {readProductionJobMetadata} from '@/lib/production-bookings/job-metadata-read';
 import { createTrustedReadOnlySupabaseClient } from '@/lib/supabase/trusted-read-server';
 import { enrichCalendarLinkedFulfillmentNotes } from '@/lib/calendar/linked-fulfillment-notes';
 import { createJobIntakeRepository } from '@/lib/jobs/job-intake-repository';
-import {
-  loadConfirmedCheckpointsInRange,
-  loadLatestConfirmedCheckpointOnOrBefore,
-} from '@/lib/production-flow/checkpoint-queries';
-import { selectCheckpointAwareCalculationStart } from '@/lib/production-flow/checkpoint-window';
+import {getCurrentDateInTimeZone} from './date-utils';
 import { loadDailyCapacityReadOnly } from './capacity-queries';
 import { normalizeProductionBoard } from './normalize';
 import type { DoorGoJobRow, ProductionBookingRow, ProductionBoardViewModel } from './types';
@@ -27,20 +24,12 @@ export async function loadProductionBoardReadOnly(params: {
   includeCapacityExceptions?:boolean;
 }): Promise<ProductionBoardViewModel> {
   const supabase = createTrustedReadOnlySupabaseClient();
-  const checkpointAnchor =
-    await loadLatestConfirmedCheckpointOnOrBefore(params.boardStart);
-  const calculationStart = selectCheckpointAwareCalculationStart({
-    boardStart: params.boardStart,
-    checkpointAnchorDate: checkpointAnchor?.productionDate ?? null,
-  });
-
-  // TODO: Use a persisted carry checkpoint or settings baseline to bound historical reads.
-
+  const calculationStart=params.boardStart;
   const [bookingResult, needsAttentionResult, calendarItemsResult, staffAwayPayload, capacityExceptionPayload, capacityRows, checkpoints] = await Promise.all([
     supabase
       .from('dg_production_bookings')
       .select(`
-        booking_id,
+        booking_id,linked_internal_job_id,
         job_id,
         calendar_id,
         calendar_event_id,
@@ -58,7 +47,7 @@ export async function loadProductionBoardReadOnly(params: {
         source,
         source_system,
         locked,
-        completed_at,
+        legacy_assumed_completed,completed_at,
         cancelled_at,
         deleted_at,
         created_at,
@@ -78,12 +67,13 @@ export async function loadProductionBoardReadOnly(params: {
     supabase
       .from('dg_production_bookings')
       .select(`
-        booking_id, job_id, calendar_id, calendar_event_id, title, production_date,
-        day_order, shop_hours, salesperson, status, schedule_status, booking_kind,
+        booking_id,linked_internal_job_id, job_id, calendar_id, calendar_event_id, title, production_date,
+        linked_internal_job_id,day_order, shop_hours, salesperson, status, schedule_status, booking_kind,
         board_visible, all_day, calendar_sync_state, source, source_system, locked,
-        completed_at, cancelled_at, deleted_at, created_at, updated_at, mirrored_at
+        legacy_assumed_completed,completed_at, cancelled_at, deleted_at, created_at, updated_at, mirrored_at
       `)
-      .is('production_date', null)
+      .or(`production_date.is.null,production_date.lt.${params.today??getCurrentDateInTimeZone('America/Vancouver')}`)
+      .is('completed_at',null).eq('legacy_assumed_completed',false)
       .is('deleted_at', null)
       .is('cancelled_at', null)
       .eq('status', 'active')
@@ -101,10 +91,7 @@ export async function loadProductionBoardReadOnly(params: {
       startDate: calculationStart,
       endDateExclusive: params.boardEndExclusive,
     }),
-    loadConfirmedCheckpointsInRange({
-      startDate: calculationStart,
-      endDateExclusive: params.boardEndExclusive,
-    }),
+    Promise.resolve([]),
   ]);
 
   if (bookingResult.error) {
@@ -117,10 +104,10 @@ export async function loadProductionBoardReadOnly(params: {
   }
   if(calendarItemsResult.error) throw new Error(`Failed to load Calendar items: ${calendarItemsResult.error.message}`);
 
-  const bookingRows = [
+  const bookingRows = Array.from(new Map([
     ...((bookingResult.data ?? []) as ProductionBookingRow[]),
     ...((needsAttentionResult.data ?? []) as ProductionBookingRow[]),
-  ];
+  ].map(row=>[row.booking_id,row])).values());
   const jobIds = Array.from(
     new Set(bookingRows.map((row) => row.job_id).filter(Boolean)),
   ) as string[];
@@ -159,6 +146,25 @@ export async function loadProductionBoardReadOnly(params: {
     });
   }
 
+  const allocationJobIds=[...new Set(bookingRows.map(row=>row.linked_internal_job_id).filter((v):v is string=>Boolean(v)))];
+  for(let offset=0;offset<allocationJobIds.length;offset+=100){
+    const ids=allocationJobIds.slice(offset,offset+100);
+    const [plans,jobs,allocations]=await Promise.all([
+      supabase.from('dg_production_plans').select('job_id,revision,total_hours,started_at').in('job_id',ids),
+      readProductionJobMetadata(supabase,ids),
+      supabase.from('dg_production_bookings').select('linked_internal_job_id,shop_hours,completed_at,legacy_assumed_completed').in('linked_internal_job_id',ids).is('deleted_at',null).is('cancelled_at',null).eq('booking_kind','production').eq('status','active').eq('schedule_status','confirmed').or('board_visible.is.null,board_visible.eq.true'),
+    ]);
+    if(plans.error||allocations.error)throw new Error('Production allocation metadata could not be loaded.');
+    for(const row of bookingRows.filter(row=>ids.includes(row.linked_internal_job_id??''))){
+      const job=jobs.find(j=>j.internal_job_id===row.linked_internal_job_id);if(!job)continue;
+      const plan=(plans.data??[]).find(p=>p.job_id===row.linked_internal_job_id);
+      const siblings=(allocations.data??[]).filter(b=>b.linked_internal_job_id===row.linked_internal_job_id);
+      const completedHours=Math.round(siblings.filter(b=>b.completed_at||b.legacy_assumed_completed).reduce((n,b)=>n+Number(b.shop_hours??0),0)*100)/100;
+      const outstandingHours=Math.round(siblings.filter(b=>!b.completed_at&&!b.legacy_assumed_completed).reduce((n,b)=>n+Number(b.shop_hours??0),0)*100)/100;
+      const totalHours=Number(job.shop_hours??0);
+      row.allocation={calculatedHours:job.production_calculated_hours===null?null:Number(job.production_calculated_hours),manualAdjustment:job.production_adjustment===null?null:Number(job.production_adjustment),managed:Boolean(plan),allocationCount:siblings.length,planRevision:Number(plan?.revision??0),jobRevision:Number(job.revision),totalHours,completedHours,outstandingHours,differenceHours:Math.round((totalHours-completedHours-outstandingHours)*100)/100,startedAt:plan?.started_at??null};
+    }
+  }
   const productionBoard=normalizeProductionBoard(bookingRows, jobRows, capacityRows, {
     startDate: params.boardStart,
     endDateExclusive: params.boardEndExclusive,

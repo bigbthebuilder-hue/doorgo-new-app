@@ -7,6 +7,7 @@ import type {
 import type { ProductionBoardCard } from '../production-board/types';
 
 export type ProductionScheduleCompletionAttempt = {
+  allocation?:import('../production-bookings/production-booking-completion-contract').ManagedCompletionVersion;
   action: 'complete' | 'reopen';
   commandId: string;
   bookingId: string;
@@ -65,6 +66,7 @@ export function createProductionScheduleCompletionAttempt(
   commandId: string,
 ): ProductionScheduleCompletionAttempt {
   return {
+    ...(card.allocation?.managed&&card.internalJobId&&card.updatedAt?{allocation:{jobId:card.internalJobId,expectedRevision:card.allocation.planRevision,jobRevision:card.allocation.jobRevision,updatedAt:card.updatedAt}}:{}),
     action: card.completedAt === null ? 'complete' : 'reopen',
     commandId,
     bookingId: card.bookingId,
@@ -118,6 +120,7 @@ export function getProductionScheduleCompletionMaterialKey(
   attempt: ProductionScheduleCompletionAttempt,
 ): string {
   return JSON.stringify([
+    ...(attempt.allocation?[attempt.allocation]:[]),
     attempt.action,
     attempt.bookingId,
     attempt.productionDate,
@@ -143,6 +146,7 @@ export function buildCompleteProductionScheduleRequest(
 ): CompleteProductionBookingRequest | null {
   if (attempt.action !== 'complete') return null;
   return {
+    ...(attempt.allocation?{allocation:attempt.allocation}:{}),
     commandId: attempt.commandId,
     bookingId: attempt.bookingId,
     expectedProductionDate: attempt.productionDate,
@@ -158,6 +162,7 @@ export function buildReopenProductionScheduleRequest(
     return null;
   }
   return {
+    ...(attempt.allocation?{allocation:attempt.allocation}:{}),
     commandId: attempt.commandId,
     bookingId: attempt.bookingId,
     expectedProductionDate: attempt.productionDate,

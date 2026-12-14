@@ -1,0 +1,258 @@
+[
+  {
+    "screen": "calendar",
+    "client": 1365,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 1365,
+    "width": 1365
+  },
+  {
+    "screen": "allocation",
+    "client": 1365,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 1365,
+    "width": 1365
+  },
+  {
+    "screen": "job",
+    "client": 1365,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 1365,
+    "width": 1365
+  },
+  {
+    "screen": "jobs",
+    "client": 1365,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 1365,
+    "width": 1365
+  },
+  {
+    "screen": "glass",
+    "client": 1365,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 1365,
+    "width": 1365
+  },
+  {
+    "screen": "admin",
+    "client": 1365,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 1365,
+    "width": 1365
+  },
+  {
+    "screen": "capacity",
+    "client": 1365,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 1365,
+    "width": 1365
+  },
+  {
+    "screen": "labels",
+    "client": 1365,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 1365,
+    "width": 1365
+  },
+  {
+    "screen": "calendar",
+    "client": 768,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 768,
+    "width": 768
+  },
+  {
+    "screen": "allocation",
+    "client": 768,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 768,
+    "width": 768
+  },
+  {
+    "screen": "job",
+    "client": 768,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 768,
+    "width": 768
+  },
+  {
+    "screen": "jobs",
+    "client": 768,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 768,
+    "width": 768
+  },
+  {
+    "screen": "glass",
+    "client": 768,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 768,
+    "width": 768
+  },
+  {
+    "screen": "admin",
+    "client": 768,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 768,
+    "width": 768
+  },
+  {
+    "screen": "capacity",
+    "client": 768,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 768,
+    "width": 768
+  },
+  {
+    "screen": "labels",
+    "client": 768,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 768,
+    "width": 768
+  },
+  {
+    "screen": "calendar",
+    "client": 390,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 390,
+    "width": 390
+  },
+  {
+    "screen": "allocation",
+    "client": 390,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 390,
+    "width": 390
+  },
+  {
+    "screen": "job",
+    "client": 375,
+    "height": 600,
+    "pageHeight": 877,
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "screen": "jobs",
+    "client": 375,
+    "height": 600,
+    "pageHeight": 1883,
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "screen": "glass",
+    "client": 375,
+    "height": 600,
+    "pageHeight": 1377,
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "screen": "admin",
+    "client": 375,
+    "height": 600,
+    "pageHeight": 1866,
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "screen": "capacity",
+    "client": 390,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 390,
+    "width": 390
+  },
+  {
+    "screen": "labels",
+    "client": 390,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 390,
+    "width": 390
+  },
+  {
+    "screen": "calendar",
+    "client": 320,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 320,
+    "width": 320
+  },
+  {
+    "screen": "allocation",
+    "client": 320,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 320,
+    "width": 320
+  },
+  {
+    "screen": "job",
+    "client": 305,
+    "height": 600,
+    "pageHeight": 928,
+    "scroll": 305,
+    "width": 320
+  },
+  {
+    "screen": "jobs",
+    "client": 305,
+    "height": 600,
+    "pageHeight": 1883,
+    "scroll": 305,
+    "width": 320
+  },
+  {
+    "screen": "glass",
+    "client": 305,
+    "height": 600,
+    "pageHeight": 1393,
+    "scroll": 305,
+    "width": 320
+  },
+  {
+    "screen": "admin",
+    "client": 305,
+    "height": 600,
+    "pageHeight": 1886,
+    "scroll": 305,
+    "width": 320
+  },
+  {
+    "screen": "capacity",
+    "client": 305,
+    "height": 600,
+    "pageHeight": 688,
+    "scroll": 305,
+    "width": 320
+  },
+  {
+    "screen": "labels",
+    "client": 320,
+    "height": 600,
+    "pageHeight": 600,
+    "scroll": 320,
+    "width": 320
+  }
+]

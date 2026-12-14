@@ -1,22 +1,67 @@
 # DoorGo release register
 
+- 2026-12-10 — DG-02 Sales Order renumbering RELEASED independently from c25fa90 as 944f1b4. Reviewed migration applied to Commercial Apps with unchanged existing rows, permissions and selling-price protection. Ready / Production / Current verified; read-only smoke checks passed. Owner accepted independent browser-session stale-revision protection; exact simultaneous lock contention remains unverified. Existing Test deployment and actual Vectis/Crown Isle records preserved. [Production evidence and retained rollback](dg02-production.md).
+
+- 2026-12-08 — DG-02 guarded header Sales Order renumbering prepared on independent production-based branch. Synthetic local database/adapter checks, TypeScript and production build passed; hosted migration, Preview acceptance and production release remain pending. [Implementation record](dg02-sales-order-renumbering.md).
+
 This register links release-specific evidence; source and deployment records establish actual hosted state.
 
 | Release | Application baseline / source | Status / evidence |
 | --- | --- | --- |
 | Approved visual refinement | fb9db8b; documentation fb9813a | [Production verification](../visual-refinement/release-acceptance/STATUS.md) |
 | MC-01 dedicated phone Calendar | fb9813a → 4d67262 (PR #10) | Deployed; runtime Ready / Production / Current verified. Physical phone/live-edit acceptance pending. [Release record](mc01-mobile-calendar.md) |
-| Mobile door entry and line consolidation | abd9ed1; development branch `feature/mobile-door-entry-consolidation` | Local implementation/testing; preview blocked on isolated backend; no production authorization. [Decisions](mobile-door-entry-consolidation.md), [atomic save proposal](atomic-native-job-save.md) |
 
 Earlier release evidence remains in the existing release documents; this register does not retroactively certify unverified historical deployments.
 
-- 2026-11-30 — Isolated DoorGo Test preparation reconstructed from 720423e; [recovery/setup](../development-environment-recovery.md). Development branch only, automatic deployment held; no Production release or hosted database change. Vercel access and authenticated/device acceptance remain pending.
-- Isolated Test continuation — Windows Vercel handoff prepared; current workspace CLI authentication stopped. Initial commands are read-only; hosted setup/configuration/Preview remain gated. See [handoff](../DoorGo_Windows_Vercel_Handoff.md). Application baseline e0a250d preserved; no production release.
+- 2026-12-07 — Optional selling price RELEASED independently from `d5b32a9` as `8c000d9`; verified Ready / Production / Current. Tested database protection installed in Commercial Apps; read-only production smoke checks passed and DoorGo Test preserved. Local/hosted/visual/physical acceptance confirmed by owner. [Production release record](optional-selling-price-production.md). Database protection is permanent across application rollback.
 
-- 2026-12-01 — Personal-only DoorGo Test schema baseline applied and verified; 41 RLS tables/139 routines. Auth/fixtures/atomic extension and Preview remain pending. No Production or Vercel changes. [State](hosted-test-setup-state.json).
+- 2026-12-10 — DG-04/05 Shop Time independent candidate from eb151dc: configurable 8-foot allowance and verified reuse of existing slab-only/MTM rates. Local checks passed; protected hosted acceptance only; no production release. [Scope and evidence](dg04-dg05-shop-time.md).
 
-- 2026-12-01 — Personal Test fixtures and atomic extension installed; hosted SQL verification passed. Owner JWT login, Vercel branch configuration/Preview and simultaneous-browser/device acceptance remain pending. [Verification](hosted-test-backend-verification.json). No Production changes.
+- 2026-12-10 — DG-04/05 RELEASED independently from eb151dc as 4258f21. Reviewed compatible extension installed in Commercial Apps; all prior rates/records/security and Test environment preserved. New height default 5 minutes verified read-only. Ready / Production / Current and smoke checks passed. [Production evidence and rollback](dg04-dg05-production.md).
 
-- 2026-12-01: [Automatic consolidation after edits](edit-consolidation.md): scoped app correction, targeted regression results and owner-local Preview deployment gate; Production unchanged.
+- 2026-12-10 — DG-01/DG-03 local foundation from 9609f68: tested accounting and candidate completed-Save guard; implementation incomplete pending estimate-reconciliation and Actual Carry decisions. No hosted changes or release. [Checkpoint scope](../production-allocations/IMPLEMENTATION.md).
 
-- 2026-12-01: [Unsaved indicator and final Save consolidation](final-job-save.md): explicit Save/Save & Exit merge, atomic inline label batch, targeted test/deployment gate; Test only.
+- 2026-12-10 — DG-01/DG-03 integrated local candidate continued from 6f78093. Synthetic allocation/carry/recovery and build checks passed; browser/hosted concurrency pending. Deployment hold retained. [Package and limitations](../production-allocations/IMPLEMENTATION.md).
+
+- 2026-12-10 — Consolidated production follow-up: pure signed-adjustment proposals and completion-fixture correction; read-only checkpoint/permission/legacy data review. Legacy implicit-completion transition decision pending. No runtime integration, hosted writes or release. [Transition gate](../production-allocations/CONSOLIDATED-TRANSITION.md).
+
+- 2026-12-10 — Consolidated production architecture candidate completed locally from recovered `4a367f3` and preserved `bf49c3f`/remote `0011a4e`. Signed hour model, atomic allocation integration, Shop Time revision protection, retry handling and checkpoint retirement are implemented. Deployment hold remains; browser/hosted acceptance is pending. [Final verification and acceptance gate](consolidated-production-candidate.md). This supersedes the pending decisions/integration statements in earlier entries.
+
+- 2026-12-11 — DG-01/DG-03 isolated hosted acceptance authorized but BLOCKED before migrations/deployment. Production remains `9609f68`; candidate `c958454`; established Test remains `00683d8`. No isolated database exists; Supabase branch provisioning requires Pro or above and returned only default-main registration metadata. Owner direction on an isolated project/eligible branching is required. [Detailed blocker report](dg01-dg03-hosted-acceptance-blocker.md). Production release hold remains.
+
+
+## v1.1.0 hosted-isolation continuation — 2026-12-11
+
+[Read-only hosted preflight and access prerequisite](2026-12-11-v110-hosted-isolation.md). Candidate runtime remains c958454; original checkpoint c06af27 preserved. Exact schema-isolation reproduction patch recovered. No hosted write or new application deployment. Production v1.0.0 remains 2715d5b. Continue after dashboard API-settings access is established; retained-schema fallback and hosted acceptance remain unverified.
+
+
+### v1.1.0 resumed isolation
+
+Personal Apps isolated predecessor/prerequisites and synthetic fixtures installed; public data/metadata fingerprints unchanged. Candidate migrations not applied. Schema USAGE blocked by automatic approval review pending explicit authenticated/service_role grant approval. No new Preview. [Detailed evidence](2026-12-11-v110-hosted-isolation.md).
+
+
+### v1.1.0 isolated hosted candidate — owner-identity gate
+
+Schema USAGE approved/applied; isolated candidate migrations, hosted SQL suites, final synthetic recovery and real lock-timeout/atomic retry checks passed. Protected candidate alpha.1 and fallback READY on independent branches. Authenticated browser/fallback rehearsal awaits explicitly approved existing Test administrator authorization; automatic review rejected that real-identity change. [Evidence and exact remaining gates](2026-12-11-v110-hosted-isolation.md). Production/stable Test/VER-01 preserved.
+
+
+### v1.1.0 alpha.2 — practical acceptance ready
+
+Owner acceptance-only identity approved/applied. Authenticated candidate/fallback browser save rehearsal and synthetic saved PDF/label previews passed. Bounded metadata RPC retains native-table ACLs. Missing sales-roster predecessor prerequisite repaired only in acceptance and generator corrected. Public43 table fingerprints unchanged. Physical phone/PWA/printing and owner practical acceptance remain. Production hold continues. [Current evidence](2026-12-11-v110-hosted-isolation.md).
+## VER-01 v1.0.0 — authorized independent production release
+Resumed from f2e126d; owner confirms desktop, physical phone/menu and installed Preview PWA acceptance. Production baseline verified READY at 9609f68 / dpl_B7BdA8wZRM16tWLktg8q7VUWadtg. Release contains only version label/CSS/constant, focused component cases and documentation. Preview configuration, guards and schema experiments excluded. No migrations or customer writes. DG-01/DG-03 remain held. Final deployment evidence follows in the release record.
+
+
+### v1.1.0 Production — December11,2026
+Owner practical acceptance and final UI corrections released. Runtime1c7b77f, READY Production dpl_EdSwEpaN248m5xb9C1ETJZg4m6nn. Five scoped migrations succeeded; all43 existing table fingerprints preserved. Read-only authenticated smoke passed. Stable Test/VER-01 retained, actual Crown correction held, physical printing outstanding. [Release evidence](2026-12-11-v110-final-corrections.md).
+
+
+### v1.1.1 capacity accounting correction — December 12, 2026
+
+Application-only correction restores completed production to assigned-date capacity consumption in the shared normalizer and destination preview. No database change, historical recalculation or customer write. [Targeted verification and release evidence](2026-12-12-v111-capacity-accounting.md).
+
+- [v1.1.2 allocation reversibility candidate](2026-12-12-v112-allocation-reversibility.md) — Combine, Started reversal and linked deletion protection; owner accepted064e6f1 and authorized controlled Production release. See the record for observed hosted status.
+
+### v1.1.2 — Production release verified December12, 2026
+
+Owner-accepted064e6f1 released as runtime0c6c443, v1.1.2, READY/Production/Current deployment dpl_47ppbmnR12xPTXE1HXy1bnyibKia. Exactly one approved RPC-only migration; all47 DoorGo table fingerprints preserved. Authenticated read-only production smoke passed; stable Test unchanged. Physical phone usability remains post-release acceptance. [Release register](2026-12-12-v112-allocation-reversibility.md#production-released-and-verified) · [planning ledger](../planning/PRODUCT-DECISION-LEDGER.md).

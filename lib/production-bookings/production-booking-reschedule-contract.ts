@@ -138,6 +138,7 @@ const DATABASE_CODES = new Set<ProductionBookingRescheduleErrorCode>([
 export function mapProductionBookingRescheduleError(error: unknown): ProductionBookingRescheduleResult {
   const message = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string'
     ? error.message.trim() : '';
+  if(message==='production_allocations.managed_plan')return{ok:false,code:'ineligible_booking',message:'This item has production allocations. Use its Calendar allocation actions; do not count these hours again in Actual Carry.'};
   const prefix = 'production_booking_reschedule.';
   const code = message.startsWith(prefix) ? message.slice(prefix.length) as ProductionBookingRescheduleErrorCode : null;
   return productionBookingRescheduleFailure(code && DATABASE_CODES.has(code) ? code : 'unavailable');

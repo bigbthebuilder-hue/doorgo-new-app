@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {defaultDoorLine} from './door-line-contract';
+import {doorLineIssues,doorFieldLabel} from './door-line-validation-presentation';
+const lines=[{...defaultDoorLine('Exterior'),lineId:'a',lineIndex:1},{...defaultDoorLine('Interior'),lineId:'b',lineIndex:7,doorId:'Office',width:'bad',height:'bad',qty:0}];
+const before=JSON.stringify(lines);const issues=doorLineIssues(lines);
+assert.equal(issues.length,1);assert.equal(issues[0].lineId,'b');assert.equal(issues[0].label,'Line 7 · Office');
+for(const field of ['width','height','qty'])assert.ok(issues[0].fields[field]);
+assert.equal(JSON.stringify(lines),before,'validation leaves unsaved aggregate untouched');
+assert.deepEqual(doorLineIssues([{...defaultDoorLine(),qty:2}]),[]);
+assert.equal(doorFieldLabel('hand'),'Swing');
+assert.deepEqual(doorLineIssues(lines,{'lines.1.lineId':'Invalid identity','customer':'Required'})[0].fields,{lineId:'Invalid identity'});
+console.log('PASS precise line/field diagnostics, server-path mapping and edit preservation.');

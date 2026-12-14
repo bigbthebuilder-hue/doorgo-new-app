@@ -148,11 +148,11 @@ assert.doesNotMatch(standaloneGlass, /Send unavailable/, 'Glass Calculator must 
 assert.match(standaloneGlass, /isFrameGlassConfiguration\(line\.config\)[\s\S]*sidelightSpecifications[\s\S]*Not applicable/, 'Glass Calculator print must use the selected T-bar for applicable frame-glass configurations');
 assert.match(archiveControl, /app-overlay-workspace/, 'Normal archive overlay must preserve shell geometry');
 assert.doesNotMatch(schedulePage, /href="\/(?:production-board|account)"/, 'Production context must not duplicate permanent rail navigation');
-assert.match(schedulePage, /href="\/production-recovery"[^>]*>Past Schedule/, 'Past Schedule must remain available as an Edit Schedule utility');
-assert.match(schedulePage, /href="\/production-checkpoints"[^>]*>Carry Checkpoint/, 'Carry Checkpoint must remain permission-aware and available as an Edit Schedule utility');
+assert.doesNotMatch(schedulePage, /href="\/production-recovery"/, 'Retired carry recovery must not appear as a schedule utility');
+assert.doesNotMatch(schedulePage, /href="\/production-checkpoints"/, 'Retired checkpoint entry must not appear as a schedule utility');
 assert.match(productionDay, /day\.cards\.slice\(0, visibleCardLimit\)/, 'Busy Production days must use an explicit visible-card limit');
 assert.match(productionDay, /aria-expanded=\{expanded\}/, 'Busy-day overflow must expose accessible expansion state');
-assert.match(productionDay, /Carry checkpoint recorded/, 'Production Board must retain compact checkpoint evidence');
+assert.doesNotMatch(productionDay, /Carry checkpoint recorded/, 'Retired aggregate checkpoint evidence must not describe current workload');
 assert.doesNotMatch(productionDay, /CheckpointMetric|formatCheckpointTime/, 'Production Board must not render checkpoint report mechanics');
 assert.match(home, /requireDoorGoProtectedAccess/);
 assert.ok(!home.includes('Choose a workspace.'));

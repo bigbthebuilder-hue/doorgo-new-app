@@ -23,3 +23,7 @@ assert.match(readFileSync('next.config.ts','utf8'),/connections\(process.env\)/)
 const result=spawnSync(process.execPath,['node_modules/next/dist/bin/next','build'],{env:{...process.env,...base,SUPABASE_URL:`https://${LIVE_REF}.supabase.co`},encoding:'utf8',timeout:45000});
 assert.notEqual(result.status,0);assert.match(result.stdout+result.stderr,/safeguard/);assert.doesNotMatch(result.stdout,/Creating an optimized|Compiled successfully/);
 console.log('PASS: deployment identity, missing/mixed settings, key roles/ref, request hosts, shared Auth/data/RPC restrictions, zero-transport denials, email gate, branch hold and actual early Next build denial.');
+
+// Preserve read-only directory visibility for the existing Test owner, without widening mutations.
+testRequest(origin+'/auth/v1/admin/users/5f64b154-3cbc-4e39-a2c1-140ec9e7388c','GET','',rpcs);
+assert.throws(()=>testRequest(origin+'/auth/v1/admin/users/5f64b154-3cbc-4e39-a2c1-140ec9e7388c','PUT','{\"password\":\"fixture\"}',rpcs));

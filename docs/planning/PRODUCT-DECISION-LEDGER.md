@@ -1,5 +1,17 @@
 # DoorGo — Planning and product decisions
 
+## v1.1.4 maintenance investigation — December 15, 2026
+
+Investigation only, against Production main `9ec1ef5` / runtime `003f51a` and Stable Test `159690a` / runtime `49cade4`, both existing deployments READY. [Complete investigation](v114-maintenance-investigation.md) contains actual read-only Blue Moon findings, source/effective-SQL evidence, uncertainties, proposed recovery, owner decisions and regression matrix. [Documentation checkpoint register](../releases/README.md#v114-maintenance-investigation--december-15-2026).
+
+Confirmed: linked Calendar production creation omits the modeled-hour payload required by the effective Job writer; its generic catch mislabels failures as permissions/fulfillment. Search options omit hours. Existing SO renumber conflict protection cannot distinguish a legitimate earlier standalone booking from another conflicting relationship. Combine is offered without positive source hours/another eligible receiver. Source identifies pending-state Job Actions removal, selected/dirty permission-label contrast, shared sizing layout contributors and sales guidance mixed into manufacturing output.
+
+Blue Moon DG-000045 / SO1738655 remains untouched, revision 8: calculated 1h, adjustment -1h, effective 0h, no Shop Date, explicitly linked unmanaged undated booking and no plan. December22 unscheduling and old standalone history remain audited. No committed-null hour transition was found. Exact prior positive Job-editor save failure and historical blank display remain unconfirmed; current permissions do not justify permission changes. Recovery requires separately approved desired hours/date and a tested model-aware transaction. No delete/recreate or bulk correction.
+
+M09 reference sequence reproduced: DD Fit to RO retains 14½-inch sidelights and cuts the inactive slab 1 5/16 inches when RO becomes107. Existing tests expressly preserve that authority. Owner-proposed glass-first precedence, fixed/custom panel constraints, equal-width rounding and optional inch-mark behavior remain decisions, **not approved requirements**. No arithmetic defect established and no formulas changed. M06 unified documents remains a proposed enhancement using existing generators and saved-revision authority.
+
+Recommendation only: prioritize M03/M07/M01 integrity package; independently approve M09 policy and keep M06 separate. M02/M08/M04/M05 can be bounded presentation corrections after authorization. M03 likely requires a narrow function/trigger migration; exact M07 migration scope depends on the chosen scheduling transaction. No implementation, migration, data correction, permission/auth change or deployment authorized/performed. Production/Stable Test, accepted layouts, allocation/capacity rules, acceptance/recovery checkpoints and unfinished catalogue investigation remain preserved. Physical printing/scanning remains outstanding. Stop at documentation preservation.
+
 ## v1.1.2 — December 12, 2026
 
 Owner accepted isolated checkpoint 064e6f17289bf0474b7044952eebedc3be327765 and explicitly authorized controlled Production release. This entry updates the v1.1.1 continuity recorded in R05-DG-Planning; older planning/source ledgers remain historical evidence.

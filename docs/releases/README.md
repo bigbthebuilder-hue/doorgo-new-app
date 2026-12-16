@@ -78,3 +78,12 @@ Only report, planning ledger and this register are changed. No application/runti
 ## v1.1.4 controlled maintenance development
 
 Owner authorized Packages A–D from investigation 5efd8ea. [Living development register](v114/DEVELOPMENT.md) records independently recoverable packages, verification, migrations and acceptance readiness. Production release and actual Blue Moon recovery remain held. No main/Stable Test replacement is authorized.
+
+## v1.1.4 maintenance production release — December 15, 2026
+
+- Production serves approved runtime `2bd1488c3d0cb51fa980de4a73d32aea86c97ecc` at `dpl_5jPYvTPHZnr3KVw57J4mops2ER28`, verified Ready, Production and current at the canonical alias. Prior runtime `003f51a6a77b78079f9bea5dd0438086bcf8c730` was verified before release. The exact approved source still displays `v1.1.4-rc.1`.
+- Applied the checked-in `20261216003905_v114_production_association.sql` once per environment. Supabase recorded `20261216064116` in Production and `20261216064334` in Stable Test under `v114_production_association`. Both functions were verified in each environment. Match the recorded migration name before any future replay.
+- Production read-only smoke returned HTTP 200 for login, Calendar, Jobs and the manifest. The deployment-scoped runtime error query returned no results. Authenticated Production workflow acceptance was not performed during these checks.
+- Stable Test branch `development/doorgo-test-environment` synchronized at `ea1d2efed4e05fd2884270a5539bd24c38725461` with its Test-only guards and the two new RPCs in its allowlist. Its existing alias resolves to Ready Preview `dpl_FGh5oqJ1XHgyA3Hba3rqsexBhHiw`. Authenticated Stable Test UI checks remain open.
+- Verified retained checkpoints `86bb3779f7e0b8e6b14a9dc3ac39445818de2f02` (acceptance) and `6c7aed9ca0564b5feec313150a6ffbad592114ee` (recovery). Recovery preserves the database, both functions and new records. The rehearsal covered reads and Work Order generation. Editing/resaving through recovery remains unverified.
+- No customer records or actual Blue Moon records were edited. Edge Work Order preview passed in acceptance. The ChatGPT in-app PDF pane issue remains recorded. Physical printing, label fit and barcode scanning are deferred to post-release acceptance.

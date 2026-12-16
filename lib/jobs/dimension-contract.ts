@@ -87,7 +87,7 @@ export function parseDimension(value: unknown): DimensionParseResult {
 
 /** Parses a shop-geometry input. The UI supplies the permanent inch suffix. */
 export function parseShopDimension(value: unknown): DimensionParseResult {
-  const source = String(value ?? '').trim();
+  const source = String(value ?? '').trim().replace(/[″“”]/g, '"').replace(/"$/, '').trim();
   if (!source) return { ok: false, code: 'required', message: `Enter a dimension. ${SHOP_DIMENSION_FORMAT_HELP}` };
   if (source.includes("'") || source.includes('"')) return { ok: false, code: 'malformed', message: `Enter only the numeric inches; the inch mark is provided. ${SHOP_DIMENSION_FORMAT_HELP}` };
   if (source.startsWith('-')) return { ok: false, code: 'nonpositive', message: `Dimensions must be greater than zero. ${SHOP_DIMENSION_FORMAT_HELP}` };

@@ -245,6 +245,7 @@ function geometrySnapshot(value: unknown): string {
 }
 
 export function calculateGlassGeometry(input: DoorLineInput): GlassGeometryResult {
+  if(input.dimensionReview)return blocked([issue('dimension_review_required',input.dimensionReview)]);
   const config = text(input.config);
   if (!isGlassConfiguration(config)) return { status: 'Unsupported', warnings: [], blockers: [issue('unsupported_configuration', 'Unsupported Configuration.')], incompleteDetails: [], workorderDetail: '', glassUnits: [], panelSidelights: [], glassCalc: null, vendorCopyText: '', override: null };
   const parsedComposition = parseGlassUnitConfiguration(config);

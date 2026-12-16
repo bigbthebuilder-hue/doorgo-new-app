@@ -143,6 +143,7 @@ export function defaultDoorLine(mode: DoorLineMode = 'Exterior'): DoorLineInput 
 }
 
 export function normalizeDoorLineInput(input: DoorLineInput): DoorLineValidation {
+  if(input.dimensionReview)return {ok:false,message:'Review the highlighted sizing condition.',fieldErrors:{roWidth:input.dimensionReview}};
   if (input.unitTBarControl) input = withUnitTBarControl(input);
   const mode = text(input.mode) as DoorLineMode | null;
   const submittedConfig = text(input.config);

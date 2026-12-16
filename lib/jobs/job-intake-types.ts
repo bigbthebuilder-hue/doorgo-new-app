@@ -149,7 +149,7 @@ export type NativeDoorLine = {
 
 export type DoorLineInput = Partial<Omit<NativeDoorLine,
   'createdAt' | 'updatedAt' | 'createdByUserId' | 'updatedByUserId'
->> & Record<string, unknown>;
+>> & Record<string, unknown> & {dimensionReview?:string|null};
 
 export type NativeJobHeader = {
   internalJobId: string;

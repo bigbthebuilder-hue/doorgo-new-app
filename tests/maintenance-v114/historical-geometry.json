@@ -1,0 +1,547 @@
+[
+  {
+    "name": "glass-fit",
+    "input": {
+      "mode": "Exterior",
+      "doorType": "",
+      "config": "SDDS",
+      "width": "3'0\"",
+      "height": "6'8\"",
+      "customSlab": "RO",
+      "customSlabWidth": "",
+      "customSlabHeight": "",
+      "hand": "LH",
+      "prep": "STD",
+      "prepSource": "automatic",
+      "jambWidth": "6-9/16\"",
+      "jambType": "Primed",
+      "sill": "STD",
+      "weatherstrip": "WHT",
+      "hingeType": "BB",
+      "notes": "",
+      "qty": 1,
+      "material": "fiberglass",
+      "doorThickness": "",
+      "ripJamb": "",
+      "roWidth": "107",
+      "roHeight": "83",
+      "glass": "",
+      "glassCalcStatus": "Ready",
+      "glassWorkorderDetail": "",
+      "glassWarnings": [],
+      "glassBlockers": [],
+      "glassOverride": null,
+      "glassUnits": [],
+      "glassCalc": null,
+      "vendorCopyText": "",
+      "sidelightType": "Glass",
+      "sidelightGlass": "CLEAR",
+      "transomGlass": "",
+      "sidelightMeasurementLeft": "",
+      "sidelightMeasurementRight": "",
+      "panelSidelightWidth": "",
+      "panelSidelights": [],
+      "sidelightSpecifications": [
+        {
+          "side": "left",
+          "index": 1,
+          "finishedWidth": "14.5",
+          "tBarSize": "2.25",
+          "glassTypeCode": "CLEAR",
+          "customGlassDescription": null,
+          "panelSizeMode": null,
+          "panelConstructionNotes": null
+        },
+        {
+          "side": "right",
+          "index": 1,
+          "finishedWidth": "14.5",
+          "tBarSize": "2.25",
+          "glassTypeCode": "CLEAR",
+          "customGlassDescription": null,
+          "panelSizeMode": null,
+          "panelConstructionNotes": null
+        }
+      ],
+      "transomTBarSize": null,
+      "transomGlassTypeCode": null,
+      "transomCustomGlassDescription": null,
+      "construction": "standard",
+      "doubleDoorAstragal": "standard-metal-ds347",
+      "doubleDoorSizing": null
+    },
+    "result": {
+      "status": "Warning",
+      "warnings": [
+        {
+          "code": "ro_taller_than_standard",
+          "message": "RO is taller than the standard full-height unit; verify jamb/extension requirements."
+        },
+        {
+          "code": "door_width_cut",
+          "message": "Cut inactive slab 1 5/16\" from ASTRAGAL EDGE ONLY. Active slab and inactive hinge edge remain unchanged."
+        }
+      ],
+      "blockers": [],
+      "incompleteDetails": [],
+      "workorderDetail": "Jamb legs: 81 1/4\"     Header/Sill: 105\"\nGLASS\nLeft sidelight 1: 14 1/2\" x 79 1/8\" Clear\nRight sidelight 1: 14 1/2\" x 79 1/8\" Clear\nWARNINGS\n- RO is taller than the standard full-height unit; verify jamb/extension requirements.\n- Cut inactive slab 1 5/16\" from ASTRAGAL EDGE ONLY. Active slab and inactive hinge edge remain unchanged.",
+      "glassUnits": [
+        {
+          "position": "Left sidelight 1",
+          "width": "14 1/2\"",
+          "height": "79 1/8\"",
+          "glassType": "Clear",
+          "termCode": "CLR_SB60_K4SG",
+          "qty": 1
+        },
+        {
+          "position": "Right sidelight 1",
+          "width": "14 1/2\"",
+          "height": "79 1/8\"",
+          "glassType": "Clear",
+          "termCode": "CLR_SB60_K4SG",
+          "qty": 1
+        }
+      ],
+      "panelSidelights": [],
+      "glassCalc": {
+        "config": "SDDS",
+        "swing": "inswing",
+        "roWidth": "107\"",
+        "roHeight": "83\"",
+        "activeLeafWidth": "35 3/4\"",
+        "inactiveLeafWidth": "34 7/16\"",
+        "widthCutDown": "1 5/16\"",
+        "slabWidth": "35 3/4\"",
+        "slabHeight": "79\"",
+        "slabLabel": "fiberglass 35 3/4\" x 79\"",
+        "headerWidth": "105\"",
+        "minimumRoWidth": "107\"",
+        "recommendedRoWidth": "107\"",
+        "jambLeg": "81 1/4\"",
+        "finalDoorHeight": "79\"",
+        "standardRoHeight": "81 3/4\"",
+        "cutDown": "0\"",
+        "sidelightWidth": "",
+        "sidelightHeight": "",
+        "panelWidth": "",
+        "panelHeight": "",
+        "transomWidth": "",
+        "transomHeight": "",
+        "divider": "2 1/4\"",
+        "sidelightType": "Glass",
+        "panelSidelights": [],
+        "resolvedSidelights": [
+          {
+            "side": "left",
+            "index": 1,
+            "sidelightType": "Glass",
+            "finishedWidth": "14 1/2\"",
+            "tBar": {
+              "resolvedSize": "2.25",
+              "automaticDefault": "2.25",
+              "nonStandard": false
+            },
+            "glassTypeCode": "CLEAR",
+            "effectiveGlassDescription": "Clear",
+            "panelSizeMode": null,
+            "panelConstructionNotes": null
+          },
+          {
+            "side": "right",
+            "index": 1,
+            "sidelightType": "Glass",
+            "finishedWidth": "14 1/2\"",
+            "tBar": {
+              "resolvedSize": "2.25",
+              "automaticDefault": "2.25",
+              "nonStandard": false
+            },
+            "glassTypeCode": "CLEAR",
+            "effectiveGlassDescription": "Clear",
+            "panelSizeMode": null,
+            "panelConstructionNotes": null
+          }
+        ],
+        "transomTBar": {
+          "resolvedSize": "2.25",
+          "automaticDefault": "2.25",
+          "nonStandard": false
+        },
+        "doubleDoorAstragal": "standard-metal-ds347"
+      },
+      "vendorCopyText": "Left sidelight 1:\n14 1/2\" x 79 1/8\" 4mcltmp/4mcltmp\nsb60 k4sg\n\nRight sidelight 1:\n14 1/2\" x 79 1/8\" 4mcltmp/4mcltmp\nsb60 k4sg",
+      "override": null
+    }
+  },
+  {
+    "name": "stock-panel-fit",
+    "input": {
+      "mode": "Exterior",
+      "doorType": "",
+      "config": "SDDS",
+      "width": "3'0\"",
+      "height": "6'8\"",
+      "customSlab": "RO",
+      "customSlabWidth": "",
+      "customSlabHeight": "",
+      "hand": "LH",
+      "prep": "STD",
+      "prepSource": "automatic",
+      "jambWidth": "6-9/16\"",
+      "jambType": "Primed",
+      "sill": "STD",
+      "weatherstrip": "WHT",
+      "hingeType": "BB",
+      "notes": "",
+      "qty": 1,
+      "material": "fiberglass",
+      "doorThickness": "",
+      "ripJamb": "",
+      "roWidth": "107",
+      "roHeight": "83",
+      "glass": "",
+      "glassCalcStatus": "Ready",
+      "glassWorkorderDetail": "",
+      "glassWarnings": [],
+      "glassBlockers": [],
+      "glassOverride": null,
+      "glassUnits": [],
+      "glassCalc": null,
+      "vendorCopyText": "",
+      "sidelightType": "Panel",
+      "sidelightGlass": "CLEAR",
+      "transomGlass": "",
+      "sidelightMeasurementLeft": "",
+      "sidelightMeasurementRight": "",
+      "panelSidelightWidth": "",
+      "panelSidelights": [],
+      "sidelightSpecifications": [
+        {
+          "side": "left",
+          "index": 1,
+          "finishedWidth": "13 3/4",
+          "tBarSize": "2.25",
+          "glassTypeCode": null,
+          "customGlassDescription": null,
+          "panelSizeMode": "standard",
+          "panelConstructionNotes": null
+        },
+        {
+          "side": "right",
+          "index": 1,
+          "finishedWidth": "13 3/4",
+          "tBarSize": "2.25",
+          "glassTypeCode": null,
+          "customGlassDescription": null,
+          "panelSizeMode": "standard",
+          "panelConstructionNotes": null
+        }
+      ],
+      "transomTBarSize": null,
+      "transomGlassTypeCode": null,
+      "transomCustomGlassDescription": null,
+      "construction": "standard",
+      "doubleDoorAstragal": "standard-metal-ds347",
+      "doubleDoorSizing": null
+    },
+    "result": {
+      "status": "Warning",
+      "warnings": [
+        {
+          "code": "ro_taller_than_standard",
+          "message": "RO is taller than the standard full-height unit; verify jamb/extension requirements."
+        }
+      ],
+      "blockers": [],
+      "incompleteDetails": [],
+      "workorderDetail": "Jamb legs: 81 1/4\"     Header/Sill: 104 13/16\"\nPANELS\nLeft sidelight 1: Fiberglass 13 3/4\" x 79 1/8\"\nRight sidelight 1: Fiberglass 13 3/4\" x 79 1/8\"\nWARNINGS\n- RO is taller than the standard full-height unit; verify jamb/extension requirements.",
+      "glassUnits": [],
+      "panelSidelights": [
+        {
+          "position": "Left sidelight 1",
+          "material": "Fiberglass",
+          "width": "13 3/4\"",
+          "height": "79 1/8\"",
+          "qty": 1,
+          "constructionNotes": null
+        },
+        {
+          "position": "Right sidelight 1",
+          "material": "Fiberglass",
+          "width": "13 3/4\"",
+          "height": "79 1/8\"",
+          "qty": 1,
+          "constructionNotes": null
+        }
+      ],
+      "glassCalc": {
+        "config": "SDDS",
+        "swing": "inswing",
+        "roWidth": "107\"",
+        "roHeight": "83\"",
+        "activeLeafWidth": "35 3/4\"",
+        "inactiveLeafWidth": "35 3/4\"",
+        "widthCutDown": "0\"",
+        "slabWidth": "35 3/4\"",
+        "slabHeight": "79\"",
+        "slabLabel": "fiberglass 35 3/4\" x 79\"",
+        "headerWidth": "104 13/16\"",
+        "minimumRoWidth": "106 13/16\"",
+        "recommendedRoWidth": "106 13/16\"",
+        "jambLeg": "81 1/4\"",
+        "finalDoorHeight": "79\"",
+        "standardRoHeight": "81 3/4\"",
+        "cutDown": "0\"",
+        "sidelightWidth": "",
+        "sidelightHeight": "",
+        "panelWidth": "",
+        "panelHeight": "79 1/8\"",
+        "transomWidth": "",
+        "transomHeight": "",
+        "divider": "2 1/4\"",
+        "sidelightType": "Panel",
+        "panelSidelights": [
+          {
+            "position": "Left sidelight 1",
+            "material": "Fiberglass",
+            "width": "13 3/4\"",
+            "height": "79 1/8\"",
+            "qty": 1,
+            "constructionNotes": null
+          },
+          {
+            "position": "Right sidelight 1",
+            "material": "Fiberglass",
+            "width": "13 3/4\"",
+            "height": "79 1/8\"",
+            "qty": 1,
+            "constructionNotes": null
+          }
+        ],
+        "resolvedSidelights": [
+          {
+            "side": "left",
+            "index": 1,
+            "sidelightType": "Panel",
+            "finishedWidth": "13 3/4\"",
+            "tBar": {
+              "resolvedSize": "2.25",
+              "automaticDefault": "2.25",
+              "nonStandard": false
+            },
+            "glassTypeCode": null,
+            "effectiveGlassDescription": null,
+            "panelSizeMode": "standard",
+            "panelConstructionNotes": null
+          },
+          {
+            "side": "right",
+            "index": 1,
+            "sidelightType": "Panel",
+            "finishedWidth": "13 3/4\"",
+            "tBar": {
+              "resolvedSize": "2.25",
+              "automaticDefault": "2.25",
+              "nonStandard": false
+            },
+            "glassTypeCode": null,
+            "effectiveGlassDescription": null,
+            "panelSizeMode": "standard",
+            "panelConstructionNotes": null
+          }
+        ],
+        "transomTBar": {
+          "resolvedSize": "2.25",
+          "automaticDefault": "2.25",
+          "nonStandard": false
+        },
+        "doubleDoorAstragal": "standard-metal-ds347"
+      },
+      "vendorCopyText": "",
+      "override": null
+    }
+  },
+  {
+    "name": "custom-leaves",
+    "input": {
+      "mode": "Exterior",
+      "doorType": "",
+      "config": "SDDS",
+      "width": "3'0\"",
+      "height": "6'8\"",
+      "customSlab": "RO",
+      "customSlabWidth": "",
+      "customSlabHeight": "",
+      "hand": "LH",
+      "prep": "STD",
+      "prepSource": "automatic",
+      "jambWidth": "6-9/16\"",
+      "jambType": "Primed",
+      "sill": "STD",
+      "weatherstrip": "WHT",
+      "hingeType": "BB",
+      "notes": "",
+      "qty": 1,
+      "material": "fiberglass",
+      "doorThickness": "",
+      "ripJamb": "",
+      "roWidth": "107",
+      "roHeight": "83",
+      "glass": "",
+      "glassCalcStatus": "Ready",
+      "glassWorkorderDetail": "",
+      "glassWarnings": [],
+      "glassBlockers": [],
+      "glassOverride": null,
+      "glassUnits": [],
+      "glassCalc": null,
+      "vendorCopyText": "",
+      "sidelightType": "Glass",
+      "sidelightGlass": "CLEAR",
+      "transomGlass": "",
+      "sidelightMeasurementLeft": "",
+      "sidelightMeasurementRight": "",
+      "panelSidelightWidth": "",
+      "panelSidelights": [],
+      "sidelightSpecifications": [
+        {
+          "side": "left",
+          "index": 1,
+          "finishedWidth": "14.5",
+          "tBarSize": "2.25",
+          "glassTypeCode": "CLEAR",
+          "customGlassDescription": null,
+          "panelSizeMode": null,
+          "panelConstructionNotes": null
+        },
+        {
+          "side": "right",
+          "index": 1,
+          "finishedWidth": "14.5",
+          "tBarSize": "2.25",
+          "glassTypeCode": "CLEAR",
+          "customGlassDescription": null,
+          "panelSizeMode": null,
+          "panelConstructionNotes": null
+        }
+      ],
+      "transomTBarSize": null,
+      "transomGlassTypeCode": null,
+      "transomCustomGlassDescription": null,
+      "construction": "standard",
+      "doubleDoorAstragal": "standard-metal-ds347",
+      "doubleDoorSizing": {
+        "kind": "custom-slabs",
+        "activeWidth": "35",
+        "inactiveWidth": "35",
+        "height": "79"
+      }
+    },
+    "result": {
+      "status": "Warning",
+      "warnings": [
+        {
+          "code": "ro_taller_than_standard",
+          "message": "RO is taller than the standard full-height unit; verify jamb/extension requirements."
+        }
+      ],
+      "blockers": [],
+      "incompleteDetails": [],
+      "workorderDetail": "Jamb legs: 81 1/4\"     Header/Sill: 104 13/16\"\nGLASS\nLeft sidelight 1: 14 1/2\" x 79 1/8\" Clear\nRight sidelight 1: 14 1/2\" x 79 1/8\" Clear\nWARNINGS\n- RO is taller than the standard full-height unit; verify jamb/extension requirements.",
+      "glassUnits": [
+        {
+          "position": "Left sidelight 1",
+          "width": "14 1/2\"",
+          "height": "79 1/8\"",
+          "glassType": "Clear",
+          "termCode": "CLR_SB60_K4SG",
+          "qty": 1
+        },
+        {
+          "position": "Right sidelight 1",
+          "width": "14 1/2\"",
+          "height": "79 1/8\"",
+          "glassType": "Clear",
+          "termCode": "CLR_SB60_K4SG",
+          "qty": 1
+        }
+      ],
+      "panelSidelights": [],
+      "glassCalc": {
+        "config": "SDDS",
+        "swing": "inswing",
+        "roWidth": "107\"",
+        "roHeight": "83\"",
+        "activeLeafWidth": "35\"",
+        "inactiveLeafWidth": "35\"",
+        "widthCutDown": "0\"",
+        "doubleDoorSizing": {
+          "kind": "custom-slabs",
+          "activeWidth": "35",
+          "inactiveWidth": "35",
+          "height": "79"
+        },
+        "slabWidth": "35\"",
+        "slabHeight": "79\"",
+        "slabLabel": "Custom DD 35\" / 35\" x 79\"",
+        "headerWidth": "104 13/16\"",
+        "minimumRoWidth": "106 13/16\"",
+        "recommendedRoWidth": "106 13/16\"",
+        "jambLeg": "81 1/4\"",
+        "finalDoorHeight": "79\"",
+        "standardRoHeight": "81 3/4\"",
+        "cutDown": "0\"",
+        "sidelightWidth": "",
+        "sidelightHeight": "",
+        "panelWidth": "",
+        "panelHeight": "",
+        "transomWidth": "",
+        "transomHeight": "",
+        "divider": "2 1/4\"",
+        "sidelightType": "Glass",
+        "panelSidelights": [],
+        "resolvedSidelights": [
+          {
+            "side": "left",
+            "index": 1,
+            "sidelightType": "Glass",
+            "finishedWidth": "14 1/2\"",
+            "tBar": {
+              "resolvedSize": "2.25",
+              "automaticDefault": "2.25",
+              "nonStandard": false
+            },
+            "glassTypeCode": "CLEAR",
+            "effectiveGlassDescription": "Clear",
+            "panelSizeMode": null,
+            "panelConstructionNotes": null
+          },
+          {
+            "side": "right",
+            "index": 1,
+            "sidelightType": "Glass",
+            "finishedWidth": "14 1/2\"",
+            "tBar": {
+              "resolvedSize": "2.25",
+              "automaticDefault": "2.25",
+              "nonStandard": false
+            },
+            "glassTypeCode": "CLEAR",
+            "effectiveGlassDescription": "Clear",
+            "panelSizeMode": null,
+            "panelConstructionNotes": null
+          }
+        ],
+        "transomTBar": {
+          "resolvedSize": "2.25",
+          "automaticDefault": "2.25",
+          "nonStandard": false
+        },
+        "doubleDoorAstragal": "standard-metal-ds347"
+      },
+      "vendorCopyText": "Left sidelight 1:\n14 1/2\" x 79 1/8\" 4mcltmp/4mcltmp\nsb60 k4sg\n\nRight sidelight 1:\n14 1/2\" x 79 1/8\" 4mcltmp/4mcltmp\nsb60 k4sg",
+      "override": null
+    }
+  }
+]

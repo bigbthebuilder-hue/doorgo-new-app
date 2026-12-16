@@ -41,7 +41,7 @@ async function main() {
     assert.equal(partial.lines[0].lineId, firstLineId);
     assert.equal(partial.shopHours, 3, 'known SD base remains estimated while glass detail is incomplete');
     const reopenedPartial = await repository.findById(jobId);
-    assert.deepEqual(reopenedPartial?.lines[0], partial.lines[0], 'partial state survives reopen exactly');
+    assert.deepEqual(reopenedPartial?.lines[0], JSON.parse(JSON.stringify(partial.lines[0])), 'partial JSON-persisted state survives reopen; undefined optional metadata is omitted');
 
     const archived = await repository.update({ internalJobId: jobId, expectedRevision: 5, actorUserId: actor, input: { customer: 'Legacy J2A', lifecycleStage: 'Draft' }, lines: [{ ...partial.lines[0], lineStatus: 'Archived' }] });
     assert.equal(archived.shopHours, null); assert.equal(archived.lines[0].glassCalcStatus, 'Glass Detail Needed');
@@ -86,7 +86,7 @@ async function main() {
     assert.equal(reopenedTtt?.lines[0].doubleDoorAstragal, 'wood-ferco-astra-lock');
     assert.equal(reopenedTtt?.lines[0].glassCalc?.transomHeight, `12 1/8"`);
     const tttDuplicate = structuredClone(reopenedTtt!.lines[0]);
-    tttDuplicate.lineId = secondLineId; tttDuplicate.transomTBarSize = '1.5'; tttDuplicate.doubleDoorAstragal = 'standard-metal-ds347';
+    tttDuplicate.lineId = secondLineId; tttDuplicate.transomTBarSize = '1.5'; tttDuplicate.unitTBarControl={source:'manual',size:'1.5'}; tttDuplicate.doubleDoorAstragal = 'standard-metal-ds347';
     const isolatedTtt = await repository.update({ internalJobId: tttJob.internalJobId, expectedRevision: 1, actorUserId: actor, input: { customer: 'TTT persistence', lifecycleStage: 'Draft' }, lines: [reopenedTtt!.lines[0], tttDuplicate] });
     assert.deepEqual(isolatedTtt.lines.map((entry) => entry.glassCalc?.transomHeight), [`12 1/8"`, `12 7/8"`], 'duplicate TTT lines recalculate independently from their selected T-bar');
     assert.deepEqual(isolatedTtt.lines.map((entry) => entry.doubleDoorAstragal), ['wood-ferco-astra-lock', 'standard-metal-ds347'], 'duplicate astragal selection is copied state and remains line-isolated');

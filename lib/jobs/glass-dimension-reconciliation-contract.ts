@@ -11,6 +11,7 @@ import {
   normalizeGlassTypeCode,
   normalizeTBarSize,
   numericDimension,
+  isGlassDimensionMidpoint,
   sidelightSpecificationType,
   slabFor,
   type GlassGeometryResult,
@@ -62,6 +63,7 @@ export function canonicalSidelightSpecifications(input: DoorLineInput, positions
       side: position.side,
       index: position.index,
       finishedWidth: shared?.finishedWidth ?? found?.finishedWidth ?? (resolvedType === 'Panel' ? String(input.panelSidelightWidth ?? '').trim() || null : null),
+      ...(resolvedType === 'Glass' && (shared ?? found)?.glassWidthRoundedUp ? { glassWidthRoundedUp: true as const } : {}),
       tBarSize: normalizeTBarSize(shared?.tBarSize ?? found?.tBarSize) ?? automaticSidelightTBar(resolvedType),
       glassTypeCode: resolvedType === 'Glass' ? normalizeGlassTypeCode(shared?.glassTypeCode ?? found?.glassTypeCode ?? input.sidelightGlass ?? input.glass) : null,
       customGlassDescription: shared?.customGlassDescription?.trim() || found?.customGlassDescription?.trim() || null,
@@ -111,8 +113,12 @@ function currentWidths(input: DoorLineInput, specifications: SidelightSpecificat
   return widths;
 }
 
-function applyWidths(specifications: SidelightSpecification[], widths: number[]): SidelightSpecification[] {
-  return specifications.map((entry, index) => ({ ...entry, finishedWidth: formatShopDimension(widths[index]) }));
+function applyWidths(specifications: SidelightSpecification[], widths: number[], glassWidthRoundedUp = false): SidelightSpecification[] {
+  return specifications.map((entry, index) => ({
+    ...entry,
+    finishedWidth: formatShopDimension(widths[index]),
+    glassWidthRoundedUp: glassWidthRoundedUp ? true : undefined,
+  }));
 }
 
 export function reconcileGlassDimensionCommit(input: DoorLineInput, edit: GlassCommittedEdit, preferredAuthority?: GlassDimensionAuthority | null): GlassDimensionReconciliation {
@@ -178,7 +184,9 @@ export function reconcileGlassDimensionCommit(input: DoorLineInput, edit: GlassC
     if (!ro.ok) blockers.push(issue('invalid_ro_width', 'message' in ro ? ro.message : 'Enter a valid RO width.'));
     else {
       const targetTotal = availableSidelightWidth(ro.inches, fixed, specifications);
-      const commonWidth = rounded(targetTotal / widths.length);
+      const exactWidth = targetTotal / widths.length;
+      const midpoint = adjustableGlass && isGlassDimensionMidpoint(exactWidth);
+      const commonWidth = rounded(exactWidth);
       const adjusted = widths.map(() => commonWidth);
       if (adjusted.some((width) => width <= 0)) {
         // Preserve the authoritative RO and its invalid derived dimensions, never the
@@ -187,13 +195,13 @@ export function reconcileGlassDimensionCommit(input: DoorLineInput, edit: GlassC
         const calculatedGeometry = calculateGlassGeometry({ ...input, ...sourcePatch });
         return { sourcePatch, calculatedGeometry, blockers: [issue('nonpositive_sidelight_width', 'RO width would produce a zero or negative finished sidelight.')], warnings: [], informationalNotices: [] };
       }
-      else if(adjustableGlass && input.customSlab==='RO' && Math.abs(commonWidth*widths.length-targetTotal)>1e-9){
+      else if(adjustableGlass && input.customSlab==='RO' && !midpoint && Math.abs(commonWidth*widths.length-targetTotal)>1e-9){
         const suggestion=rounded(ro.inches+commonWidth*widths.length-targetTotal);
         const sourcePatch={roWidth:ro.formatted,sidelightSpecifications:applyWidths(specifications,adjusted),dimensionReview:`Equal sidelights cannot fit this RO on the existing 1/16-inch grid while retaining the specified slabs. Review RO ${formatShopDimension(suggestion)} or the manufacturing adjustment; no unequal widths or new tolerance have been applied.`};
         const calculatedGeometry=calculateGlassGeometry({...input,...sourcePatch});
         return {sourcePatch,calculatedGeometry,blockers:calculatedGeometry.blockers,warnings:[],informationalNotices:[]};
       }
-      else { specifications = applyWidths(specifications, adjusted); nextRo = ro.inches; notices.push(issue('ro_recalculated_sidelights', 'Sidelight widths were recalculated from the committed RO width.')); }
+      else { specifications = applyWidths(specifications, adjusted, midpoint); nextRo = ro.inches; notices.push(issue('ro_recalculated_sidelights', 'Sidelight widths were recalculated from the committed RO width.')); }
     }
   } else if (!blockers.length && authority.kind === 'transomWidth') {
     const transom = numericDimension(edit.kind === 'transomWidth' ? edit.value : input.glassCalc?.transomWidth);
@@ -203,10 +211,11 @@ export function reconcileGlassDimensionCommit(input: DoorLineInput, edit: GlassC
       const targetHeader = hasPanel ? transom.inches + 0.125 : null;
       nextRo = targetHeader === null ? rounded(transom.inches + 2.125) : rounded(targetHeader + 2);
       const targetTotal = targetHeader === null ? availableSidelightWidth(nextRo, fixed, specifications) : targetHeader - fixed.width - specifications.reduce((sum, entry) => sum + Number(entry.tBarSize) + 0.125, 0);
-      const commonWidth = rounded(targetTotal / widths.length);
+      const exactWidth = targetTotal / widths.length;
+      const commonWidth = rounded(exactWidth);
       const adjusted = widths.map(() => commonWidth);
       if (adjusted.some((width) => width <= 0)) blockers.push(issue('nonpositive_sidelight_width', 'Transom width would produce a zero or negative finished sidelight.'));
-      else { specifications = applyWidths(specifications, adjusted); notices.push(issue('transom_recalculated_ro', 'RO and sidelight widths were recalculated from the committed transom width.')); }
+      else { specifications = applyWidths(specifications, adjusted, !hasPanel && isGlassDimensionMidpoint(exactWidth)); notices.push(issue('transom_recalculated_ro', 'RO and sidelight widths were recalculated from the committed transom width.')); }
     }
   } else if (!blockers.length) {
     const sideAuthority = authority as Extract<GlassDimensionAuthority, { kind: 'sidelightWidth' }>;

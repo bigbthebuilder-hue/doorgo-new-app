@@ -96,6 +96,10 @@ export function normalizeSidelightType(value: unknown): SidelightType | null {
   return null;
 }
 
+export function isGlassDimensionMidpoint(inches: number): boolean {
+  return inches > 0 && inches * 32 % 2 === 1;
+}
+
 export function numericDimension(value: unknown): { ok: true; inches: number; formatted: string } | { ok: false; missing: boolean; message: string } {
   if (value === null || value === undefined || String(value).trim() === '') return { ok: false, missing: true, message: SHOP_DIMENSION_FORMAT_HELP };
   if (typeof value === 'number') {
@@ -378,10 +382,15 @@ export function calculateGlassGeometry(input: DoorLineInput): GlassGeometryResul
   }
 
   let leaves = resolvedDoubleDoorLeaves(input.doubleDoorSizing, slab.width);
-  const sidelightSpan = resolvedSidelights.length ? resolvedSidelights.reduce((sum, entry) => {
+  // The glass order uses the rounded size. Frame and slab geometry use
+  // the original width, preserving the opening and its cut lengths.
+  const frameSidelights = resolvedSidelights.map((entry, index) => {
     const width = numericDimension(entry.finishedWidth);
-    return sum + (width.ok ? width.inches : 0) + Number(unitTBar) + 0.125;
-  }, 0) : panel && panelWidth?.ok ? sides * (panelWidth.inches + Number(unitTBar) + 0.125) : 0;
+    const roundedUp = entry.sidelightType === 'Glass' && structuredSpecifications[index]?.glassWidthRoundedUp;
+    return { finishedWidth: width.ok ? width.inches - (roundedUp ? 1 / 32 : 0) : 0, tBarSize: unitTBar };
+  });
+  const sidelightSpan = frameSidelights.length ? frameSidelights.reduce((sum, entry) =>
+    sum + entry.finishedWidth + Number(unitTBar) + 0.125, 0) : panel && panelWidth?.ok ? sides * (panelWidth.inches + Number(unitTBar) + 0.125) : 0;
   const ddWidth = topology.doorCount === 2 && input.customSlab === 'RO' && (!sides || resolvedSidelights.length || panel)
     ? resolveCustomRoDoubleDoorWidth(leaves, doubleDoorAstragal, 5 / 16, roW, sidelightSpan, isFourSideJamb(input) ? FOUR_SIDE_JAMB.minimumInstallation : 0.5) : null;
   if (ddWidth?.reviewRequired) return blocked([issue('special_dd_width', 'SPECIAL / REVIEW REQUIRED: DD needs an inactive-slab reduction of ' + formatShopDimension(ddWidth.requiredReduction) + ', beyond the normal 2-inch limit. No width cut or header/sill cut is approved.')]);
@@ -392,10 +401,7 @@ export function calculateGlassGeometry(input: DoorLineInput): GlassGeometryResul
   }
   const parsedPanelWidth = panel && panelWidth?.ok ? panelWidth.inches : null;
   const structuredHeaderWidth = sides > 0 && resolvedSidelights.length === sides
-    ? headerWidthFromResolvedSidelights(slab.width, topology.doorCount, resolvedSidelights.map((entry) => {
-      const width = numericDimension(entry.finishedWidth);
-      return { finishedWidth: width.ok ? width.inches : 0, tBarSize: unitTBar };
-    }), doubleDoorAstragal, leaves)
+    ? headerWidthFromResolvedSidelights(slab.width, topology.doorCount, frameSidelights, doubleDoorAstragal, leaves)
     : null;
   const headerWidth = structuredHeaderWidth ?? (panel && parsedPanelWidth !== null
     ? panelHeaderWidth(slab.width, parsedPanelWidth, sides, doubleCore, doubleDoorAstragal, leaves)

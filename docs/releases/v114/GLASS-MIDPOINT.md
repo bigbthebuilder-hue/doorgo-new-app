@@ -1,0 +1,7 @@
+# v1.1.4-rc.1 glass midpoint correction
+
+Calculated glass that lands on an odd thirty-second rounds up one thirty-second for the glass order. The structured sidelight stores that provenance so the saved rough opening, frame cuts and slab sizing use the original dimension. Existing sixteenth dimensions and explicit inputs retain their validation. The 4-13/16-inch stock jamb remains available.
+
+The 107-inch synthetic SDDS Fit to RO fixture passed the shared dimension function, local aggregate save and reopen, and generated Work Order projection. It has equal 13-7/8-inch sidelights, 105-inch header and sill and no slab width cut. The saved PDF workflow suite passed. An older general Work Order document fixture returned Glass Detail Needed where it expected Complete on both the baseline and correction.
+
+The separate synthetic walkthrough for SO 9999414 passed save/reopen, matching-hours booking association, PDF download and label preview. The in-app embedded PDF pane was blank. Regular browser rendering, physical printing, printed label fit and barcode scanning are open.

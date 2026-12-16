@@ -31,11 +31,11 @@ export const EXTERIOR_WIDTHS = [
   `2'0"`, `2'4"`, `2'6"`, `2'8"`, `2'10"`, `3'0"`, `3'6"`, `4'0"`,
 ] as const;
 export const DOOR_HEIGHTS = [`6'8"`, `7'0"`, `8'0"`] as const;
-export const JAMB_WIDTHS = [`4-9/16"`, `6-9/16"`, `7-1/4"`, `8-7/8"`] as const;
+export const JAMB_WIDTHS = [`4-9/16"`, `4-13/16"`, `6-9/16"`, `7-1/4"`, `8-7/8"`] as const;
 
-export function jambWidthChoices(mode: DoorLineMode): readonly string[] {
-  const preferred = mode === 'Exterior' ? `6-9/16"` : `4-9/16"`;
-  return [preferred, ...JAMB_WIDTHS.filter((value) => value !== preferred)];
+export function jambWidthChoices(_mode: DoorLineMode): readonly string[] {
+  void _mode; // Preserve the existing caller signature; order is now dimensional in both modes.
+  return JAMB_WIDTHS;
 }
 export const J2A_CONFIGS = {
   Interior: ['D', 'DD', 'PKT', 'B.P.'],
@@ -143,6 +143,7 @@ export function defaultDoorLine(mode: DoorLineMode = 'Exterior'): DoorLineInput 
 }
 
 export function normalizeDoorLineInput(input: DoorLineInput): DoorLineValidation {
+  if(input.dimensionReview)return {ok:false,message:'Review the highlighted sizing condition.',fieldErrors:{roWidth:input.dimensionReview}};
   if (input.unitTBarControl) input = withUnitTBarControl(input);
   const mode = text(input.mode) as DoorLineMode | null;
   const submittedConfig = text(input.config);

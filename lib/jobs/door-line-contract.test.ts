@@ -53,8 +53,8 @@ async function main() {
   assert.equal(sourceAfterDuplicateEdit.find((line) => line.lineId === copied.lineId)?.hand, 'RH', 'editing the source after duplication does not change the duplicate');
   assert.equal(sourceAfterDuplicateEdit.find((line) => line.lineId === copied.lineId)?.hingeType, 'NRP', 'hardware stays attached to the duplicated identity');
 
-  assert.deepEqual(jambWidthChoices('Exterior'), [`6-9/16"`, `4-9/16"`, `7-1/4"`, `8-7/8"`]);
-  assert.deepEqual(jambWidthChoices('Interior'), [`4-9/16"`, `6-9/16"`, `7-1/4"`, `8-7/8"`]);
+  assert.deepEqual(jambWidthChoices('Exterior'), [`4-9/16"`, `4-13/16"`, `6-9/16"`, `7-1/4"`, `8-7/8"`]);
+  assert.deepEqual(jambWidthChoices('Interior'), [`4-9/16"`, `4-13/16"`, `6-9/16"`, `7-1/4"`, `8-7/8"`]);
   const deepJamb = normalizeDoorLineInput(validLine({ jambWidth: `8-7/8"` }));
   assert.equal(deepJamb.ok && deepJamb.value.jambWidth, `8-7/8"`, 'line commit preserves the canonical deep-jamb option');
   const directory = await mkdtemp(path.join(os.tmpdir(), 'doorgo-j2a-'));

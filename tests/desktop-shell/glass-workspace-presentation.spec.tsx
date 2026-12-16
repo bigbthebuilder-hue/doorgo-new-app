@@ -12,13 +12,15 @@ for (const mode of ['Intake', 'Calculator'] as const) {
         await expect(pane.getByRole('combobox', { name: label, exact: true })).toHaveValue(value);
       }
       await expect(pane.getByRole('combobox', { name: 'Sill', exact: true }).locator('option')).toHaveText(['STD', 'DARK', 'LOW-PRO', 'NONE', 'J-4-S']);
-      await expect(pane.getByRole('switch', { name: 'Custom Slab', exact: true })).toBeDisabled();
+      await expect(pane.getByRole('switch', { name: 'Custom Slab', exact: true })).toHaveCount(0);
       await pane.getByRole('combobox', { name: 'Material', exact: true }).selectOption('wood');
-      await pane.getByRole('switch', { name: 'Custom Slab', exact: true }).click();
-      await expect(pane.getByLabel('Custom Slab Width, inches', { exact: true })).toBeVisible();
-      await expect(pane.getByLabel('Custom Slab Height, inches', { exact: true })).toBeVisible();
+      await pane.getByRole('combobox',{name:'Width',exact:true}).selectOption('Custom');
+      await pane.getByRole('combobox',{name:'Height',exact:true}).selectOption('Custom');
+      await expect(pane.getByLabel('Actual slab width, inches',{exact:true})).toBeVisible();
+      await expect(pane.getByLabel('Actual slab height, inches',{exact:true})).toBeVisible();
       await pane.getByRole('combobox', { name: 'Configuration', exact: true }).selectOption('With Glass');
       await pane.getByRole('button', { name: 'Double Door', exact: true }).click();
+      if(await pane.getByRole('switch',{name:'Custom Slab',exact:true}).getAttribute('aria-checked')!=='true')await pane.getByRole('switch',{name:'Custom Slab',exact:true}).click();
       await expect(pane.getByLabel('Active Slab Width, inches', { exact: true })).toBeVisible();
       await expect(pane.getByLabel('Inactive Slab Width, inches', { exact: true })).toBeVisible();
       await pane.getByRole('switch', { name: 'Fit to RO', exact: true }).click();
@@ -48,13 +50,13 @@ for (const mode of ['Intake', 'Calculator'] as const) {
     await expect(pane.getByText('Status: Complete', { exact: true })).toBeVisible();
     const singleWidth = await side.inputValue();
     await pane.getByRole('button', { name: 'Double Door', exact: true }).click();
-    await expect(ro).toHaveValue('60"');
+    await expect(ro).toHaveValue('60');
     await expect(pane.getByText('Status: Blocked', { exact: true })).toBeVisible();
     await expect(pane.getByLabel('Calculated measurements')).toHaveCount(0);
     await expect(side).not.toHaveValue(singleWidth);
     await expect(pane.getByText(/Choose glass for the/)).toHaveCount(0);
     if (mode === 'Calculator') {
-      await expect(component.getByRole('button', { name: 'Print', exact: true })).toHaveCount(0);
+      await expect(component.getByRole('button', { name: 'Print', exact: true })).toBeDisabled();
       const printout = component.locator('.glass-calculator-print');
       await expect(printout).toContainText('Blocked');
       await expect(printout).not.toContainText('Complete');
@@ -66,12 +68,12 @@ for (const mode of ['Intake', 'Calculator'] as const) {
       await page.emulateMedia({ media: 'screen' });
     }
     await pane.getByRole('button', { name: 'Single Door', exact: true }).click();
-    await expect(ro).toHaveValue('60"');
+    await expect(ro).toHaveValue('60');
     await expect(side).toHaveValue(singleWidth);
     await expect(pane.getByText('Status: Complete', { exact: true })).toBeVisible();
     await pane.getByRole('button', { name: 'Double Door', exact: true }).click();
     await side.fill('12'); await side.press('Enter');
-    await expect(ro).not.toHaveValue('60"');
+    await expect(ro).not.toHaveValue('60');
     await expect(pane.getByText('Status: Complete', { exact: true })).toBeVisible();
     await expect(pane.getByRole('combobox', { name: 'Glass Type', exact: true })).toHaveValue('CLEAR');
     await expect(pane.getByLabel('Calculated measurements')).toContainText('2 total (1 left / 1 right)');

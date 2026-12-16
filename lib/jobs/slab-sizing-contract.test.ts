@@ -38,7 +38,7 @@ assert.equal(normalizeDoorLineInput(widthOnly).ok, true);
 assert.equal(calculateNonGlassFrameCut(widthOnly).values?.actualSlabHeight.inches, 80);
 assert.equal(calculateNonGlassFrameCut(widthOnly).values?.actualSlabWidth.inches, 31.125);
 assert.equal(row(widthOnly).primaryRow.cells.size.replace(/\s/g, ' '), `31 1/8" × 6'8"`);
-assert.match(JSON.stringify(row(widthOnly).detailRows), /Recommended RO width/);
+assert.doesNotMatch(JSON.stringify(row(widthOnly).detailRows), /Recommended RO width/);
 for (const customSlab of ['WoodCustom', 'Yes']) {
   const line = { ...interior, customSlab, customSlabWidth: '31', customSlabHeight: '79' };
   assert.equal(customSlabAxis(line, 'width'), true);
@@ -78,5 +78,5 @@ assert.equal(direct.calculatedGeometry.glassCalc?.slabWidth, calculateGlassGeome
 const standardFour = { ...interior, construction: 'jamb-four-sides' as const };
 assert.ok(calculateNonGlassFrameCut(standardFour).values?.recommendedRoWidth);
 assert.doesNotMatch(JSON.stringify(row(standardFour).detailRows), /Recommended RO width/);
-assert.match(JSON.stringify(row({ ...standardFour, roWidth: '33' }).detailRows), /Recommended RO width/);
+assert.doesNotMatch(JSON.stringify(row({ ...standardFour, roWidth: '33' }).detailRows), /Recommended RO width/);
 console.log('Independent slab axes, compatibility, geometry and Work Order: PASS');

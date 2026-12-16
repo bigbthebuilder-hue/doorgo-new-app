@@ -5,6 +5,7 @@ import { calculateGlassGeometry, numericDimension, withDerivedGlassGeometry } fr
 import { createWorkOrderRowGroup } from '../../lib/jobs/work-order-document-contract';
 import type { NativeDoorLine } from '../../lib/jobs/job-intake-types';
 
+const displayValue=(value:unknown)=>String(value??'').replace(/"$/,'');
 for (const direct of [false, true]) {
   test(`Door Setup keeps synchronized RO after ${direct ? 'direct sidelight' : 'RO'} entry, save and reopen`, async ({ mount, page }) => {
     await page.setViewportSize({ width: 1600, height: 1000 });
@@ -17,17 +18,17 @@ for (const direct of [false, true]) {
     if (direct) { await side.fill('20'); await side.press('Enter'); }
     else { await ro.fill('60'); await ro.press('Enter'); }
     const fixedRo = await ro.inputValue();
-    await expect(side).toHaveValue(direct ? '20"' : '19 5/8"');
+    await expect(side).toHaveValue(displayValue(direct ? '20"' : '19 5/8"'));
     await width.selectOption(`3'6"`);
     await expect(ro).toHaveValue(fixedRo);
-    await expect(side).toHaveValue(direct ? '14"' : '13 5/8"');
+    await expect(side).toHaveValue(displayValue(direct ? '14"' : '13 5/8"'));
     await expect(pane.getByText('Status: Complete', { exact: true })).toBeVisible();
-    await expect(pane.getByLabel('Transom Product Width (inches)', { exact: true })).toHaveValue(direct ? '58 1/4"' : '57 7/8"');
+    await expect(pane.getByLabel('Transom Product Width (inches)', { exact: true })).toHaveValue(displayValue(direct ? '58 1/4"' : '57 7/8"'));
     await pane.getByRole('combobox', { name: 'Material', exact: true }).selectOption('wood');
     await expect(ro).toHaveValue(fixedRo);
-    await expect(side).toHaveValue(direct ? '13 3/4"' : '13 3/8"');
+    await expect(side).toHaveValue(displayValue(direct ? '13 3/4"' : '13 3/8"'));
     await pane.getByRole('combobox', { name: 'Material', exact: true }).selectOption('fiberglass');
-    await expect(side).toHaveValue(direct ? '14"' : '13 5/8"');
+    await expect(side).toHaveValue(displayValue(direct ? '14"' : '13 5/8"'));
     await pane.getByRole('button', { name: 'Update Door', exact: true }).click();
     const saved = JSON.parse(await component.getByTestId('saved-sizing').textContent() ?? '[]')[0] as NativeDoorLine;
     const geometry = calculateGlassGeometry(saved);
@@ -38,7 +39,7 @@ for (const direct of [false, true]) {
     expect(workOrder.diagram).not.toBeNull();
     await component.getByRole('button', { name: 'Edit', exact: true }).click();
     expect(numericDimension(await ro.inputValue())).toEqual(numericDimension(fixedRo));
-    await expect(side).toHaveValue(saved.sidelightSpecifications![0].finishedWidth!);
+    await expect(side).toHaveValue(displayValue(saved.sidelightSpecifications![0].finishedWidth!));
     await expect(pane.getByLabel('Calculated measurements')).toContainText(String(geometry.glassCalc!.headerWidth));
     await pane.getByRole('button', { name: 'Update Door', exact: true }).click();
     const reopened = JSON.parse(await component.getByTestId('saved-sizing').textContent() ?? '[]')[0] as NativeDoorLine;
@@ -60,21 +61,21 @@ test('Custom Width changes reconcile; height-only edit preserves widths; impossi
   await width.selectOption('Custom');
   const actual = pane.getByLabel('Actual slab width, inches', { exact: true });
   await actual.fill('40'); await actual.press('Tab');
-  await expect(side).toHaveValue('15 3/8"');
+  await expect(side).toHaveValue('15 3/8');
   await expect(ro).toHaveValue(fixedRo);
   await actual.fill('41'); await actual.press('Tab');
-  await expect(side).toHaveValue('14 3/8"');
+  await expect(side).toHaveValue('14 3/8');
   await pane.getByRole('combobox', { name: 'Height', exact: true }).selectOption('Custom');
   await pane.getByLabel('Actual slab height, inches', { exact: true }).fill('78');
   await pane.getByLabel('Actual slab height, inches', { exact: true }).press('Tab');
-  await expect(side).toHaveValue('14 3/8"');
+  await expect(side).toHaveValue('14 3/8');
   await actual.fill('60'); await actual.press('Tab');
   await expect(pane.getByText('Status: Blocked', { exact: true })).toBeVisible();
   await expect(pane.getByText('Status: Complete', { exact: true })).toHaveCount(0);
   await pane.getByRole('button', { name: 'Update Door', exact: true }).click();
   expect(await component.getByTestId('saved-sizing').textContent()).toBe(saved);
   await width.selectOption(`3'0"`);
-  await expect(side).toHaveValue('19 3/8"');
+  await expect(side).toHaveValue('19 3/8');
   await expect(ro).toHaveValue(fixedRo);
   await expect(pane.getByText('Status: Complete', { exact: true })).toBeVisible();
 });

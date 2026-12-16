@@ -215,3 +215,13 @@ Dedicated feature/interface-standardization from9188574. Shared icon/control voc
 ### R06 interface presentation
 
 Calendar Started glyphs use `showProductionStarted` in `lib/calendar/presentation.ts`: show job-wide Started on production allocations only while outstanding hours remain, even on a completed slice. All-completed jobs hide that glyph without clearing plan.started_at or changing completion/audit. Delivery/Pickup remain independent. Create and operational/Note editor headers share `useBookingWindowDrag`; pointer movement changes window placement only, never booking payload/date/order. Phone drag is disabled. Existing retained-query and stale-response search behavior is reused unchanged.
+
+## v1.1.4 Package A candidate
+
+`dg_save_native_job_association` binds explicit standalone selection and hours choice to an atomic native Job/SO save. It locks identity/Job/booking, rejects other native Jobs, ambiguity, completed/locked rows and existing plans, stages a balanced plan using the existing private context, then delegates canonical Job/label persistence. Receipt and before/after audit use the existing allocation event table. The original booking identity/date/salesperson is retained; fulfillment remains under its original guards.
+
+`dg_schedule_native_production` replaces Calendar's legacy full-header update. It checks expected Job/plan revisions, retains NULL vs zero, applies the existing confirmed hour operation and allocation move in one transaction, and receipts retries. Unknown unmanaged work is not fabricated into a zero plan. Calendar's server search enriches hours through the bounded production metadata reader. UI confirmation reuses ProductionHoursConfirmation and proposal arithmetic. Read-model Combine eligibility requires positive outstanding source and receiver; operation validation remains server-side. See [development verification and isolated migration boundary](../releases/v114/DEVELOPMENT.md). Candidate only; no Production or Stable Test public change.
+
+### v1.1.4 document workspace integration
+
+`generateSavedJobDocumentsWithAccess` reads one authorized aggregate and projects the Work Order alongside it. Saved document entry points use `JobDocumentWorkspace`; Work Order PDF/Send retain the shared generation contract, Labels retain the existing selection/barcode/overflow contract. Read-only revision verification precedes both explicit print paths. No automatic printing/sending or new persistence schema is introduced.

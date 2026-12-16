@@ -1,4 +1,8 @@
 'use client';
+import {prepareLinkedProduction} from '@/lib/calendar/calendar-item-actions';
+import {ProductionHoursConfirmation} from '@/components/calendar/ProductionHoursConfirmation';
+import type {JobHeaderInput} from '@/lib/jobs/job-intake-types';
+
 import { showProductionStarted } from '@/lib/calendar/presentation';
 import { useBookingWindowDrag } from './calendar/useBookingWindowDrag';
 import {Icon} from './ui/Icon';
@@ -784,18 +788,35 @@ function Detail({ label, value }: { label: string; value: string }) {
 
 function QuickAddPicker({canUseCalendar,date,defaultSalesperson,onAwayChanged,onClose,onCreated,roster,today}:{canUseCalendar:boolean;date:string|null;defaultSalesperson:string;onAwayChanged:(dates:string[])=>void;onClose:()=>void;onCreated:(card:ProductionBoardCard)=>void;roster:NonNullable<ProductionBoardViewModel['staffAwayRoster']>;today:string}) {
   const panel=useRef<HTMLDivElement>(null);const {dragWindow,windowStyle}=useBookingWindowDrag(panel);const savingRef=useRef(false);const [kind,setKind]=useState<CalendarCreateInput['itemType']|'staff_away'|null>(null);
-  const [form,setForm]=useState({find:'',linkedInternalJobId:null as string|null,name:'',salesOrder:'',salesperson:defaultSalesperson,shopHours:'',timing:'',fulfillmentNote:'',title:'',details:''});
+  const [form,setForm]=useState({find:'',linkedInternalJobId:null as string|null,linkedJobRevision:undefined as number|undefined,name:'',salesOrder:'',salesperson:defaultSalesperson,shopHours:'',timing:'',fulfillmentNote:'',title:'',details:''});
   const [saving,setSaving]=useState(false);const [error,setError]=useState<string|null>(null);const [highlightedJob,setHighlightedJob]=useState(0);
-  useEffect(()=>{const pointer=(event:PointerEvent)=>{const target=event.target as Node;const insideEditor=target instanceof Element&&Boolean(target.closest('.calendar-staff-away-editor'));if(shouldDismissQuickAdd(Boolean(panel.current?.contains(target)),insideEditor)){event.preventDefault();event.stopPropagation();onClose();}};const key=(event:KeyboardEvent)=>{if(event.key==='Escape')onClose();};document.addEventListener('pointerdown',pointer,true);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',pointer,true);document.removeEventListener('keydown',key);};},[onClose]);
+  const [hoursReview,setHoursReview]=useState<{prepared:Extract<Awaited<ReturnType<typeof prepareLinkedProduction>>,{ok:true}>;desired:number}|null>(null);
+  const hoursResolution=useRef<((model:JobHeaderInput['productionModel']|null)=>void)|null>(null);const attempt=useRef<{key:string;id:string;model?:JobHeaderInput['productionModel']}|null>(null);const [closedAcknowledged,setClosedAcknowledged]=useState(false);
+  useEffect(()=>{const pointer=(event:PointerEvent)=>{const target=event.target as Node;if(target instanceof Element&&target.closest('.production-confirmation-overlay'))return;const insideEditor=target instanceof Element&&Boolean(target.closest('.calendar-staff-away-editor'));if(shouldDismissQuickAdd(Boolean(panel.current?.contains(target)),insideEditor)){event.preventDefault();event.stopPropagation();onClose();}};const key=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!document.querySelector('.production-confirmation-overlay'))onClose();};document.addEventListener('pointerdown',pointer,true);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',pointer,true);document.removeEventListener('keydown',key);};},[onClose]);
   const jobSearch = useCalendarJobSearch(form.find, kind && kind !== 'staff_away' ? kind : null, !form.linkedInternalJobId);
   const { items: matches, pending: searching } = jobSearch;
   const activeJob = Math.min(highlightedJob, matches.length - 1);
-  const choose=(job:CalendarJobOption)=>{jobSearch.invalidate(true);setForm((current)=>({...current,find:[job.customer,job.salesOrder||job.doorGoReference].filter(Boolean).join(' · '),linkedInternalJobId:job.internalJobId,name:job.customer,salesOrder:job.salesOrder,salesperson:job.salesperson||current.salesperson}));};
-  const submit=async(event:React.FormEvent)=>{event.preventDefault();if(!kind||kind==='staff_away'||savingRef.current)return;savingRef.current=true;setSaving(true);setError(null);const hours=form.shopHours.trim()===''?null:Number(form.shopHours);const boardStart=getMondayForDate(date??today);try{const result=await createCalendarItem({commandId:createSecureCommandId(),itemType:kind,scheduledDate:date,linkedInternalJobId:form.linkedInternalJobId,name:kind==='note'?form.title:form.name,salesOrder:form.salesOrder,salesperson:form.salesperson,shopHours:hours===null||Number.isFinite(hours)?hours:null,timing:form.timing,fulfillmentNote:form.fulfillmentNote,title:form.title,details:form.details,boardStart,boardEndExclusive:addDaysToDateOnly(boardStart,7),weeks:1,today});if(!result.ok){setError(result.message);return;}onCreated(result.card);}finally{savingRef.current=false;setSaving(false);}};
+  const choose=(job:CalendarJobOption)=>{jobSearch.invalidate(true);setForm((current)=>({...current,find:[job.customer,job.salesOrder||job.doorGoReference].filter(Boolean).join(' · '),linkedInternalJobId:job.internalJobId,linkedJobRevision:job.revision,name:job.customer,salesOrder:job.salesOrder,salesperson:job.salesperson||current.salesperson,shopHours:job.shopHours==null?'':String(job.shopHours)}));};
+  const submit=async(event:React.FormEvent)=>{event.preventDefault();if(!kind||kind==='staff_away'||savingRef.current)return;savingRef.current=true;setSaving(true);setError(null);const hours=form.shopHours.trim()===''?null:Number(form.shopHours);const boardStart=getMondayForDate(date??today);try{
+    if(hours!==null&&(!Number.isFinite(hours)||hours<0||Math.round(hours*100)!==hours*100)){setError('Enter nonnegative hours with at most two decimal places.');return;}
+    const key=JSON.stringify([form,date,closedAcknowledged]);
+    let productionModel:JobHeaderInput['productionModel']=attempt.current?.key===key?attempt.current.model:undefined;
+    if(kind==='production'&&form.linkedInternalJobId&&attempt.current?.key!==key){
+      const prepared=await prepareLinkedProduction(form.linkedInternalJobId);
+      if(!prepared.ok){setError(prepared.message);return;}
+      if(hours!==null&&prepared.calculated===null){setError('A reliable manufacturing estimate is required. Your entered information has been kept.');return;}
+      productionModel={calculated:prepared.calculated??0,rateRevision:prepared.rateRevision,planRevision:prepared.review.planRevision??undefined};
+      if(hours!==null&&(prepared.review.total!==hours||prepared.review.items.some(item=>!item.known))){
+        const confirmed=await new Promise<JobHeaderInput['productionModel']|null>(resolve=>{hoursResolution.current=resolve;setHoursReview({prepared,desired:hours});});
+        if(!confirmed)return;productionModel={...confirmed,rateRevision:prepared.rateRevision};
+      }
+    }
+    if(attempt.current?.key!==key)attempt.current={key,id:createSecureCommandId(),model:productionModel};
+    const result=await createCalendarItem({commandId:attempt.current.id,expectedJobRevision:form.linkedJobRevision,productionModel,closedAcknowledged,itemType:kind,scheduledDate:date,linkedInternalJobId:form.linkedInternalJobId,name:kind==='note'?form.title:form.name,salesOrder:form.salesOrder,salesperson:form.salesperson,shopHours:hours===null||Number.isFinite(hours)?hours:null,timing:form.timing,fulfillmentNote:form.fulfillmentNote,title:form.title,details:form.details,boardStart,boardEndExclusive:addDaysToDateOnly(boardStart,7),weeks:1,today});if(!result.ok){setError(result.message);return;}onCreated(result.card);}finally{savingRef.current=false;setSaving(false);}};
   useCalendarActivity(saving ? 'Saving…' : searching && !matches.length ? 'Loading…' : null);
   if(kind==='staff_away'&&date)return <StaffAwayEditor canEdit initialDate={date} onChanged={onAwayChanged} onClose={onClose} roster={roster}/>;
   const label=date?`Add to ${formatSearchDate(date)}`:'Add to Needs Attention';
-  return <div className="calendar-floating-backdrop"><div className="calendar-quick-add" style={windowStyle} ref={panel} role="dialog" aria-label={label}><header {...dragWindow} title="Drag booking window"><strong>{label}</strong><button aria-label="Close Add picker" onClick={onClose} type="button">×</button></header>
+  return <div className="calendar-floating-backdrop">{hoursReview&&form.linkedInternalJobId?<ProductionHoursConfirmation jobId={form.linkedInternalJobId} review={hoursReview.prepared.review} calculated={hoursReview.prepared.calculated??0} desired={hoursReview.desired} initialDate={date??''} onCancel={()=>{setHoursReview(null);hoursResolution.current?.(null);}} onConfirm={model=>{setHoursReview(null);hoursResolution.current?.(model);}}/>:null}<div className="calendar-quick-add" style={windowStyle} ref={panel} role="dialog" aria-label={label}><header {...dragWindow} title="Drag booking window"><strong>{label}</strong><button aria-label="Close Add picker" onClick={onClose} type="button">×</button></header>
     {!kind?<div className="calendar-quick-add-types">{(['production','delivery','customer_pickup','note'] as const).map((value)=><button disabled={value==='production'&&!canUseCalendar} key={value} onClick={()=>setKind(value)} type="button"><Icon name={value}/><span>{value==='customer_pickup'?'Customer Pickup':value[0].toUpperCase()+value.slice(1)}</span></button>)}{date?<button disabled={!canUseCalendar||!roster.length} onClick={()=>setKind('staff_away')} type="button"><Icon name="staff_away"/><span>Staff Away</span></button>:null}</div>
     :<form className="calendar-quick-add-form" onSubmit={submit}>
 
@@ -804,7 +825,7 @@ function QuickAddPicker({canUseCalendar,date,defaultSalesperson,onAwayChanged,on
       {!searching&&form.find.trim()&&!form.linkedInternalJobId&&!matches.length&&!error&&!jobSearch.error?<p className="calendar-quick-add-empty">No matching DoorGo jobs.</p>:null}
       {kind==='note'?<label><span>Title *</span><input required value={form.title} onChange={(event)=>setForm({...form,title:event.target.value})}/></label>:<OperationalFields kind={kind} value={form} identityReadOnly={Boolean(form.linkedInternalJobId)} nameReadOnly={Boolean(form.linkedInternalJobId)} onChange={patch=>setForm(current=>({...current,...patch}))}/>}
       {kind==='note'?<label><span>Salesperson</span><CalendarSalespersonField value={form.salesperson} onChange={salesperson=>setForm({...form,salesperson})}/></label>:null}
-      {kind==='note'?<label><span>Details</span><textarea value={form.details} onChange={(event)=>setForm({...form,details:event.target.value})}/></label>:null}{error?<p role="alert">{error}</p>:null}<footer><button disabled={saving} onClick={()=>setKind(null)} type="button">Back</button><button disabled={saving} type="submit">{saving?'Adding…':'Add'}</button></footer></form>}
+      {error==='Confirm scheduling on this closed date.'?<label><input type="checkbox" checked={closedAcknowledged} onChange={e=>setClosedAcknowledged(e.target.checked)}/>Schedule on this closed date</label>:null}{kind==='note'?<label><span>Details</span><textarea value={form.details} onChange={(event)=>setForm({...form,details:event.target.value})}/></label>:null}{error?<p role="alert">{error}</p>:null}<footer><button disabled={saving} onClick={()=>setKind(null)} type="button">Back</button><button disabled={saving} type="submit">{saving?'Adding…':'Add'}</button></footer></form>}
   </div></div>;
 }
 

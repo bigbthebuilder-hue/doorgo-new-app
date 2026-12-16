@@ -7,6 +7,9 @@ import { applyManualGeometryOverride, calculateGlassGeometry } from './glass-geo
 import { createLocalJobIntakeRepository } from './local-job-intake-repository';
 import { JobIntakeFailure, type DoorLineInput } from './job-intake-types';
 
+import { reconcileGlassDimensionCommit } from './glass-dimension-reconciliation-contract';
+import { generateWorkOrderDocument } from './work-order-document-contract';
+
 const actor = 'j2b-user';
 const jobId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const firstLineId = '11111111-1111-4111-8111-111111111111';
@@ -36,12 +39,47 @@ async function main() {
     const loadedLegacy = await repository.findById(jobId);
     assert.equal(loadedLegacy?.internalJobId, jobId); assert.equal(loadedLegacy?.revision, 4); assert.equal(loadedLegacy?.lines[0].lineId, firstLineId);
 
+    const sdds = glassLine({
+      lineId: undefined, config: 'SDDS', customSlab: 'RO', roWidth: '107', roHeight: '83',
+      doubleDoorAstragal: 'standard-metal-ds347', transomTBarSize: '2.25', jambWidth: '4-13/16"',
+    });
+    const baseline = calculateGlassGeometry(sdds);
+    const midpoint = reconcileGlassDimensionCommit(sdds, { kind: 'roWidth', value: '107' });
+    assert.equal(midpoint.sourcePatch.roWidth, '107"');
+    assert.equal(midpoint.sourcePatch.dimensionReview, null);
+    assert.deepEqual(midpoint.blockers, []);
+    assert.deepEqual(midpoint.calculatedGeometry.glassUnits.map(unit => unit.width), ['13 7/8"', '13 7/8"']);
+    assert.equal(midpoint.calculatedGeometry.glassCalc?.headerWidth, '105"');
+    assert.equal(midpoint.calculatedGeometry.glassCalc?.recommendedRoWidth, '107"');
+    assert.equal(midpoint.calculatedGeometry.glassCalc?.widthCutDown, '0"');
+    const frameLengths = (detail: string) => detail.split('\n')[0];
+    assert.equal(frameLengths(midpoint.calculatedGeometry.workorderDetail), frameLengths(baseline.workorderDetail));
+    const savedMidpoint = await repository.create({
+      commandId: 'midpoint-job', actorUserId: actor, defaultSalesperson: 'Barrett',
+      input: { customer: 'Synthetic midpoint', lifecycleStage: 'Draft' },
+      lines: [{ ...sdds, ...midpoint.sourcePatch }],
+    });
+    const reopenedMidpoint = await repository.findById(savedMidpoint.internalJobId);
+    assert.ok(reopenedMidpoint);
+    const reloaded = calculateGlassGeometry(reopenedMidpoint.lines[0]);
+    assert.deepEqual(reloaded.glassUnits, midpoint.calculatedGeometry.glassUnits);
+    assert.deepEqual(reloaded.glassCalc, midpoint.calculatedGeometry.glassCalc);
+    const projectedMidpoint = structuredClone(reopenedMidpoint);
+    for (const specification of projectedMidpoint.lines[0].sidelightSpecifications ?? []) {
+      delete specification.glassWidthRoundedUp;
+    }
+    assert.deepEqual(calculateGlassGeometry(projectedMidpoint.lines[0]).glassCalc, reloaded.glassCalc);
+    const document = generateWorkOrderDocument(projectedMidpoint, { generatedAt: '2026-07-22T18:30:00.000Z', generatedDate: '2026-07-22' });
+    assert.match(JSON.stringify(document), /13(?: |\\u00a0|\u00a0)7\/8/);
+
+    assert.doesNotMatch(JSON.stringify(document), /Cut inactive slab|Remove 1\/16/);
+
     const partial = await repository.update({ internalJobId: jobId, expectedRevision: 4, actorUserId: actor, input: { customer: 'Legacy J2A', lifecycleStage: 'Draft' }, lines: [glassLine()] });
     assert.equal(partial.lines[0].glassCalcStatus, 'Glass Detail Needed');
     assert.equal(partial.lines[0].lineId, firstLineId);
     assert.equal(partial.shopHours, 3, 'known SD base remains estimated while glass detail is incomplete');
     const reopenedPartial = await repository.findById(jobId);
-    assert.deepEqual(reopenedPartial?.lines[0], partial.lines[0], 'partial state survives reopen exactly');
+    assert.deepEqual(reopenedPartial?.lines[0], JSON.parse(JSON.stringify(partial.lines[0])), 'partial JSON-persisted state survives reopen; undefined optional metadata is omitted');
 
     const archived = await repository.update({ internalJobId: jobId, expectedRevision: 5, actorUserId: actor, input: { customer: 'Legacy J2A', lifecycleStage: 'Draft' }, lines: [{ ...partial.lines[0], lineStatus: 'Archived' }] });
     assert.equal(archived.shopHours, null); assert.equal(archived.lines[0].glassCalcStatus, 'Glass Detail Needed');
@@ -86,7 +124,7 @@ async function main() {
     assert.equal(reopenedTtt?.lines[0].doubleDoorAstragal, 'wood-ferco-astra-lock');
     assert.equal(reopenedTtt?.lines[0].glassCalc?.transomHeight, `12 1/8"`);
     const tttDuplicate = structuredClone(reopenedTtt!.lines[0]);
-    tttDuplicate.lineId = secondLineId; tttDuplicate.transomTBarSize = '1.5'; tttDuplicate.doubleDoorAstragal = 'standard-metal-ds347';
+    tttDuplicate.lineId = secondLineId; tttDuplicate.transomTBarSize = '1.5'; tttDuplicate.unitTBarControl={source:'manual',size:'1.5'}; tttDuplicate.doubleDoorAstragal = 'standard-metal-ds347';
     const isolatedTtt = await repository.update({ internalJobId: tttJob.internalJobId, expectedRevision: 1, actorUserId: actor, input: { customer: 'TTT persistence', lifecycleStage: 'Draft' }, lines: [reopenedTtt!.lines[0], tttDuplicate] });
     assert.deepEqual(isolatedTtt.lines.map((entry) => entry.glassCalc?.transomHeight), [`12 1/8"`, `12 7/8"`], 'duplicate TTT lines recalculate independently from their selected T-bar');
     assert.deepEqual(isolatedTtt.lines.map((entry) => entry.doubleDoorAstragal), ['wood-ferco-astra-lock', 'standard-metal-ds347'], 'duplicate astragal selection is copied state and remains line-isolated');

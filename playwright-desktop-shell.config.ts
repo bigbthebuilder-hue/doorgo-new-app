@@ -13,6 +13,7 @@ export default defineConfig({
     { find: '@/lib/jobs/saved-job-print-actions', replacement: path.resolve('tests/desktop-shell/saved-job-print-actions-shim.ts') },
     { find: '@/lib/jobs/work-order-send-actions', replacement: path.resolve('tests/desktop-shell/saved-job-print-actions-shim.ts') },
     { find: '@/lib/production-bookings/hour-review-actions', replacement: path.resolve('tests/desktop-shell/hour-review-actions-shim.ts') },
+    { find: '@/lib/jobs/production-association-actions', replacement: path.resolve('tests/desktop-shell/production-association-shim.ts') },
     { find: '@/lib/jobs/job-intake-actions', replacement: path.resolve('tests/desktop-shell/job-intake-actions-shim.ts') },
     { find: 'next/navigation', replacement: path.resolve('tests/desktop-shell/next-navigation-shim.ts') },
     { find: 'server-only', replacement: path.resolve('tests/desktop-shell/server-only-shim.ts') },

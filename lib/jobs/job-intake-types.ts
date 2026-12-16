@@ -28,6 +28,8 @@ export type SidelightSpecification = {
   side: 'left' | 'right';
   index: number;
   finishedWidth: string | null;
+  /** The calculated glass is 1/32 inch wider than the frame allowance. */
+  glassWidthRoundedUp?: true;
   tBarSize: GlassTBarSize | null;
   glassTypeCode: GlassTypeCode | null;
   customGlassDescription: string | null;
@@ -149,7 +151,7 @@ export type NativeDoorLine = {
 
 export type DoorLineInput = Partial<Omit<NativeDoorLine,
   'createdAt' | 'updatedAt' | 'createdByUserId' | 'updatedByUserId'
->> & Record<string, unknown>;
+>> & Record<string, unknown> & {dimensionReview?:string|null};
 
 export type NativeJobHeader = {
   internalJobId: string;
@@ -227,7 +229,7 @@ export type JobHeaderInput = Partial<Record<keyof JobHeaderFields, unknown>> & {
   productionAdjustment?: number | null;
   productionCalculatedHours?: number | null;
   productionRateRevision?: number | null;
-  productionModel?: {calculated:number;rateRevision?:number;planRevision?:number;confirmed?:boolean;changes?:{id:string;updatedAt:string;hours:number;date?:string;closedAcknowledged?:boolean}[]};
+  productionModel?: {association?:{commandId:string;bookingId:string;updatedAt:string;hoursChoice:'scheduled'|'calculated'|'agree'};calculated:number;rateRevision?:number;planRevision?:number;confirmed?:boolean;changes?:{id:string;updatedAt:string;hours:number;date?:string;closedAcknowledged?:boolean}[]};
 };
 
 export type CreateJobHeaderCommand = {

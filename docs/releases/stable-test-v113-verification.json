@@ -1,12 +1,4 @@
 {
-  "finalRuntime": "49cade40a3bf7c5cf54c77d7c5368424d886920f",
-  "finalDeployment": "dpl_2Yhxu4fMUR9atVRGsgc7AR9FvnM3",
-  "stableUrl": "https://doorgo-test-bigbthebuilder-hues-projects.vercel.app",
-  "finalExistingRecordPreservation": {"tables":42,"mismatch":[]},
-  "permissionRefresh": "Owner explicitly approved the five-account refresh of derived grants 16 to 50; saved assignments unchanged",
-  "administratorLogin": "Passed existing credentials and retained final session",
-  "browserSave": {"job":"DG-000019","revision":4,"calculated":0.25,"adjustment":0.75,"total":1,"completed":true},
-  "allowance": "Exact counters unavailable; two successful local builds and two Preview builds",
   "productionBaseline": "9ec1ef5bc31c962cd555af3a13b0fa9ccfa16a73",
   "productionRuntime": "003f51a6a77b78079f9bea5dd0438086bcf8c730",
   "testBeforeBranch": "c31fa773d3f12c58833fea4dab4cdf0767cf1191",

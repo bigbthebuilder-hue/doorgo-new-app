@@ -152,7 +152,7 @@ export async function loadProductionBoardReadOnly(params: {
     const [plans,jobs,allocations]=await Promise.all([
       supabase.from('dg_production_plans').select('job_id,revision,total_hours,started_at').in('job_id',ids),
       readProductionJobMetadata(supabase,ids),
-      supabase.from('dg_production_bookings').select('linked_internal_job_id,shop_hours,completed_at,legacy_assumed_completed').in('linked_internal_job_id',ids).is('deleted_at',null).is('cancelled_at',null).eq('booking_kind','production').eq('status','active').eq('schedule_status','confirmed').or('board_visible.is.null,board_visible.eq.true'),
+      supabase.from('dg_production_bookings').select('booking_id,linked_internal_job_id,shop_hours,completed_at,legacy_assumed_completed,locked').in('linked_internal_job_id',ids).is('deleted_at',null).is('cancelled_at',null).eq('booking_kind','production').eq('status','active').eq('schedule_status','confirmed').or('board_visible.is.null,board_visible.eq.true'),
     ]);
     if(plans.error||allocations.error)throw new Error('Production allocation metadata could not be loaded.');
     for(const row of bookingRows.filter(row=>ids.includes(row.linked_internal_job_id??''))){
@@ -162,7 +162,7 @@ export async function loadProductionBoardReadOnly(params: {
       const completedHours=Math.round(siblings.filter(b=>b.completed_at||b.legacy_assumed_completed).reduce((n,b)=>n+Number(b.shop_hours??0),0)*100)/100;
       const outstandingHours=Math.round(siblings.filter(b=>!b.completed_at&&!b.legacy_assumed_completed).reduce((n,b)=>n+Number(b.shop_hours??0),0)*100)/100;
       const totalHours=Number(job.shop_hours??0);
-      row.allocation={calculatedHours:job.production_calculated_hours===null?null:Number(job.production_calculated_hours),manualAdjustment:job.production_adjustment===null?null:Number(job.production_adjustment),managed:Boolean(plan),allocationCount:siblings.length,planRevision:Number(plan?.revision??0),jobRevision:Number(job.revision),totalHours,completedHours,outstandingHours,differenceHours:Math.round((totalHours-completedHours-outstandingHours)*100)/100,startedAt:plan?.started_at??null};
+      row.allocation={calculatedHours:job.production_calculated_hours===null?null:Number(job.production_calculated_hours),manualAdjustment:job.production_adjustment===null?null:Number(job.production_adjustment),managed:Boolean(plan),allocationCount:siblings.length,combineEligible:row.shop_hours!==null&&Number(row.shop_hours)>0&&!row.completed_at&&!row.legacy_assumed_completed&&!row.locked&&siblings.some(b=>b.booking_id!==row.booking_id&&!b.completed_at&&!b.legacy_assumed_completed&&!b.locked&&b.shop_hours!==null&&Number(b.shop_hours)>0),planRevision:Number(plan?.revision??0),jobRevision:Number(job.revision),totalHours,completedHours,outstandingHours,differenceHours:Math.round((totalHours-completedHours-outstandingHours)*100)/100,startedAt:plan?.started_at??null};
     }
   }
   const productionBoard=normalizeProductionBoard(bookingRows, jobRows, capacityRows, {

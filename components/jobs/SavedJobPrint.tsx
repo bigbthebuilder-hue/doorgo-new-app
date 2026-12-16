@@ -4,7 +4,7 @@ import { loadSavedJobPrintAction } from '@/lib/jobs/saved-job-print-actions';
 import { sendWorkOrderAction } from '@/lib/jobs/work-order-send-actions';
 import type { SavedJobPrintKind } from '@/lib/jobs/saved-job-print-contract';
 import { DoorLabelDialog } from './DoorLabelDialog';
-import { WorkOrderPreview } from './WorkOrderPreview';
+import { JobDocumentWorkspace } from './JobDocumentWorkspace';
 
 export type SavedPrintRequest = { internalJobId: string; kind: SavedJobPrintKind };
 export function SavedJobPrint({ request, onClose, onReady }: { request: SavedPrintRequest; onClose: () => void; onReady?: () => void }) {
@@ -27,6 +27,6 @@ export function SavedJobPrint({ request, onClose, onReady }: { request: SavedPri
   if (labelContext) return <DoorLabelDialog job={labelContext.job} onClose={onClose} onReady={previewReady}/>;
   return <dialog aria-label="Saved job printing" className="saved-job-print-dialog" data-saved-job-print onCancel={onClose} ref={dialog}>
     <header><button type="button" className="app-button" onClick={() => { setResult(null); notified.current = false; setAttempt(value => value + 1); }}>Reload latest saved</button><strong>{request.kind === 'labels' ? 'Print Labels' : 'Print Work Order'}</strong><button type="button" className="app-button" onClick={onClose}>Close preview</button></header>
-    {!result ? <p role="status">Loading latest saved job…</p> : !result.ok ? <div><p role="alert">{result.message}</p><button className="app-button" type="button" onClick={() => { setResult(null); setAttempt(value => value + 1); }}>Retry</button></div> : result.context.kind === 'work-order' ? <WorkOrderPreview {...result.context} canViewCalendar={result.canViewCalendar} initialAction="preview" onReady={previewReady} recipients={result.recipients} recipientDirectoryError={result.recipientDirectoryError} sendWorkOrder={sendWorkOrderAction}/> : null}
+    {!result ? <p role="status">Loading latest saved job…</p> : !result.ok ? <div><p role="alert">{result.message}</p><button className="app-button" type="button" onClick={() => { setResult(null); setAttempt(value => value + 1); }}>Retry</button></div> : result.context.kind === 'work-order' ? <JobDocumentWorkspace job={result.context.job} initialKind={request.kind} workOrder={{...result.context,canViewCalendar:result.canViewCalendar,initialAction:"preview",onReady:previewReady,recipients:result.recipients,recipientDirectoryError:result.recipientDirectoryError,sendWorkOrder:sendWorkOrderAction}}/> : null}
   </dialog>;
 }

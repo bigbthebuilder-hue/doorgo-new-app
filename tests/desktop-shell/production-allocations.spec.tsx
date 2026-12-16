@@ -66,3 +66,10 @@ test('Combine auto-selects the sole receiver and previews both dates before subm
  expect(requests.at(-1)).toMatchObject({operation:'combine',expectedRevision:2,input:{jobRevision:3,bookingId:'TEST-allocation',destinationId:'TEST-receiver',destinationUpdatedAt:'2026-12-10T15:00:00Z'}});
  expect(requests.at(-1).input.hours).toBeUndefined();
 });
+
+test('Combine is absent when the authoritative source/receiver eligibility is false',async({mount})=>{
+ const view=await mount(<ProductionAllocationsHarness combineEligible={false}/>);
+ await view.getByText('Schedule',{exact:true}).click();
+ await expect(view.getByRole('button',{name:'Combine',exact:true})).toHaveCount(0);
+ await expect(view.getByRole('button',{name:'Edit allocation'})).toBeVisible();
+});

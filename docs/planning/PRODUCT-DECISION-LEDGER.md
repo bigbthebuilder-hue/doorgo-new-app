@@ -1,5 +1,17 @@
 # DoorGo — Planning and product decisions
 
+## v1.1.4 maintenance investigation — December 15, 2026
+
+Investigation only, against Production main `9ec1ef5` / runtime `003f51a` and Stable Test `159690a` / runtime `49cade4`, both existing deployments READY. [Complete investigation](v114-maintenance-investigation.md) contains actual read-only Blue Moon findings, source/effective-SQL evidence, uncertainties, proposed recovery, owner decisions and regression matrix. [Documentation checkpoint register](../releases/README.md#v114-maintenance-investigation--december-15-2026).
+
+Confirmed: linked Calendar production creation omits the modeled-hour payload required by the effective Job writer; its generic catch mislabels failures as permissions/fulfillment. Search options omit hours. Existing SO renumber conflict protection cannot distinguish a legitimate earlier standalone booking from another conflicting relationship. Combine is offered without positive source hours/another eligible receiver. Source identifies pending-state Job Actions removal, selected/dirty permission-label contrast, shared sizing layout contributors and sales guidance mixed into manufacturing output.
+
+Blue Moon DG-000045 / SO1738655 remains untouched, revision 8: calculated 1h, adjustment -1h, effective 0h, no Shop Date, explicitly linked unmanaged undated booking and no plan. December22 unscheduling and old standalone history remain audited. No committed-null hour transition was found. Exact prior positive Job-editor save failure and historical blank display remain unconfirmed; current permissions do not justify permission changes. Recovery requires separately approved desired hours/date and a tested model-aware transaction. No delete/recreate or bulk correction.
+
+M09 reference sequence reproduced: DD Fit to RO retains 14½-inch sidelights and cuts the inactive slab 1 5/16 inches when RO becomes107. Existing tests expressly preserve that authority. Owner-proposed glass-first precedence, fixed/custom panel constraints, equal-width rounding and optional inch-mark behavior remain decisions, **not approved requirements**. No arithmetic defect established and no formulas changed. M06 unified documents remains a proposed enhancement using existing generators and saved-revision authority.
+
+Recommendation only: prioritize M03/M07/M01 integrity package; independently approve M09 policy and keep M06 separate. M02/M08/M04/M05 can be bounded presentation corrections after authorization. M03 likely requires a narrow function/trigger migration; exact M07 migration scope depends on the chosen scheduling transaction. No implementation, migration, data correction, permission/auth change or deployment authorized/performed. Production/Stable Test, accepted layouts, allocation/capacity rules, acceptance/recovery checkpoints and unfinished catalogue investigation remain preserved. Physical printing/scanning remains outstanding. Stop at documentation preservation.
+
 ## v1.1.2 — December 12, 2026
 
 Owner accepted isolated checkpoint 064e6f17289bf0474b7044952eebedc3be327765 and explicitly authorized controlled Production release. This entry updates the v1.1.1 continuity recorded in R05-DG-Planning; older planning/source ledgers remain historical evidence.
@@ -47,3 +59,28 @@ Job aggregate validation uses the existing canonical header/door validators befo
 Verification: targeted canonical diagnostic tests, TypeScript, scoped lint, production build, synthetic hosted Admin navigation/save-failure and job validation interaction checks. No real customer or account mutations, migrations, Production or stable Test deployment occurred. Owner acceptance of authenticated persistence, physical-device usability and final release authorization remain outstanding. Final runtime and verification details are in ui3-corrections.md.
 
 Final ui.3 runtime: efc1377, Preview READY at https://doorgo-new-i7vqsbqyy-bigbthebuilder-hues-projects.vercel.app . See [correction report](../releases/ui3-corrections.md) for targeted evidence and outstanding owner acceptance. Production hold remains.
+
+
+## v1.1.3 controlled Production release — December 13, 2026
+
+Owner accepted ui.3 development 9f5b5e2 / acceptance cb58cea, including Admin/Calendar corrections, layouts and additional production scheduling. TEST Failed Adoption remains a deliberate synthetic-data exception: correction behavior unconfirmed, no application regression established; no further investigation performed.
+
+Release uses the development tree with normal Production Supabase/Auth/email integration (byte-identical to v1.1.2 for these adapters), normal DoorGo/PWA identity and v1.1.3 version. Acceptance branch isolation overrides are excluded. Development-only public/interface-review bundle is removed from the Production release; accepted implementation/layouts are unchanged.
+
+Recovery: recovery/v113-production-v112 preserves main 9188574; immutable prior READY Production dpl_47ppbmnR12xPTXE1HXy1bnyibKia at 0c6c443 remains available. recovery/v113-accepted-ui3 preserves 9f5b5e2. Application recovery retains existing database definitions and all current data; no migration or data rollback is involved.
+
+Completed candidate verification is reused. Release-specific checks cover version, clean integration boundaries, build/typecheck, current Production deployment and non-mutating live smoke. Physical printing/scanning remains outstanding. Final status: see docs/releases/v1.1.3-production.md.
+
+Final v1.1.3 status: successfully released, READY / Production / Current at https://doorgo-new-app.vercel.app ; runtime 003f51a / dpl_9pVALF5hvpPXUfgqq2tNwhsURAvL. Targeted non-mutating smoke passed; stable Test unchanged. Protected authenticated workflows reuse accepted candidate evidence. Printing/scanning remains outstanding. The prior interface release hold is superseded only for this owner-authorized release. Full release evidence: docs/releases/v1.1.3-production.md.
+
+## v1.1.4 controlled development authorized — December 15, 2026
+
+Owner accepted investigation 5efd8ea and authorized sequential independently recoverable Packages A–D, including 4-13/16-inch stock jamb and the stated adjustable-glass sizing hierarchy. Production release and actual Blue Moon recovery remain held. Package A candidate and isolated tests are recorded in [development register](../releases/v114/DEVELOPMENT.md). No bulk adoption, customer corrections, catalogue implementation or auth/permission restructuring. Further manufacturing decisions remain bounded to examples for owner review; they do not block A/B. Preserve unfinished catalogue documentation in the original worktree and all existing branches.
+
+Package A is preserved remotely at7ecbd0b with recovery/v114-package-a. Package B implements the authorized sizing layout, stable save controls, permission contrast, manufacturing-only Work Order guidance and nondefault4-13/16 stock jamb. Existing layout/functionality outside those corrections is retained. See v114/DEVELOPMENT for targeted tests and holds.
+
+Package B remotely preserved at71cc7bd. Package C applies the approved glass-first committed-edit hierarchy and shared dimension formats. Equal-width grid, fixed stock/custom panel and explicit custom slab edge cases are isolated for owner review with concrete examples in v114-manufacturing-decisions.md. No new tolerance, unequal sidelights, allowance change, historical backfill or schema change. Existing saved geometry fixtures retain their outputs.
+
+## 2026-12-15 — v1.1.4 Package D implementation
+
+Authorized shared saved Job document workspace implemented after A–C checkpoints. Work Order/Labels share one authorized saved revision, retain independent previews/controls and selection state; both print paths reject stale revisions. Existing entry points/navigation retained. Physical printing, barcode scanning and native PDF viewer acceptance remain outstanding. No Production release authorization inferred. Actual Blue Moon recovery still requires separately confirmed hours/date and authorization; synthetic relationship rehearsal passed without customer changes.

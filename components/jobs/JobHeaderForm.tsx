@@ -2,6 +2,7 @@
 import {doorLineIssues,type DoorLineIssue} from '@/lib/jobs/door-line-validation-presentation';
 import {normalizeJobHeaderInput} from '@/lib/jobs/job-intake-contract';
 import {Icon} from '../ui/Icon';
+import {reviewProductionAssociation,type ProductionAssociationCandidate} from '@/lib/jobs/production-association-actions';
 import {loadProductionHourReview} from '@/lib/production-bookings/hour-review-actions';
 import {ProductionHoursConfirmation} from '../calendar/ProductionHoursConfirmation';
 import {ManualHoursIndicator} from '../calendar/ManualHoursIndicator';
@@ -17,7 +18,6 @@ import type { DoorLineInput, JobHeaderInput, JobLifecycleStage, NativeJobAggrega
 import type { LegacyTransferIssue, UnifiedTransferIdentifier } from '@/lib/jobs/legacy-transfer-types';
 import { unresolvedTransferBlockers } from '@/lib/jobs/legacy-transfer-import-contract';
 import { workOrderOutputDecision, type WorkOrderOutputIntent } from '@/lib/jobs/work-order-preview-contract';
-import { DoorLabelDialog } from './DoorLabelDialog';
 import { jobSpecificationSnapshot, pendingDoorLabelSaves, retainPendingDoorLabelEdits } from '@/lib/jobs/door-label-save-contract';
 import { intakeChangeText, lastSavedIntakeChange, stampIntakeChange, type IntakeMutation } from '@/lib/jobs/mobile-intake';
 import { DoorLineWorkspace } from './DoorLineWorkspace';
@@ -138,6 +138,10 @@ export function JobHeaderForm({ productionAllocated=false,
   inAppShell?: boolean;
   returnTo?: JobEditorReturnTarget;
 }) {
+  const [associationReview,setAssociationReview]=useState<{candidate:ProductionAssociationCandidate;calculated:number}|null>(null);
+  const associationResolution=useRef<((choice:'scheduled'|'calculated'|null)=>void)|null>(null);
+  const associationAttempt=useRef<{key:string;id:string}|null>(null);
+  const pendingAssociation=useRef<{key:string;input:JobHeaderInput & {shopHours:number|null;shopHoursSource:string|null};association:NonNullable<JobHeaderInput['productionModel']>['association']}|null>(null);
   const [hourReview,setHourReview]=useState<{review:NonNullable<Awaited<ReturnType<typeof loadProductionHourReview>>>;calculated:number;desired:number}|null>(null);
   const hourResolution=useRef<((model:JobHeaderInput['productionModel']|null)=>void)|null>(null);
   const router = useRouter();
@@ -200,7 +204,7 @@ export function JobHeaderForm({ productionAllocated=false,
     deliveryDate: values.fulfillmentPlan === 'Delivery' ? values.deliveryDate : null,
     customerPickupDate: values.fulfillmentPlan === 'Customer Pickup' ? values.customerPickupDate : null,
     shopDateSource: values.shopDate.trim() ? 'Manual' : null,
-  }, lines, shopTimeRates), [values, lifecycleStage, lines, pendingPoNumber, shopTimeRates,shopTimeRevision]);
+  }, lines, shopTimeRates), [values, lifecycleStage, lines, pendingPoNumber, shopTimeRates,shopTimeRevision,job]);
   const [hoursDraft,setHoursDraft]=useState<string|null>(null);
   const effectiveShopHours = hoursDraft ?? (input.shopHours === null || input.shopHours === undefined ? '' : String(input.shopHours));
   const effectiveShopHoursSource = input.shopHoursSource ?? '';
@@ -307,9 +311,29 @@ export function JobHeaderForm({ productionAllocated=false,
       return null;
     }
     setMessage(null); setFieldErrors({}); commandId.current ??= globalThis.crypto.randomUUID();
-    const saveInput=withEffectiveShopHours(input,lines,shopTimeRates);
+    let saveInput=withEffectiveShopHours(input,lines,shopTimeRates);
+    let association:NonNullable<JobHeaderInput['productionModel']>['association'];
+    const associationKey=JSON.stringify([job?.internalJobId,job?.revision,saveInput,lines]);
+    if(pendingAssociation.current?.key===associationKey){association=pendingAssociation.current.association;saveInput={...saveInput,...pendingAssociation.current.input};}
+    else if(!transferReview&&saveInput.bizTrackSalesOrder&&String(saveInput.bizTrackSalesOrder).trim()!==job?.bizTrackSalesOrder){
+      const found=await reviewProductionAssociation(String(saveInput.bizTrackSalesOrder).trim(),job?.internalJobId);
+      if(!found.ok){setMessage({kind:'error',text:found.message});return null;}
+      if(found.candidate){
+        const candidate=found.candidate,calculated=saveInput.productionCalculatedHours;
+        if(typeof calculated!=='number'){setMessage({kind:'error',text:'A reliable calculated estimate is required to associate production. Your edits have been kept.'});return null;}
+        const choice=await new Promise<'scheduled'|'calculated'|null>(resolve=>{associationResolution.current=resolve;setAssociationReview({candidate,calculated});});
+        if(!choice)return null;
+        const desired=choice==='calculated'?calculated:candidate.hours;
+        if(desired===null)return null;
+        const key=JSON.stringify([job?.internalJobId,job?.revision,saveInput,lines,candidate,choice]);
+        if(associationAttempt.current?.key!==key)associationAttempt.current={key,id:crypto.randomUUID()};
+        association={commandId:associationAttempt.current.id,bookingId:candidate.bookingId,updatedAt:candidate.updatedAt,hoursChoice:choice};
+        saveInput={...saveInput,shopHours:desired,productionAdjustment:desired-calculated,shopDate:candidate.date,shopDateSource:candidate.date?'Manual':null};
+        pendingAssociation.current={key:associationKey,input:saveInput,association};
+      }
+    }
     let productionModel:JobHeaderInput['productionModel'];
-    if(job){
+    if(job&&!association){
       let review:Awaited<ReturnType<typeof loadProductionHourReview>>;
       try{review=await loadProductionHourReview(job.internalJobId);}catch{setMessage({kind:'error',text:'Production review is unavailable. Your edits have been kept.'});return null;}
       if(!review){setMessage({kind:'error',text:'Production could not be reviewed. No changes saved.'});return null;}
@@ -319,11 +343,12 @@ export function JobHeaderForm({ productionAllocated=false,
         if(!confirmed)return null;productionModel={...confirmed,rateRevision:shopTimeRevision};
       }
     }
+    if(association)productionModel={calculated:Number(saveInput.productionCalculatedHours),rateRevision:shopTimeRevision,association};
     const result = job
       ? await updateDraftJobAction({ internalJobId: job.internalJobId, expectedRevision: job.revision, input: {...saveInput,productionModel}, lines, ...(atomicLabels.length ? { labelChanges: atomicLabels } : {}) })
       : transferReview
         ? await createTransferredJobAction({ commandId: commandId.current as string, rawPayload: transferReview.rawPayload, input: withEffectiveShopHours(input, lines, shopTimeRates), lines })
-        : await createDraftJobAction({ commandId: commandId.current as string, input: withEffectiveShopHours(input, lines, shopTimeRates), lines });
+        : await createDraftJobAction({ commandId: commandId.current as string, input: {...saveInput,productionModel}, lines });
     if (!result.ok) {
       setEarlySalesOrderError(false);
       setMessage({ kind: 'error', text: result.message });
@@ -333,6 +358,7 @@ export function JobHeaderForm({ productionAllocated=false,
       if (Object.keys(result.fieldErrors ?? {}).length) setJobDetailsOpen(true);
       return null;
     }
+    pendingAssociation.current=null;
     setJob(result.job);
     const savedValues = initialValues(result.job, defaultSalesperson);
     const savedPoNumberText = poNumberText(savedValues.poNumbers);
@@ -397,10 +423,9 @@ export function JobHeaderForm({ productionAllocated=false,
     });
   }
 
-  const [labelJob, setLabelJob] = useState<NativeJobAggregate | null>(null);
   const bottomStatus = intakeSaving ? 'Saving door…' : message?.text ?? null;
-  const archiveTarget = jobArchiveTarget(job, canEdit && !intakeSaving && !isPending);
-  const deleteTarget = jobDeleteTarget(job, canPermanentlyDelete && !intakeSaving && !isPending);
+  const archiveTarget = jobArchiveTarget(job, canEdit);
+  const deleteTarget = jobDeleteTarget(job, canPermanentlyDelete);
   const bottomActions = <>
     <button className="app-button app-button-secondary" onClick={leave} type="button"><Icon name="exit"/>Exit</button>
     {job ? <details className="job-work-order-menu relative" open={openBottomMenu === 'documents'} ref={documentsMenu}><summary className="app-button app-button-secondary cursor-pointer list-none" onClick={(event) => { event.preventDefault(); setOpenBottomMenu((current) => current === 'documents' ? null : 'documents'); }}><Icon name="documents"/>Documents <Icon name="chevron"/></summary><div className="absolute bottom-full right-0 z-20 mb-1 grid min-w-44 gap-1 rounded-md border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"><span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Work Order</span><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => openWorkOrder('preview')} type="button"><Icon name="documents"/>Preview</button><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => openWorkOrder('download')} type="button"><Icon name="download"/>Download</button><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => openWorkOrder('print')} type="button"><Icon name="print"/>Print Work Order</button><button className="app-button app-button-secondary justify-start" disabled={isPending || intakeSaving} onClick={() => {
@@ -409,23 +434,23 @@ export function JobHeaderForm({ productionAllocated=false,
         setMessage({ kind: 'error', text: 'Apply or cancel the door editor changes before printing door labels.' });
         return;
       }
-      if (!dirty) { setLabelJob(job); return; }
+      if (!dirty) { router.push(`/jobs/${job.internalJobId}/work-order?action=labels`); return; }
       if (!canEdit) { setMessage({ kind: 'error', text: 'You do not have permission to save these changes.' }); return; }
       startTransition(async () => {
         try {
           const saved = await persistAggregate();
-          if (saved) setLabelJob(saved);
+          if (saved) router.push(`/jobs/${saved.internalJobId}/work-order?action=labels`);
         } catch {
           setMessage({ kind: 'error', text: 'DoorGo could not save this Job. Please try again.' });
         }
       });
     }} type="button"><Icon name="label"/>Print Door Labels</button><WorkOrderSendEntryButton dirty={dirty} disabled={isPending || intakeSaving} hasSavedJob={Boolean(job)} hasUnappliedLineChanges={hasUnappliedLineChanges} onBlocked={(text) => setMessage({ kind: 'error', text })} onOpen={() => router.push(outputPath(job.internalJobId, 'send'))}/></div></details> : null}
-    {archiveTarget || deleteTarget ? <details className="job-actions-menu relative" open={openBottomMenu === 'job-actions'} ref={jobActionsMenu}><summary className="app-button app-button-secondary cursor-pointer list-none" onClick={(event) => { event.preventDefault(); setOpenBottomMenu((current) => current === 'job-actions' ? null : 'job-actions'); }}><Icon name="menu"/>Job Actions <Icon name="chevron"/></summary><div className="absolute right-0 z-20 grid min-w-52 gap-1 rounded-md border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"><span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Job Actions</span><JobArchiveControl onArchive={archiveDraftJobAction} onNavigate={(path) => router.push(path)} target={archiveTarget}/><JobDeleteControl onDelete={deleteDraftJobAction} onNavigate={(path) => router.push(path)} target={deleteTarget}/></div></details> : null}
-    {canEdit ? <>{navigationDirty ? <span className="job-unsaved-hint" role="status">Save to apply changes</span> : null}<button aria-busy={pendingSaveIntent==='save'||undefined} className="app-button app-button-primary" disabled={isPending || intakeSaving || salesOrderChecking || Boolean(fieldErrors.bizTrackSalesOrder) || Boolean(transferReview && unresolvedTransferBlockers(transferReview.blockers).length)} onClick={() => save(false)} type="button"><Icon name="save"/>{pendingSaveIntent==='save' ? 'Saving…' : transferReview ? 'Save as Native Job' : 'Save'}</button>{!transferReview ? <button aria-busy={pendingSaveIntent==='exit'||undefined} className="app-button app-button-dark" disabled={isPending || intakeSaving || salesOrderChecking || Boolean(fieldErrors.bizTrackSalesOrder)} onClick={() => save(true)} type="button"><Icon name="exit"/>{pendingSaveIntent==='exit'?'Saving…':'Save and Exit'}</button> : null}</> : null}
+    {archiveTarget || deleteTarget ? <details className="job-actions-menu relative" aria-busy={isPending||intakeSaving||undefined} open={!isPending && !intakeSaving && openBottomMenu === 'job-actions'} ref={jobActionsMenu}><summary aria-disabled={isPending||intakeSaving} tabIndex={isPending||intakeSaving?-1:0} className="app-button app-button-secondary cursor-pointer list-none" onClick={(event) => { event.preventDefault(); if(isPending||intakeSaving)return;setOpenBottomMenu((current) => current === 'job-actions' ? null : 'job-actions'); }}><Icon name="menu"/>Job Actions <Icon name="chevron"/></summary><div className="absolute right-0 z-20 grid min-w-52 gap-1 rounded-md border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"><span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Job Actions</span><JobArchiveControl onArchive={archiveDraftJobAction} onNavigate={(path) => router.push(path)} target={archiveTarget}/><JobDeleteControl onDelete={deleteDraftJobAction} onNavigate={(path) => router.push(path)} target={deleteTarget}/></div></details> : null}
+    {canEdit ? <><span className="job-unsaved-hint" style={{visibility:navigationDirty?'visible':'hidden'}} aria-hidden={!navigationDirty} role="status">Save to apply changes</span><button aria-busy={pendingSaveIntent==='save'||undefined} className="app-button app-button-primary job-save-button" disabled={isPending || intakeSaving || salesOrderChecking || Boolean(fieldErrors.bizTrackSalesOrder) || Boolean(transferReview && unresolvedTransferBlockers(transferReview.blockers).length)} onClick={() => save(false)} type="button"><Icon name="save"/>{pendingSaveIntent==='save' ? 'Saving…' : transferReview ? 'Save as Native Job' : 'Save'}</button>{!transferReview ? <button aria-busy={pendingSaveIntent==='exit'||undefined} className="app-button app-button-dark job-save-exit-button" disabled={isPending || intakeSaving || salesOrderChecking || Boolean(fieldErrors.bizTrackSalesOrder)} onClick={() => save(true)} type="button"><Icon name="exit"/>{pendingSaveIntent==='exit'?'Saving…':'Save and Exit'}</button> : null}</> : null}
   </>;
   return (
     <>
-    {labelJob ? <DoorLabelDialog job={labelJob} onClose={() => setLabelJob(null)}/> : null}
+    {associationReview?<div className="production-confirmation-overlay" role="dialog" aria-modal="true" aria-label="Associate existing production"><section className="production-controls production-confirmation"><h2>Associate existing production</h2><p>Keep the existing booking on {associationReview.candidate.date??'Needs Attention'} with {associationReview.candidate.salesperson??'its saved salesperson'}. Its history will be retained.</p><p>Scheduled {associationReview.candidate.hours??'unknown'}h · Calculated {associationReview.calculated}h</p><div className="production-confirmation-actions"><button type="button" onClick={()=>{setAssociationReview(null);associationResolution.current?.(null);}}>Cancel</button><button type="button" disabled={associationReview.candidate.hours===null} onClick={()=>{setAssociationReview(null);associationResolution.current?.('scheduled');}}>{associationReview.candidate.hours===associationReview.calculated?'Associate production':'Retain scheduled hours'}</button>{associationReview.candidate.hours!==associationReview.calculated?<button type="button" onClick={()=>{setAssociationReview(null);associationResolution.current?.('calculated');}}>Accept calculated hours</button>:null}</div></section></div>:null}
     {inAppShell ? <ContextTopBar
       title={visibleIdentifier}
       phoneTitle={`${visibleIdentifier} · ${values.customer || 'New customer'}`}
@@ -505,7 +530,7 @@ export function JobHeaderForm({ productionAllocated=false,
       {!inAppShell ? <JobArchiveControl
         onArchive={archiveDraftJobAction}
         onNavigate={(path) => router.push(path)}
-        target={jobArchiveTarget(job, canEdit && !intakeSaving && !isPending)}
+        target={jobArchiveTarget(job, canEdit)}
       /> : null}
     </JobEditorWorkspaceFrame>
     {inAppShell ? <ContextBottomBar label="Job actions" status={<span className={message?.kind === 'error' ? 'text-rose-700' : undefined}>{bottomStatus}</span>} context="Confirmation requires one valid active door line · saving does not schedule production" actions={bottomActions}/> : null}

@@ -1,0 +1,11 @@
+# v1.1.4 isolated hosted acceptance
+
+Candidate application: development Package D checkpoint dea79cc1e89163004f65b496c522ace3d2e145a7, following independently verified A7ecbd0b, B71cc7bd and C7fc7231. Development application version v1.1.4-rc.1. Production release hold remains.
+
+Acceptance integration reuses the existing feature/dg110-hosted-acceptance branch-scoped configuration and established isolated dg_acceptance schema on Test project pxklvpkngpyglrgiwmwy. Previous candidate cb58cea is retained by recovery/v114-acceptance-before; no force update. Main and Stable Test branches/deployments/aliases are not changed. Existing acceptance-only account mutation and outbound email restrictions remain. Production integration remains on the development branch; do not release acceptance routing to main.
+
+The two new bounded RPCs are installed only in dg_acceptance; authenticated execution permitted, anonymous execution denied, empty search_path. No public Stable Test or Production migration, no historical backfill. Routing test rejects Production, missing mode, public Test mode and mismatched project; isolated schema/cookie verified. Build and hosted readiness details are recorded after deployment.
+
+Owner acceptance: native Job/standalone association identity and scheduled/calculated hours; equal hours skips extra decision; Calendar saved unknown/zero/positive hours, failed-save retention and explicit review; Combine availability; fixed Job Actions/notes/responsive sizing and Admin contrast; Work Order sales-guidance removal with manufacturing details retained; stock jamb4-13/16 persistence/output; exact shared dimension inputs and glass-first reciprocal sizing; fixed/custom review and nonrepresentable equal glass examples; shared saved document tabs, selection quantities, stale revision protection and native PDF preview/download/explicit print. Outbound Send is intentionally disabled in acceptance; its shared PDF contract is tested locally. Account/password mutations remain blocked in acceptance; business permissions are unchanged.
+
+Physical printing and barcode scanner verification remain outstanding. No actual Blue Moon recovery; separate owner confirmation of Shop Hours/date and explicit authorization remain required. Development allowance counter unavailable.

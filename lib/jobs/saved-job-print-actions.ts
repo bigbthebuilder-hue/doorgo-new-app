@@ -8,9 +8,10 @@ import { createSupabaseWorkOrderRecipientDirectorySource, listWorkOrderRecipient
 import type { WorkOrderRecipient } from './work-order-recipient-contract';
 
 export async function loadSavedJobPrintAction(internalJobId: string, kind: SavedJobPrintKind) {
+  void kind; // Entry kind is selected in the shared workspace; both use one saved revision.
   try {
     const access = await getCurrentDoorGoAccess();
-    const context = await loadSavedJobPrintWithAccess(access, internalJobId, kind, createJobIntakeRepository());
+    const context = await loadSavedJobPrintWithAccess(access, internalJobId, 'work-order', createJobIntakeRepository());
     let recipients: WorkOrderRecipient[] = [];
     let recipientDirectoryError: string | null = null;
     if (context.kind === 'work-order') {
@@ -21,4 +22,12 @@ export async function loadSavedJobPrintAction(internalJobId: string, kind: Saved
   } catch (error) {
     return { ok: false as const, message: error instanceof JobIntakeFailure ? error.message : 'The saved document could not be loaded. Please try again.' };
   }
+}
+
+export async function verifySavedJobDocumentRevision(internalJobId:string,expectedRevision:number){
+ try{
+  const access=await getCurrentDoorGoAccess();
+  const context=await loadSavedJobPrintWithAccess(access,internalJobId,'labels',createJobIntakeRepository());
+  return context.kind==='labels'&&context.job.revision===expectedRevision?{ok:true as const}:{ok:false as const,message:'The saved Job changed. Reload the document workspace before printing.'};
+ }catch{return {ok:false as const,message:'The saved Job could not be verified. Printing has been kept on hold.'};}
 }

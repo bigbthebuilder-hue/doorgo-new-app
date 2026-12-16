@@ -23,8 +23,8 @@ test('composition clicks recalculate from current RO after editing product width
     await expect(pane.locator('#glass-builder-title + p')).toHaveText(config);
     await expect(ro).toHaveValue(roValue);
     await expect(height).toHaveValue(heightValue);
-    await expect(side).toHaveValue(String(expected.sourcePatch.sidelightSpecifications?.[0].finishedWidth));
-    await expect(pane.getByLabel('Transom Product Width (inches)', { exact: true })).toHaveValue(String(calc.transomWidth));
+    await expect(side).toHaveValue(String(expected.sourcePatch.sidelightSpecifications?.[0].finishedWidth).replace(/"$/,''));
+    await expect(pane.getByLabel('Transom Product Width (inches)', { exact: true })).toHaveValue(String(calc.transomWidth).replace(/"$/,''));
     await expect(pane.getByLabel('Calculated measurements')).toContainText(String(calc.headerWidth));
     await expect(pane.getByLabel('Calculated measurements')).toContainText(String(calc.jambLeg));
     await expect(pane.getByLabel('Calculated measurements')).toContainText(String(calc.transomHeight));
@@ -52,6 +52,6 @@ test('composition clicks recalculate from current RO after editing product width
   await expect(pane.getByLabel('Calculated measurements')).toContainText('80 5/8"');
   await pane.getByRole('button', { name: 'Add transom', exact: true }).click();
   await expect(pane.locator('#glass-builder-title + p')).toHaveText('T/DS');
-  await expect(pane.getByText('Status: Glass Detail Needed', { exact: true })).toBeVisible();
+  await expect(pane.getByText('Status: Details Needed', { exact: true })).toBeVisible();
   await expect(height).toHaveValue(''); // Existing removal discards transom height; never infer it.
 });

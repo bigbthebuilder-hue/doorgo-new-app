@@ -1,0 +1,33 @@
+import {test,expect} from '@playwright/experimental-ct-react';
+import {PDFDocument} from 'pdf-lib';
+import {JobDocumentsHarness} from './JobDocumentsHarness';
+for(const width of [390,768,1600])test(`shared saved documents retain selections and independent controls at ${width}`,async({mount,page},testInfo)=>{
+ await page.setViewportSize({width,height:1000});
+ const pdf=await PDFDocument.create();pdf.addPage([612,792]);const bytes=await pdf.save();
+ await page.route('**/jobs/**/work-order/pdf?**',route=>route.fulfill({status:200,contentType:'application/pdf',body:Buffer.from(bytes)}));
+ const view=await mount(<JobDocumentsHarness/>);
+ await expect(view.getByRole('link',{name:'Go to Job',exact:true})).toBeVisible();await expect(view.getByRole('link',{name:'Go to Calendar',exact:true})).toBeVisible();
+ // This lightweight headless Chromium lacks a native PDF viewer. Verify the PDF request, then exercise the load callback explicitly.
+ await expect(view.locator('.work-order-pdf-frame')).toHaveAttribute('src',/^blob:/);
+ await view.locator('.work-order-pdf-frame').dispatchEvent('load');
+ await expect(view.getByRole('button',{name:'Print',exact:true})).toBeEnabled();
+ await view.getByRole('tab',{name:'Labels',exact:true}).click();
+ const panel=view.getByRole('tabpanel',{name:'Labels',exact:true});
+ await expect(panel.getByRole('button',{name:'Print 2 labels',exact:true})).toBeEnabled();
+ const quantities=panel.getByRole('spinbutton');await quantities.first().fill('2');
+ await expect(panel.getByRole('button',{name:'Print 3 labels',exact:true})).toBeEnabled();
+ await view.getByRole('tab',{name:'Work Order',exact:true}).click();await expect(view.getByRole('link',{name:'Download PDF'})).toBeVisible();
+ await view.getByRole('tab',{name:'Labels',exact:true}).click();await expect(quantities.first()).toHaveValue('2');
+ await expect(panel.getByRole('button',{name:'Print 3 labels',exact:true})).toBeEnabled();
+ expect(await view.evaluate(n=>n.scrollWidth<=n.clientWidth+2)).toBe(true);
+ const frame=panel.frameLocator('iframe');await expect(frame.locator('body')).toContainText('TEST document workspace');
+ await panel.locator('iframe').evaluate((node:HTMLIFrameElement)=>{(window as typeof window&{testLabelPrints?:number}).testLabelPrints=0;node.contentWindow!.print=()=>{(window as typeof window&{testLabelPrints?:number}).testLabelPrints!++;};});
+ expect(await page.evaluate(()=>(window as typeof window&{testLabelPrints:number}).testLabelPrints)).toBe(0);
+ await page.evaluate(()=>document.documentElement.setAttribute('data-stale-document','true'));
+ await panel.getByRole('button',{name:'Print 3 labels',exact:true}).click();await expect(view.getByRole('alert')).toContainText('saved Job changed');
+ expect(await page.evaluate(()=>(window as typeof window&{testLabelPrints:number}).testLabelPrints)).toBe(0);
+ await page.evaluate(()=>document.documentElement.removeAttribute('data-stale-document'));
+ await panel.getByRole('button',{name:'Print 3 labels',exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>(window as typeof window&{testLabelPrints:number}).testLabelPrints)).toBe(1);
+ await page.screenshot({path:testInfo.outputPath(`documents-${width}.png`),fullPage:true});
+});

@@ -92,9 +92,8 @@ for (const config of ['SD', 'T/SDS']) {
   const panel = fixture(config, '60', true);
   const next = reconcileGlassDoorSetupChange(panel, { ...panel, width: `3'6"` });
   assert.equal(next.roWidth, panel.roWidth);
-  assert.notDeepEqual(next.sidelightSpecifications, panel.sidelightSpecifications);
-  const result = consistent(next);
-  assert.ok(result.panelSidelights.length > 0);
+  assert.deepEqual(next.sidelightSpecifications,panel.sidelightSpecifications,'explicit custom panel widths are retained');
+  assert.equal(calculateGlassGeometry(next).status,'Blocked','fixed panel/core mismatch requires review');
   assert.ok(next.sidelightSpecifications?.every(entry => entry.panelConstructionNotes === 'Custom panel'));
 }
 for (const construction of ['low-profile-quarter-sill', 'jamb-four-sides'] as const) {
@@ -118,8 +117,8 @@ assert.notDeepEqual(changedLeaf.sidelightSpecifications, resolvedDd.sidelightSpe
 consistent(changedLeaf);
 const fitDd = { ...dd, customSlab: 'RO' };
 const fitNext = reconcileGlassDoorSetupChange(fitDd, { ...fitDd, width: `3'6"` });
-assert.deepEqual(fitNext.sidelightSpecifications, fitDd.sidelightSpecifications, 'Fit to RO DD retains its existing leaf-cut authority');
-assert.deepEqual(calculateGlassGeometry(fitNext), calculateGlassGeometry({ ...fitDd, width: `3'6"` }));
+assert.notDeepEqual(fitNext.sidelightSpecifications, fitDd.sidelightSpecifications, 'Fit to RO with adjustable glass preserves slabs and reconciles glass first');
+assert.notDeepEqual(calculateGlassGeometry(fitNext), calculateGlassGeometry({ ...fitDd, width: `3'6"` }), 'new committed edits use the approved glass-first authority');
 
 // Preserve the existing equal-width rounding contract, including DD half-step
 // splits. Do not add an exact-equality RO blocker that rejects these valid flows.

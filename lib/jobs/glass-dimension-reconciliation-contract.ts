@@ -28,7 +28,7 @@ export type GlassCommittedEdit =
   | ({ kind: 'sidelightTBar'; value: unknown } & SidelightIdentity);
 
 export type GlassDimensionReconciliation = {
-  sourcePatch: Pick<DoorLineInput, 'roWidth' | 'roHeight' | 'sidelightSpecifications'>;
+  sourcePatch: Pick<DoorLineInput, 'roWidth' | 'roHeight' | 'sidelightSpecifications' | 'dimensionReview'>;
   calculatedGeometry: GlassGeometryResult;
   blockers: GlassIssue[];
   warnings: GlassIssue[];
@@ -120,12 +120,22 @@ export function reconcileGlassDimensionCommit(input: DoorLineInput, edit: GlassC
     const calculatedGeometry = calculateGlassGeometry(input);
     return { sourcePatch: {}, calculatedGeometry, blockers: [], warnings: calculatedGeometry.warnings, informationalNotices: [] };
   };
+  if(edit.kind!=='roHeight')input={...input,dimensionReview:null};
   const positions = orderedPositions(input);
   const fixed = fixedHeaderWidth(input);
-  if (input.customSlab === 'RO' && fixed?.doorCount === 2 && edit.kind === 'roWidth') {
+  const adjustableGlass=positions.length>0&&normalizeSidelightType(input.sidelightType)!=='Panel';
+  const panelWidthsFixed=normalizeSidelightType(input.sidelightType)==='Panel'&&positions.length>0&&canonicalSidelightSpecifications(input).every(entry=>numericDimension(entry.finishedWidth).ok);
+  const explicitSlabs=input.doubleDoorSizing?.kind==='custom-slabs'||input.doubleDoorSizing?.kind==='actual-leaves';
+  if (edit.kind==='roWidth' && (panelWidthsFixed || input.customSlab==='RO'&&fixed?.doorCount===2&&!adjustableGlass)) {
     const width = numericDimension(edit.value);
     if (!width.ok) return { ...unchanged(), blockers: [issue('invalid_ro_width', 'Enter a valid RO width in inches.')] };
-    const sourcePatch = { roWidth: width.formatted };
+    const sourcePatch = { roWidth: width.formatted,dimensionReview:null as string|null,sidelightSpecifications:canonicalSidelightSpecifications(input) };
+    const geometry=calculateGlassGeometry({...input,...sourcePatch});
+    const required=numericDimension(geometry.glassCalc?.recommendedRoWidth);
+    if(panelWidthsFixed&&required.ok&&required.inches!==width.inches)sourcePatch.dimensionReview=`Fixed sidelight panel dimensions require RO ${required.formatted}. Review the opening or permitted manufacturing adjustment; panel widths have been retained.`;
+    if(explicitSlabs&&geometry.glassCalc?.widthCutDown&&numericDimension(geometry.glassCalc.widthCutDown).ok){
+      sourcePatch.dimensionReview='This opening would change explicitly specified slab widths. Review the fixed slab and panel dimensions before applying a cut.';
+    }
     const calculatedGeometry = calculateGlassGeometry({ ...input, ...sourcePatch });
     return { sourcePatch, calculatedGeometry, blockers: calculatedGeometry.blockers, warnings: calculatedGeometry.warnings, informationalNotices: [] };
   }
@@ -143,6 +153,12 @@ export function reconcileGlassDimensionCommit(input: DoorLineInput, edit: GlassC
     return { ...unchanged(), blockers: [issue(width.ok ? 'fixed_transom_width' : 'invalid_transom_width', width.ok ? 'This door-only transom width is fixed by the selected slab and door configuration.' : 'message' in width ? width.message : 'Enter a valid transom width.')] };
   }
   let specifications = canonicalSidelightSpecifications(input, positions);
+  if(edit.kind==='transomWidth'&&panelWidthsFixed){
+    const previous=calculateGlassGeometry(input),requested=numericDimension(edit.value),current=numericDimension(previous.glassCalc?.transomWidth);
+    const sourcePatch={sidelightSpecifications:specifications,dimensionReview:requested.ok&&current.ok&&requested.inches===current.inches?null:'Transom width is constrained by the specified slab and fixed panel widths. Review these dimensions before applying a change.'};
+    const calculatedGeometry=calculateGlassGeometry({...input,...sourcePatch});
+    return {sourcePatch,calculatedGeometry,blockers:calculatedGeometry.blockers,warnings:calculatedGeometry.warnings,informationalNotices:[]};
+  }
   const widths = currentWidths(input, specifications, fixed);
   if (!widths) return unchanged();
   const blockers: GlassIssue[] = [];
@@ -170,6 +186,12 @@ export function reconcileGlassDimensionCommit(input: DoorLineInput, edit: GlassC
         const sourcePatch = { roWidth: ro.formatted, sidelightSpecifications: applyWidths(specifications, adjusted) };
         const calculatedGeometry = calculateGlassGeometry({ ...input, ...sourcePatch });
         return { sourcePatch, calculatedGeometry, blockers: [issue('nonpositive_sidelight_width', 'RO width would produce a zero or negative finished sidelight.')], warnings: [], informationalNotices: [] };
+      }
+      else if(adjustableGlass && input.customSlab==='RO' && Math.abs(commonWidth*widths.length-targetTotal)>1e-9){
+        const suggestion=rounded(ro.inches+commonWidth*widths.length-targetTotal);
+        const sourcePatch={roWidth:ro.formatted,sidelightSpecifications:applyWidths(specifications,adjusted),dimensionReview:`Equal sidelights cannot fit this RO on the existing 1/16-inch grid while retaining the specified slabs. Review RO ${formatShopDimension(suggestion)} or the manufacturing adjustment; no unequal widths or new tolerance have been applied.`};
+        const calculatedGeometry=calculateGlassGeometry({...input,...sourcePatch});
+        return {sourcePatch,calculatedGeometry,blockers:calculatedGeometry.blockers,warnings:[],informationalNotices:[]};
       }
       else { specifications = applyWidths(specifications, adjusted); nextRo = ro.inches; notices.push(issue('ro_recalculated_sidelights', 'Sidelight widths were recalculated from the committed RO width.')); }
     }
@@ -201,7 +223,7 @@ export function reconcileGlassDimensionCommit(input: DoorLineInput, edit: GlassC
   }
 
   if (blockers.length || nextRo === null) return { ...unchanged(), blockers };
-  const sourcePatch = { roWidth: formatShopDimension(nextRo), sidelightSpecifications: specifications };
+  const sourcePatch = { roWidth: formatShopDimension(nextRo), sidelightSpecifications: specifications,dimensionReview:null };
   const calculatedGeometry = calculateGlassGeometry({ ...input, ...sourcePatch });
   return { sourcePatch, calculatedGeometry, blockers: calculatedGeometry.blockers, warnings: calculatedGeometry.warnings, informationalNotices: notices };
 }

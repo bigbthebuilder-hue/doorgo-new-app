@@ -11,7 +11,8 @@ import { workOrderEmailSubject } from '@/lib/jobs/work-order-send-contract';
 
 export type WorkOrderSendCallback = (request: { internalJobId: string; expectedRevision: number; acknowledged: boolean; recipientUserIds: string[] }) => Promise<{ ok: true; outcome: 'success' | 'partial' | 'failure'; message: string; failedRecipientUserIds: string[] } | { ok: false; message: string }>;
 
-export function WorkOrderPreview({ internalJobId, sourceRevision, visibleIdentifier, pdfFilename, preflight, recipients, recipientDirectoryError, sendWorkOrder, initialAction = 'preview', canViewCalendar = false, onReady }: {
+export function WorkOrderPreview({ internalJobId, sourceRevision, visibleIdentifier, pdfFilename, preflight, recipients, recipientDirectoryError, sendWorkOrder, initialAction = 'preview', canViewCalendar = false, onReady,embedded=false,verifyRevision }: {
+  embedded?:boolean;verifyRevision?:()=>Promise<boolean>;
   canViewCalendar?: boolean;
   onReady?: () => void;
   internalJobId: string;
@@ -103,17 +104,18 @@ export function WorkOrderPreview({ internalJobId, sourceRevision, visibleIdentif
     });
   }
 
+  const Root=embedded?'section':'main';
   return (
-    <main className="min-h-screen bg-slate-100 px-3 py-4 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:px-5">
+    <Root className="min-h-screen bg-slate-100 px-3 py-4 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:px-5">
       <div className="mx-auto max-w-7xl">
         <header className="work-order-preview-controls mb-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div><p className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Saved Work Order</p><h1 className="mt-1 text-2xl font-semibold">{visibleIdentifier}</h1><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{pdfFilename} · Generated from saved revision {sourceRevision}</p></div>
+            <div><p className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Work Order</p>{!embedded?<h1 className="mt-1 text-2xl font-semibold">{visibleIdentifier}</h1>:null}<p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{pdfFilename} · Generated from saved revision {sourceRevision}</p></div>
             <div className="flex flex-wrap gap-2">
-              <Link className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 font-semibold dark:border-slate-600" href={`/jobs/${internalJobId}/edit`}>Go to Job</Link>
-              {canViewCalendar ? <Link className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 font-semibold dark:border-slate-600" href="/calendar" prefetch={false} onClick={(event)=>{event.preventDefault();window.location.assign('/calendar');}}>Go to Calendar</Link> : null}
+              {!embedded?<Link className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 font-semibold dark:border-slate-600" href={`/jobs/${internalJobId}/edit`}>Go to Job</Link>:null}
+              {canViewCalendar&&!embedded ? <Link className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 font-semibold dark:border-slate-600" href="/calendar" prefetch={false} onClick={(event)=>{event.preventDefault();window.location.assign('/calendar');}}>Go to Calendar</Link> : null}
               {allowed ? <a className="inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-4 font-semibold text-white" download={pdfFilename} href={downloadUrl}>Download PDF</a> : <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-4 font-semibold text-white opacity-50">Download PDF</span>}
-              <button className="min-h-11 rounded-xl bg-slate-900 px-4 font-semibold text-white disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900" disabled={!ready || !allowed} onClick={() => frame.current?.contentWindow?.print()} type="button"><Icon name="print"/>Print</button>
+              <button className="min-h-11 rounded-xl bg-slate-900 px-4 font-semibold text-white disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900" disabled={!ready || !allowed} onClick={async() => {if(!verifyRevision||await verifyRevision())frame.current?.contentWindow?.print();}} type="button"><Icon name="print"/>Print</button>
               <button className="min-h-11 rounded-xl border border-sky-700 px-4 font-semibold text-sky-800 disabled:opacity-50 dark:text-sky-200" disabled={!allowed} onClick={() => { setSendOpen((current) => !current); setSendError(recipientDirectoryError); }} type="button"><Icon name="send"/>Send</button>
             </div>
           </div>
@@ -132,6 +134,6 @@ export function WorkOrderPreview({ internalJobId, sourceRevision, visibleIdentif
         {allowed && (!onReady || verifiedPdfUrl) ? <iframe className="work-order-pdf-frame h-[78vh] min-h-[32rem] w-full rounded-xl border border-slate-300 bg-white shadow-sm dark:border-slate-700" onLoad={() => setReady(true)} ref={frame} src={onReady ? verifiedPdfUrl! : inlineUrl} title={`Work order ${visibleIdentifier}`}/> : <div className="grid min-h-80 place-items-center rounded-xl border border-slate-300 bg-white p-6 text-center font-semibold dark:border-slate-700 dark:bg-slate-900">{allowed ? 'Loading saved PDF…' : 'Complete the work-order preflight above to load the saved PDF.'}</div>}
       </div>
       <AppConfirmationToast message={toast} onDismiss={dismissToast}/>
-    </main>
+    </Root>
   );
 }

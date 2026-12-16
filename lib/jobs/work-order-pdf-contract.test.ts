@@ -12,7 +12,7 @@ import { APPLY_LINE_BEFORE_OUTPUT_MESSAGE, buildWorkOrderPdfUrl, workOrderOutput
 import { assertWorkOrderPreflight, evaluateWorkOrderPreflight, workOrderPreflightStatusLabel } from './work-order-preflight-contract';
 
 function access(level: 'none' | 'view' | 'use', manager = false, includePermission = true) {
-  return resolveCurrentDoorGoAccess({ user: { id: 'user' }, profile: { user_id: 'user', display_name: 'User', active: true, is_manager: manager, company_location: null, must_change_password: false }, permissionRows: includePermission ? [{ permission_key: 'jobs', access_level: level }] : [] });
+  return resolveCurrentDoorGoAccess({ user: { id: 'user' }, profile: { user_id: 'user', display_name: 'User', active: true, is_manager: manager, company_location: null, must_change_password: false }, permissionRows: includePermission ? [{permission_key:'calendar',access_level:'use'}, { permission_key: 'jobs', access_level: level }] : [] });
 }
 
 function line(overrides: Partial<NativeDoorLine> = {}): NativeDoorLine {
@@ -175,12 +175,12 @@ async function main() {
   assert.doesNotMatch(await extractedWinAnsiText(approvedPdf.bytes), /AUDIT_|MANUAL OVERRIDE|Geometry Exception Approved/);
   for (const [source, instruction] of [
     [{ ...specialSource, config: 'D', roWidth: '37.5' }, 'Slab width cut: 1/2"'],
-    [{ ...specialSource, roWidth: '74.25', roHeight: '81' }, 'Door cut to:'],
+    [{ ...specialSource, roWidth: '74.25', roHeight: '81' }, 'Final slabs:'],
   ] as const) {
     const routineJob = aggregate({ lines: [source] });
     const result = await generateSavedWorkOrderPdfWithAccess(access('view'), routineJob.internalJobId, 'inline', { findById: async () => routineJob }, true);
     assert.equal(result.document.rowGroups[0].primaryRow.status, 'Warning');
-    assert.ok((await extractedWinAnsiText(result.bytes)).replace(/\s+/g, ' ').includes(instruction));
+    assert.ok((await extractedWinAnsiText(result.bytes)).replace(/\s+/g, ' ').includes(instruction), JSON.stringify({ instruction, text: await extractedWinAnsiText(result.bytes) }));
   }
   const cleanedGlassDocument = generateWorkOrderDocument(aggregate({ lines: [line({
     mode: 'Exterior', config: 'T/D', notes: null, roWidth: '75', roHeight: '99', transomGlass: 'Clear', glassCalcStatus: 'Complete',

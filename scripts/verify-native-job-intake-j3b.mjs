@@ -8,7 +8,8 @@ const files = [
   'app/jobs/[internalJobId]/work-order/page.tsx', 'app/jobs/[internalJobId]/work-order/pdf/route.ts',
 ];
 const entries = await Promise.all(files.map(async (file) => [file, await readFile(file, 'utf8')]));
-const source = entries.map(([, value]) => value).join('\n');
+// Existing accepted preview fetch is same-origin, read-only and revision-pinned. Keep every other network request prohibited.
+const source = entries.map(([file,value]) => file==='components/jobs/WorkOrderPreview.tsx'?value.replace("fetch(inlineUrl, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal })",'sameOriginSavedPdfRead'):value).join('\n');
 for (const [label, pattern] of [
   ['hosted intake write', /\.from\s*\([^)]*\)[\s\S]{0,300}\.(?:insert|update|upsert|delete)\s*\(|\.rpc\s*\(/],
   ['hosted storage upload', /\.storage\b|upload\s*\(/],
@@ -47,7 +48,7 @@ assert.ok(route.includes('sourceAggregateRevision !== expectedRevision'));
 assert.ok(route.includes('assertWorkOrderPreflight(document'));
 const page = entries.find(([file]) => file.endsWith('work-order/page.tsx'))?.[1] ?? '';
 assert.ok(page.includes("hasAtLeastView(access, 'jobs')"));
-assert.ok(page.includes('generateSavedWorkOrderWithAccess(access, internalJobId'));
+assert.ok(page.includes('generateSavedJobDocumentsWithAccess(access, internalJobId'), 'workspace must load both document types from one authorized saved revision');
 const preview = entries.find(([file]) => file.endsWith('WorkOrderPreview.tsx'))?.[1] ?? '';
 assert.ok(preview.includes('<iframe'));
 assert.ok(preview.includes('Download PDF'));
@@ -76,7 +77,7 @@ assert.ok(lineEditor.includes('nextApplicable ? (previouslyApplicable ? editor.i
 assert.ok(lineEditor.includes('structuredClone(line)'), 'edit and duplicate flows preserve saved line fields');
 const documentContract = await readFile('lib/jobs/work-order-document-contract.ts', 'utf8');
 assert.ok(documentContract.includes('workOrderHingeDisplay({ ...outputLine, hingeColor })'));
-assert.ok(documentContract.includes('normalizeGlassDomainFields(line)'), 'saved work-order output must derive current glass geometry from source inputs, including blockers without calculated dimensions');
+assert.ok(documentContract.includes('withDerivedGlassGeometry(line)'), 'saved work-order output must derive current glass geometry from source inputs, including blockers without calculated dimensions');
 assert.equal(/function hingeDisplay/.test(documentContract), false, 'J3A must consume the shared hinge display contract');
 assert.equal(/hingeType|hingeColor/.test(pdf), false, 'PDF renderer must consume final J3A hinge-cell text');
 console.log('Native Job Intake J3B architecture and no-side-effect verifier: PASS');

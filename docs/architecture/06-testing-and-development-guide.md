@@ -395,3 +395,8 @@ The interface review gallery at `/interface-review/index.html` runs actual compo
 ### ui.3 correction verification
 
 ui.3 adds synthetic admin-editing and job-validation fixtures. Admin adapters simulate success/failure without backend writes. The job fixture contains invalid width/height and counts review requests to verify validation sequencing. Compile and run lib/jobs/door-line-validation-presentation.test.ts for diagnostic/server-path/edit-preservation checks. Hosted interaction checks supplement unavailable local Chromium; they do not establish authenticated persistence or physical-device acceptance.
+
+
+### v1.1.3 Production release boundary
+
+The accepted ui.3 development tree supplies normal Production integrations; acceptance-only schema, cookie, Auth/email-denial and PWA overrides stay on the isolated branch. Production omits public/interface-review synthetic runtime. Prior ui.3 interaction tests remain reusable; release checks do not mutate customer records. See ../releases/v1.1.3-production.md.

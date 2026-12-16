@@ -7,3 +7,5 @@ The 107-inch synthetic SDDS Fit to RO fixture passed the shared dimension functi
 The separate synthetic walkthrough for SO 9999414 passed save/reopen, matching-hours booking association, PDF download and label preview. The in-app embedded PDF pane was blank. Regular browser rendering, physical printing, printed label fit and barcode scanning are open.
 
 Hosted testing found that tabbing past the rounded sidelight field silently took width authority and shifted the saved RO. An untouched midpoint field now preserves the committed RO on blur. Explicit glass-width changes still take width authority. The 83-inch height independently warns about jamb/extension requirements; the hosted verification fixture uses 81-3/4 inches to avoid that unrelated warning.
+
+The hosted Work Order preflight exposed a projection where the structured glass rounding flag was unavailable. Frame geometry now recovers that exact midpoint only when the committed RO, the slab core, and all rounded glass widths agree. The focused save/reopen test drops the flag before document generation and asserts that no inactive slab cut appears.

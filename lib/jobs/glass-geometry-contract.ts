@@ -384,9 +384,20 @@ export function calculateGlassGeometry(input: DoorLineInput): GlassGeometryResul
   let leaves = resolvedDoubleDoorLeaves(input.doubleDoorSizing, slab.width);
   // The glass order uses the rounded size. Frame and slab geometry use
   // the original width, preserving the opening and its cut lengths.
+  // Some saved projections retain only the original sidelight fields. Recover
+  // the midpoint only when the committed opening and every glass width agree.
+  const exactSidelightWidth = sides === 0 ? 0 : availableSidelightWidthForRo(
+    roW, slab.width, topology.doorCount, Array.from({ length: sides }, () => unitTBar), doubleDoorAstragal, leaves,
+  ) / sides;
+  const matchesRoundedMidpoint = resolvedSidelights.length === sides
+    && isGlassDimensionMidpoint(exactSidelightWidth)
+    && resolvedSidelights.every((entry) => {
+      const width = numericDimension(entry.finishedWidth);
+      return entry.sidelightType === 'Glass' && width.ok && width.inches === exactSidelightWidth + 1 / 32;
+    });
   const frameSidelights = resolvedSidelights.map((entry, index) => {
     const width = numericDimension(entry.finishedWidth);
-    const roundedUp = entry.sidelightType === 'Glass' && structuredSpecifications[index]?.glassWidthRoundedUp;
+    const roundedUp = entry.sidelightType === 'Glass' && (structuredSpecifications[index]?.glassWidthRoundedUp || matchesRoundedMidpoint);
     return { finishedWidth: width.ok ? width.inches - (roundedUp ? 1 / 32 : 0) : 0, tBarSize: unitTBar };
   });
   const sidelightSpan = frameSidelights.length ? frameSidelights.reduce((sum, entry) =>

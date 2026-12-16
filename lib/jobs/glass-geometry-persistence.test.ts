@@ -7,6 +7,9 @@ import { applyManualGeometryOverride, calculateGlassGeometry } from './glass-geo
 import { createLocalJobIntakeRepository } from './local-job-intake-repository';
 import { JobIntakeFailure, type DoorLineInput } from './job-intake-types';
 
+import { reconcileGlassDimensionCommit } from './glass-dimension-reconciliation-contract';
+import { generateWorkOrderDocument } from './work-order-document-contract';
+
 const actor = 'j2b-user';
 const jobId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const firstLineId = '11111111-1111-4111-8111-111111111111';
@@ -35,6 +38,34 @@ async function main() {
     const repository = createLocalJobIntakeRepository({ filePath, enabled: true, runtime: 'test', now: () => new Date('2026-07-21T12:00:00.000Z') });
     const loadedLegacy = await repository.findById(jobId);
     assert.equal(loadedLegacy?.internalJobId, jobId); assert.equal(loadedLegacy?.revision, 4); assert.equal(loadedLegacy?.lines[0].lineId, firstLineId);
+
+    const sdds = glassLine({
+      lineId: undefined, config: 'SDDS', customSlab: 'RO', roWidth: '107', roHeight: '83',
+      doubleDoorAstragal: 'standard-metal-ds347', transomTBarSize: '2.25', jambWidth: '4-13/16"',
+    });
+    const baseline = calculateGlassGeometry(sdds);
+    const midpoint = reconcileGlassDimensionCommit(sdds, { kind: 'roWidth', value: '107' });
+    assert.equal(midpoint.sourcePatch.roWidth, '107"');
+    assert.equal(midpoint.sourcePatch.dimensionReview, null);
+    assert.deepEqual(midpoint.blockers, []);
+    assert.deepEqual(midpoint.calculatedGeometry.glassUnits.map(unit => unit.width), ['13 7/8"', '13 7/8"']);
+    assert.equal(midpoint.calculatedGeometry.glassCalc?.headerWidth, '105"');
+    assert.equal(midpoint.calculatedGeometry.glassCalc?.recommendedRoWidth, '107"');
+    assert.equal(midpoint.calculatedGeometry.glassCalc?.widthCutDown, '0"');
+    const frameLengths = (detail: string) => detail.split('\n')[0];
+    assert.equal(frameLengths(midpoint.calculatedGeometry.workorderDetail), frameLengths(baseline.workorderDetail));
+    const savedMidpoint = await repository.create({
+      commandId: 'midpoint-job', actorUserId: actor, defaultSalesperson: 'Barrett',
+      input: { customer: 'Synthetic midpoint', lifecycleStage: 'Draft' },
+      lines: [{ ...sdds, ...midpoint.sourcePatch }],
+    });
+    const reopenedMidpoint = await repository.findById(savedMidpoint.internalJobId);
+    assert.ok(reopenedMidpoint);
+    const reloaded = calculateGlassGeometry(reopenedMidpoint.lines[0]);
+    assert.deepEqual(reloaded.glassUnits, midpoint.calculatedGeometry.glassUnits);
+    assert.deepEqual(reloaded.glassCalc, midpoint.calculatedGeometry.glassCalc);
+    const document = generateWorkOrderDocument(reopenedMidpoint, { generatedAt: '2026-07-22T18:30:00.000Z', generatedDate: '2026-07-22' });
+    assert.match(JSON.stringify(document), /13(?: |\\u00a0|\u00a0)7\/8/);
 
     const partial = await repository.update({ internalJobId: jobId, expectedRevision: 4, actorUserId: actor, input: { customer: 'Legacy J2A', lifecycleStage: 'Draft' }, lines: [glassLine()] });
     assert.equal(partial.lines[0].glassCalcStatus, 'Glass Detail Needed');

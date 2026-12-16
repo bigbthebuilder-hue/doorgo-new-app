@@ -28,6 +28,8 @@ export type SidelightSpecification = {
   side: 'left' | 'right';
   index: number;
   finishedWidth: string | null;
+  /** The calculated glass is 1/32 inch wider than the frame allowance. */
+  glassWidthRoundedUp?: true;
   tBarSize: GlassTBarSize | null;
   glassTypeCode: GlassTypeCode | null;
   customGlassDescription: string | null;

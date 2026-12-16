@@ -1,9 +1,9 @@
 import { redirect } from 'next/navigation';
-import { WorkOrderPreview } from '@/components/jobs/WorkOrderPreview';
+import { JobDocumentWorkspace } from '@/components/jobs/JobDocumentWorkspace';
 import { hasAtLeastView } from '@/lib/auth/access';
 import { requireDoorGoProtectedAccess } from '@/lib/auth/protected-access';
 import { JobIntakeFailure } from '@/lib/jobs/job-intake-types';
-import { generateSavedWorkOrderWithAccess } from '@/lib/jobs/work-order-generation-service-contract';
+import { generateSavedJobDocumentsWithAccess } from '@/lib/jobs/work-order-generation-service-contract';
 import { createJobIntakeRepository } from '@/lib/jobs/job-intake-repository';
 import { evaluateWorkOrderPreflight } from '@/lib/jobs/work-order-preflight-contract';
 import { createSupabaseWorkOrderRecipientDirectorySource, listWorkOrderRecipientsWithAccess } from '@/lib/jobs/work-order-recipient-directory';
@@ -18,9 +18,9 @@ export default async function WorkOrderPage({ params, searchParams }: { params: 
   const { internalJobId } = await params;
   const requestedAction = (await searchParams).action;
   const initialAction = requestedAction === 'download' || requestedAction === 'print' || requestedAction === 'send' ? requestedAction : 'preview';
-  let document;
+  let document;let job;
   try {
-    document = await generateSavedWorkOrderWithAccess(access, internalJobId, createJobIntakeRepository());
+    ({document,job}=await generateSavedJobDocumentsWithAccess(access, internalJobId, createJobIntakeRepository()));
   } catch (error) {
     const message = error instanceof JobIntakeFailure ? error.message : 'The saved work order is temporarily unavailable.';
     return <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 dark:bg-slate-950 dark:text-slate-100"><div className="mx-auto max-w-3xl rounded-2xl border border-amber-200 bg-white p-6 dark:border-amber-900 dark:bg-slate-900"><h1 className="text-2xl font-semibold">Saved Work Order</h1><p className="mt-4 rounded-xl bg-amber-50 p-4 text-amber-900 dark:bg-amber-950 dark:text-amber-100">{message}</p></div></main>;
@@ -32,5 +32,5 @@ export default async function WorkOrderPage({ params, searchParams }: { params: 
   } catch {
     recipientDirectoryError = 'DoorGo recipients are temporarily unavailable.';
   }
-  return <WorkOrderPreview canViewCalendar={hasAtLeastView(access, 'calendar')} initialAction={initialAction} internalJobId={internalJobId} pdfFilename={document.pdfFilename} preflight={evaluateWorkOrderPreflight(document)} recipientDirectoryError={recipientDirectoryError} recipients={recipients} sendWorkOrder={sendWorkOrderAction} sourceRevision={document.internalCorrelation.sourceAggregateRevision} visibleIdentifier={document.visibleIdentifier}/>;
+  return <JobDocumentWorkspace job={job} initialKind={requestedAction==='labels'?'labels':'work-order'} workOrder={{canViewCalendar:hasAtLeastView(access,'calendar'),initialAction,internalJobId,pdfFilename:document.pdfFilename,preflight:evaluateWorkOrderPreflight(document),recipientDirectoryError,recipients,sendWorkOrder:sendWorkOrderAction,sourceRevision:document.internalCorrelation.sourceAggregateRevision,visibleIdentifier:document.visibleIdentifier}}/>;
 }

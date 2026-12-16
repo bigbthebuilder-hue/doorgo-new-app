@@ -1,9 +1,9 @@
 import { Icon } from '@/components/ui/Icon';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { MAX_LABEL_BATCH, prepareDoorLabels, type LabelSelection } from '@/lib/jobs/door-label-contract';
 import type { NativeJobAggregate } from '@/lib/jobs/job-intake-types';
 
-export function DoorLabelDialog({ job, onClose, onReady }: { job: NativeJobAggregate; onClose: () => void; onReady?: () => void }) {
+export function DoorLabelDialog({ job, onClose, onReady,embedded=false,verifyRevision }: { embedded?:boolean;verifyRevision?:()=>Promise<boolean>;job: NativeJobAggregate; onClose: () => void; onReady?: () => void }) {
   const lines = job.lines.filter((line) => line.lineStatus === 'Active');
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -15,10 +15,10 @@ export function DoorLabelDialog({ job, onClose, onReady }: { job: NativeJobAggre
   const preview = prepareDoorLabels(job, selection, omitNotes);
 
   useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
+    if(!embedded)dialog.current?.showModal();
+  }, [embedded]);
 
-  function fitPreview() {
+  const fitPreview=useCallback(() => {
     const previewFrame = frame.current;
     const doc = previewFrame?.contentDocument;
     if (!previewFrame || !doc) return;
@@ -27,14 +27,9 @@ export function DoorLabelDialog({ job, onClose, onReady }: { job: NativeJobAggre
     const scale = Math.max(.1, Math.min(1, (previewFrame.clientWidth - 20) / 384, (previewFrame.clientHeight - 24) / 576));
     // Screen-only zoom: label HTML, pagination and physical print dimensions stay authoritative.
     style.textContent = `@media screen { body { zoom: ${scale}; } }`;
-  }
-  useEffect(() => {
-    const node = frame.current;
-    if (!node) return;
-    const observer = new ResizeObserver(fitPreview);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [preview.html]);
+  },[]);
+  useEffect(()=>{const target=frame.current;if(!target)return;const observer=new ResizeObserver(fitPreview);observer.observe(target);return()=>observer.disconnect();},[fitPreview,preview.html]);
+
 
   function update(id: string, change: Partial<LabelSelection[string]>) {
     setSelection((previous) => ({ ...previous, [id]: { ...previous[id], ...change } }));
@@ -50,11 +45,10 @@ export function DoorLabelDialog({ job, onClose, onReady }: { job: NativeJobAggre
   const printCount = checked && checked.html === preview.html ? checked.pages : preview.count;
   const ready = Boolean(preview.html && checked?.html === preview.html && !overflow);
   useEffect(() => { if (ready) onReady?.(); }, [ready, onReady]);
-  return (
-    <dialog aria-labelledby="door-label-title" className="door-label-workspace" onCancel={onClose} ref={dialog}>
+  const content = <>
       <header className="door-label-toolbar">
         <h2 className="text-lg font-semibold" id="door-label-title">Door Labels</h2>
-        <nav aria-label="Label preview actions"><button className="app-button app-button-secondary" onClick={onClose} type="button"><Icon name="previous"/>Back</button><button className="app-button app-button-primary" disabled={!ready} onClick={() => frame.current?.contentWindow?.print()} type="button"><Icon name="print"/>{printCount ? `Print ${printCount} ${printCount === 1 ? 'label' : 'labels'}` : 'Print labels'}</button></nav>
+        <nav aria-label="Label preview actions">{!embedded?<button className="app-button app-button-secondary" onClick={onClose} type="button"><Icon name="previous"/>Back</button>:null}<button className="app-button app-button-primary" disabled={!ready} onClick={async() => {if(!verifyRevision||await verifyRevision())frame.current?.contentWindow?.print();}} type="button"><Icon name="print"/>{printCount ? `Print ${printCount} ${printCount === 1 ? 'label' : 'labels'}` : 'Print labels'}</button></nav>
       </header>
       <div className="door-label-panes">
         <div className="door-label-selection">
@@ -91,6 +85,6 @@ export function DoorLabelDialog({ job, onClose, onReady }: { job: NativeJobAggre
           fitPreview();
         }} ref={frame} srcDoc={preview.html} title="4 × 6 door label preview"/> : null}
       </div>
-    </dialog>
-  );
+    </>;
+  return embedded?<section aria-labelledby="door-label-title" className="door-label-workspace door-label-embedded">{content}</section>:<dialog aria-labelledby="door-label-title" className="door-label-workspace" onCancel={onClose} ref={dialog}>{content}</dialog>;
 }

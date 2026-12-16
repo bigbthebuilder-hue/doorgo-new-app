@@ -19,7 +19,7 @@ async function main() {
     assert.equal(labels.kind, 'labels'); if (labels.kind === 'labels') assert.equal(labels.job.customer, 'Latest ' + revision);
     revision++;
     const preview = await loadSavedJobPrintWithAccess(access(jobs), id, 'work-order', repository);
-    assert.equal(preview.kind, 'work-order'); if (preview.kind === 'work-order') assert.equal(preview.sourceRevision, revision);
+    assert.equal(preview.kind, 'work-order'); if(preview.kind==='work-order'){assert.equal(preview.sourceRevision,revision);assert.equal(preview.job.revision,preview.sourceRevision,'both document types share one authorized aggregate revision');}
   }
   await assert.rejects(loadSavedJobPrintWithAccess(access('view'), 'arbitrary', 'labels', repository));
   await assert.rejects(loadSavedJobPrintWithAccess(access('view'), id, 'labels', {findById: async()=>null}));

@@ -18,11 +18,15 @@ export async function generateSavedWorkOrderWithAccess(
   internalJobId: string,
   repository: Pick<JobIntakeRepository, 'findById'>,
 ): Promise<WorkOrderDocument> {
+  return (await generateSavedJobDocumentsWithAccess(access,internalJobId,repository)).document;
+}
+
+export async function generateSavedJobDocumentsWithAccess(access:CurrentDoorGoAccess,internalJobId:string,repository:Pick<JobIntakeRepository,'findById'>){
   assertSavedWorkOrderAccess(access);
   const aggregate = await repository.findById(internalJobId);
   if (!aggregate) throw new JobIntakeFailure('not_found', 'The requested saved job was not found.');
   const savedAt = new Date(aggregate.updatedAt);
   if (Number.isNaN(savedAt.getTime())) throw new Error('The saved job revision must have a valid persisted update timestamp.');
   const generatedAt = savedAt.toISOString();
-  return generateWorkOrderDocument(aggregate, { generatedAt, generatedDate: generatedAt.slice(0, 10) });
+  return {job:aggregate,document:generateWorkOrderDocument(aggregate, { generatedAt, generatedDate: generatedAt.slice(0, 10) })};
 }

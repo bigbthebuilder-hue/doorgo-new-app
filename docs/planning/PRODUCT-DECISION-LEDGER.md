@@ -80,3 +80,7 @@ Owner accepted investigation 5efd8ea and authorized sequential independently rec
 Package A is preserved remotely at7ecbd0b with recovery/v114-package-a. Package B implements the authorized sizing layout, stable save controls, permission contrast, manufacturing-only Work Order guidance and nondefault4-13/16 stock jamb. Existing layout/functionality outside those corrections is retained. See v114/DEVELOPMENT for targeted tests and holds.
 
 Package B remotely preserved at71cc7bd. Package C applies the approved glass-first committed-edit hierarchy and shared dimension formats. Equal-width grid, fixed stock/custom panel and explicit custom slab edge cases are isolated for owner review with concrete examples in v114-manufacturing-decisions.md. No new tolerance, unequal sidelights, allowance change, historical backfill or schema change. Existing saved geometry fixtures retain their outputs.
+
+## 2026-12-15 — v1.1.4 Package D implementation
+
+Authorized shared saved Job document workspace implemented after A–C checkpoints. Work Order/Labels share one authorized saved revision, retain independent previews/controls and selection state; both print paths reject stale revisions. Existing entry points/navigation retained. Physical printing, barcode scanning and native PDF viewer acceptance remain outstanding. No Production release authorization inferred. Actual Blue Moon recovery still requires separately confirmed hours/date and authorization; synthetic relationship rehearsal passed without customer changes.

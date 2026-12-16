@@ -18,7 +18,6 @@ import type { DoorLineInput, JobHeaderInput, JobLifecycleStage, NativeJobAggrega
 import type { LegacyTransferIssue, UnifiedTransferIdentifier } from '@/lib/jobs/legacy-transfer-types';
 import { unresolvedTransferBlockers } from '@/lib/jobs/legacy-transfer-import-contract';
 import { workOrderOutputDecision, type WorkOrderOutputIntent } from '@/lib/jobs/work-order-preview-contract';
-import { DoorLabelDialog } from './DoorLabelDialog';
 import { jobSpecificationSnapshot, pendingDoorLabelSaves, retainPendingDoorLabelEdits } from '@/lib/jobs/door-label-save-contract';
 import { intakeChangeText, lastSavedIntakeChange, stampIntakeChange, type IntakeMutation } from '@/lib/jobs/mobile-intake';
 import { DoorLineWorkspace } from './DoorLineWorkspace';
@@ -424,7 +423,6 @@ export function JobHeaderForm({ productionAllocated=false,
     });
   }
 
-  const [labelJob, setLabelJob] = useState<NativeJobAggregate | null>(null);
   const bottomStatus = intakeSaving ? 'Saving door…' : message?.text ?? null;
   const archiveTarget = jobArchiveTarget(job, canEdit);
   const deleteTarget = jobDeleteTarget(job, canPermanentlyDelete);
@@ -436,12 +434,12 @@ export function JobHeaderForm({ productionAllocated=false,
         setMessage({ kind: 'error', text: 'Apply or cancel the door editor changes before printing door labels.' });
         return;
       }
-      if (!dirty) { setLabelJob(job); return; }
+      if (!dirty) { router.push(`/jobs/${job.internalJobId}/work-order?action=labels`); return; }
       if (!canEdit) { setMessage({ kind: 'error', text: 'You do not have permission to save these changes.' }); return; }
       startTransition(async () => {
         try {
           const saved = await persistAggregate();
-          if (saved) setLabelJob(saved);
+          if (saved) router.push(`/jobs/${saved.internalJobId}/work-order?action=labels`);
         } catch {
           setMessage({ kind: 'error', text: 'DoorGo could not save this Job. Please try again.' });
         }
@@ -453,7 +451,6 @@ export function JobHeaderForm({ productionAllocated=false,
   return (
     <>
     {associationReview?<div className="production-confirmation-overlay" role="dialog" aria-modal="true" aria-label="Associate existing production"><section className="production-controls production-confirmation"><h2>Associate existing production</h2><p>Keep the existing booking on {associationReview.candidate.date??'Needs Attention'} with {associationReview.candidate.salesperson??'its saved salesperson'}. Its history will be retained.</p><p>Scheduled {associationReview.candidate.hours??'unknown'}h · Calculated {associationReview.calculated}h</p><div className="production-confirmation-actions"><button type="button" onClick={()=>{setAssociationReview(null);associationResolution.current?.(null);}}>Cancel</button><button type="button" disabled={associationReview.candidate.hours===null} onClick={()=>{setAssociationReview(null);associationResolution.current?.('scheduled');}}>{associationReview.candidate.hours===associationReview.calculated?'Associate production':'Retain scheduled hours'}</button>{associationReview.candidate.hours!==associationReview.calculated?<button type="button" onClick={()=>{setAssociationReview(null);associationResolution.current?.('calculated');}}>Accept calculated hours</button>:null}</div></section></div>:null}
-    {labelJob ? <DoorLabelDialog job={labelJob} onClose={() => setLabelJob(null)}/> : null}
     {inAppShell ? <ContextTopBar
       title={visibleIdentifier}
       phoneTitle={`${visibleIdentifier} · ${values.customer || 'New customer'}`}

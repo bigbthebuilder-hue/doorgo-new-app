@@ -28,6 +28,7 @@ export type SidelightSpecification = {
   side: 'left' | 'right';
   index: number;
   finishedWidth: string | null;
+  glassWidthRoundedUp?: true;
   tBarSize: GlassTBarSize | null;
   glassTypeCode: GlassTypeCode | null;
   customGlassDescription: string | null;

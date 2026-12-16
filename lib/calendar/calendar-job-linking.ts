@@ -1,7 +1,7 @@
 import type {JobIntakeRepository,NativeJobAggregate,NativeJobListItem,NativeJobListRequest} from '../jobs/job-intake-types';
 
 export type CalendarLinkItemType='production'|'delivery'|'customer_pickup'|'note';
-export type CalendarJobOption={internalJobId:string;customer:string;salesOrder:string;doorGoReference:string|null;salesperson:string|null;fulfillmentPlan:string|null;revision:number};
+export type CalendarJobOption={internalJobId:string;customer:string;salesOrder:string;doorGoReference:string|null;salesperson:string|null;fulfillmentPlan:string|null;revision:number;shopHours?:number|null};
 
 export function calendarJobMatches(job:NativeJobListItem,query:string):boolean{
   const value=query.trim().toLocaleLowerCase();if(!value)return false;
@@ -14,7 +14,7 @@ export function calendarJobEligible(plan:string|null|undefined,itemType:Calendar
 }
 export function calendarJobOption(job:NativeJobAggregate):CalendarJobOption{
   return {internalJobId:job.internalJobId,customer:job.customer?.trim()||'',salesOrder:job.bizTrackSalesOrder?.trim()||job.visibleIdentifier?.trim()||'',
-    doorGoReference:job.doorGoReference?.trim()||null,salesperson:job.salesperson?.trim()||null,fulfillmentPlan:job.fulfillmentPlan?.trim()||null,revision:job.revision};
+    doorGoReference:job.doorGoReference?.trim()||null,salesperson:job.salesperson?.trim()||null,fulfillmentPlan:job.fulfillmentPlan?.trim()||null,revision:job.revision,shopHours:job.shopHours};
 }
 export async function findCalendarJobOptions(repository:Pick<JobIntakeRepository,'listPage'|'findById'>,query:string,itemType:CalendarLinkItemType):Promise<CalendarJobOption[]>{
   const matches:NativeJobListItem[]=[];let cursor:NativeJobListRequest['cursor']=null;

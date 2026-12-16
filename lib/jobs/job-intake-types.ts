@@ -227,7 +227,7 @@ export type JobHeaderInput = Partial<Record<keyof JobHeaderFields, unknown>> & {
   productionAdjustment?: number | null;
   productionCalculatedHours?: number | null;
   productionRateRevision?: number | null;
-  productionModel?: {calculated:number;rateRevision?:number;planRevision?:number;confirmed?:boolean;changes?:{id:string;updatedAt:string;hours:number;date?:string;closedAcknowledged?:boolean}[]};
+  productionModel?: {association?:{commandId:string;bookingId:string;updatedAt:string;hoursChoice:'scheduled'|'calculated'|'agree'};calculated:number;rateRevision?:number;planRevision?:number;confirmed?:boolean;changes?:{id:string;updatedAt:string;hours:number;date?:string;closedAcknowledged?:boolean}[]};
 };
 
 export type CreateJobHeaderCommand = {

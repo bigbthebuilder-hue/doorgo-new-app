@@ -72,3 +72,7 @@ Recovery: recovery/v113-production-v112 preserves main 9188574; immutable prior 
 Completed candidate verification is reused. Release-specific checks cover version, clean integration boundaries, build/typecheck, current Production deployment and non-mutating live smoke. Physical printing/scanning remains outstanding. Final status: see docs/releases/v1.1.3-production.md.
 
 Final v1.1.3 status: successfully released, READY / Production / Current at https://doorgo-new-app.vercel.app ; runtime 003f51a / dpl_9pVALF5hvpPXUfgqq2tNwhsURAvL. Targeted non-mutating smoke passed; stable Test unchanged. Protected authenticated workflows reuse accepted candidate evidence. Printing/scanning remains outstanding. The prior interface release hold is superseded only for this owner-authorized release. Full release evidence: docs/releases/v1.1.3-production.md.
+
+## v1.1.4 controlled development authorized — December 15, 2026
+
+Owner accepted investigation 5efd8ea and authorized sequential independently recoverable Packages A–D, including 4-13/16-inch stock jamb and the stated adjustable-glass sizing hierarchy. Production release and actual Blue Moon recovery remain held. Package A candidate and isolated tests are recorded in [development register](../releases/v114/DEVELOPMENT.md). No bulk adoption, customer corrections, catalogue implementation or auth/permission restructuring. Further manufacturing decisions remain bounded to examples for owner review; they do not block A/B. Preserve unfinished catalogue documentation in the original worktree and all existing branches.

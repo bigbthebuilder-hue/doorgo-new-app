@@ -61,7 +61,7 @@ export function fromLineRow(row: unknown): Record<string, unknown> {
 function createHeaderPayload(input:JobHeaderInput,defaultSalesperson:string|null):Record<string,unknown>{
   const normalized=normalizeJobHeaderInput(input,defaultSalesperson);
   if(normalized.ok===false)throw new JobIntakeFailure('validation_failed',normalized.message,normalized.fieldErrors);
-  return {...mapFields({...normalized.value,lifecycleStage:input.lifecycleStage},headerFields,true),...(typeof input.productionCalculatedHours==='number'?{production_model:{calculated:input.productionCalculatedHours,rateRevision:input.productionRateRevision}}:{})};
+  return {...mapFields({...normalized.value,lifecycleStage:input.lifecycleStage},headerFields,true),...(typeof input.productionCalculatedHours==='number'?{production_model:{...input.productionModel,calculated:input.productionCalculatedHours,rateRevision:input.productionRateRevision}}:{})};
 }
 function headerPayload(input:JobHeaderInput):Record<string,unknown>{return {...mapFields(input,headerFields,true),...(input.productionModel?{production_model:input.productionModel}:{})};}
 function linePayload(input:DoorLineInput,index:number, priceUpdate = false):Record<string,unknown>{
@@ -97,6 +97,7 @@ function linePayload(input:DoorLineInput,index:number, priceUpdate = false):Reco
 function unavailable(){return new JobIntakeFailure('unavailable','Hosted Job Intake is temporarily unavailable.');}
 function failure(error:RpcError):JobIntakeFailure{
   const hourError=String(error.message??'');
+  if(hourError.startsWith('production_association.'))return new JobIntakeFailure('validation_failed',({'production_association.permission_required':'Jobs and Calendar use permissions are required to associate production.','production_association.hours_decision_required':'Choose scheduled or calculated hours before associating production.','production_association.reliable_hours_required':'Choose reliable calculated hours; unknown hours cannot establish a managed plan.','production_association.ambiguous_or_ineligible':'The booking cannot be associated safely. Review conflicting jobs, bookings or completed history.','production_association.stale_booking':'The production booking changed. Review the association again.','production_association.stale_job':'The Job changed. Reload and review before saving.','production_association.command_conflict':'This save command was already used for different changes. Reload and review.'} as Record<string,string>)[hourError]??'Production association failed. Your unsaved edits have been kept.');
   if(hourError==='production_hours.stale_rates')return new JobIntakeFailure('validation_failed','Shop Time settings changed. Reload and review before saving.');
   if(hourError==='production_hours.stale_plan'||hourError==='production_hours.stale_item')return new JobIntakeFailure('stale_revision','Production changed in another session. Reload and review before saving.');
   if(hourError.startsWith('production_hours.'))return new JobIntakeFailure('validation_failed','Production hours could not be reconciled safely. Existing hours and dates have been kept; review the production items before saving.');
@@ -199,6 +200,7 @@ export function createHostedJobIntakeRepository(options:HostedRepositoryOptions)
     async findById(internalJobId){try{return aggregate(await call('dg_get_native_job',{p_internal_job_id:internalJobId,p_include_archived:false}));}catch(error){if(error instanceof JobIntakeFailure&&error.code==='not_found')return null;throw error;}},
     async create(command:CreateJobHeaderCommand){
       if (command.lines?.some(line => line.sellingPrice != null)) { if (await call('dg_selling_price_contract',{}) !== 1) throw unavailable(); }
+      if(command.input.productionModel?.association)return aggregate(await call('dg_save_native_job_association',{p_command_id:command.input.productionModel.association.commandId,p_internal_job_id:null,p_expected_revision:null,p_header:createHeaderPayload(command.input,command.defaultSalesperson),p_lines:(command.lines??[]).map((line,index)=>linePayload(line,index)),p_label_changes:[]}));
       return aggregate(await call('dg_create_native_job',{p_command_id:command.commandId,p_origin:'native',p_legacy_job_id:null,p_legacy_identifier_kind:null,p_header:createHeaderPayload(command.input,command.defaultSalesperson),p_lines:(command.lines??[]).map((line,index)=>linePayload(line,index))}));
     },
     async createTransferred(command:CreateTransferredJobCommand){
@@ -215,6 +217,7 @@ export function createHostedJobIntakeRepository(options:HostedRepositoryOptions)
       const lines=command.lines??(await this.findById(command.internalJobId))?.lines;
       if(!lines)throw new JobIntakeFailure('not_found','The requested job was not found.');
       if (lines.some(line => line.sellingPrice != null || line.sellingPriceExpected != null)) { if (await call('dg_selling_price_contract',{}) !== 1) throw unavailable(); }
+      if(command.input.productionModel?.association)return aggregate(await call('dg_save_native_job_association',{p_command_id:command.input.productionModel.association.commandId,p_internal_job_id:command.internalJobId,p_expected_revision:command.expectedRevision,p_header:headerPayload(command.input),p_lines:lines.map((line,index)=>linePayload(line,index,true)),p_label_changes:command.labelChanges??[]}));
       return aggregate(await call(command.labelChanges?.length ? 'dg_update_native_job_with_labels' : 'dg_update_native_job',{p_internal_job_id:command.internalJobId,p_expected_revision:command.expectedRevision,p_header:headerPayload(command.input),p_lines:lines.map((line,index)=>linePayload(line,index,true)),...(command.labelChanges?.length ? {p_label_changes:command.labelChanges} : {})}));
     },
     async archive(command:ArchiveJobCommand){return aggregate(await call('dg_archive_native_job',{p_internal_job_id:command.internalJobId,p_expected_revision:command.expectedRevision,p_reason:command.reason}));},

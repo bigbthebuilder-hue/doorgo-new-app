@@ -2,6 +2,7 @@
 import {doorLineIssues,type DoorLineIssue} from '@/lib/jobs/door-line-validation-presentation';
 import {normalizeJobHeaderInput} from '@/lib/jobs/job-intake-contract';
 import {Icon} from '../ui/Icon';
+import {reviewProductionAssociation,type ProductionAssociationCandidate} from '@/lib/jobs/production-association-actions';
 import {loadProductionHourReview} from '@/lib/production-bookings/hour-review-actions';
 import {ProductionHoursConfirmation} from '../calendar/ProductionHoursConfirmation';
 import {ManualHoursIndicator} from '../calendar/ManualHoursIndicator';
@@ -138,6 +139,10 @@ export function JobHeaderForm({ productionAllocated=false,
   inAppShell?: boolean;
   returnTo?: JobEditorReturnTarget;
 }) {
+  const [associationReview,setAssociationReview]=useState<{candidate:ProductionAssociationCandidate;calculated:number}|null>(null);
+  const associationResolution=useRef<((choice:'scheduled'|'calculated'|null)=>void)|null>(null);
+  const associationAttempt=useRef<{key:string;id:string}|null>(null);
+  const pendingAssociation=useRef<{key:string;input:JobHeaderInput & {shopHours:number|null;shopHoursSource:string|null};association:NonNullable<JobHeaderInput['productionModel']>['association']}|null>(null);
   const [hourReview,setHourReview]=useState<{review:NonNullable<Awaited<ReturnType<typeof loadProductionHourReview>>>;calculated:number;desired:number}|null>(null);
   const hourResolution=useRef<((model:JobHeaderInput['productionModel']|null)=>void)|null>(null);
   const router = useRouter();
@@ -200,7 +205,7 @@ export function JobHeaderForm({ productionAllocated=false,
     deliveryDate: values.fulfillmentPlan === 'Delivery' ? values.deliveryDate : null,
     customerPickupDate: values.fulfillmentPlan === 'Customer Pickup' ? values.customerPickupDate : null,
     shopDateSource: values.shopDate.trim() ? 'Manual' : null,
-  }, lines, shopTimeRates), [values, lifecycleStage, lines, pendingPoNumber, shopTimeRates,shopTimeRevision]);
+  }, lines, shopTimeRates), [values, lifecycleStage, lines, pendingPoNumber, shopTimeRates,shopTimeRevision,job]);
   const [hoursDraft,setHoursDraft]=useState<string|null>(null);
   const effectiveShopHours = hoursDraft ?? (input.shopHours === null || input.shopHours === undefined ? '' : String(input.shopHours));
   const effectiveShopHoursSource = input.shopHoursSource ?? '';
@@ -307,9 +312,29 @@ export function JobHeaderForm({ productionAllocated=false,
       return null;
     }
     setMessage(null); setFieldErrors({}); commandId.current ??= globalThis.crypto.randomUUID();
-    const saveInput=withEffectiveShopHours(input,lines,shopTimeRates);
+    let saveInput=withEffectiveShopHours(input,lines,shopTimeRates);
+    let association:NonNullable<JobHeaderInput['productionModel']>['association'];
+    const associationKey=JSON.stringify([job?.internalJobId,job?.revision,saveInput,lines]);
+    if(pendingAssociation.current?.key===associationKey){association=pendingAssociation.current.association;saveInput={...saveInput,...pendingAssociation.current.input};}
+    else if(!transferReview&&saveInput.bizTrackSalesOrder&&String(saveInput.bizTrackSalesOrder).trim()!==job?.bizTrackSalesOrder){
+      const found=await reviewProductionAssociation(String(saveInput.bizTrackSalesOrder).trim(),job?.internalJobId);
+      if(!found.ok){setMessage({kind:'error',text:found.message});return null;}
+      if(found.candidate){
+        const candidate=found.candidate,calculated=saveInput.productionCalculatedHours;
+        if(typeof calculated!=='number'){setMessage({kind:'error',text:'A reliable calculated estimate is required to associate production. Your edits have been kept.'});return null;}
+        const choice=await new Promise<'scheduled'|'calculated'|null>(resolve=>{associationResolution.current=resolve;setAssociationReview({candidate,calculated});});
+        if(!choice)return null;
+        const desired=choice==='calculated'?calculated:candidate.hours;
+        if(desired===null)return null;
+        const key=JSON.stringify([job?.internalJobId,job?.revision,saveInput,lines,candidate,choice]);
+        if(associationAttempt.current?.key!==key)associationAttempt.current={key,id:crypto.randomUUID()};
+        association={commandId:associationAttempt.current.id,bookingId:candidate.bookingId,updatedAt:candidate.updatedAt,hoursChoice:choice};
+        saveInput={...saveInput,shopHours:desired,productionAdjustment:desired-calculated,shopDate:candidate.date,shopDateSource:candidate.date?'Manual':null};
+        pendingAssociation.current={key:associationKey,input:saveInput,association};
+      }
+    }
     let productionModel:JobHeaderInput['productionModel'];
-    if(job){
+    if(job&&!association){
       let review:Awaited<ReturnType<typeof loadProductionHourReview>>;
       try{review=await loadProductionHourReview(job.internalJobId);}catch{setMessage({kind:'error',text:'Production review is unavailable. Your edits have been kept.'});return null;}
       if(!review){setMessage({kind:'error',text:'Production could not be reviewed. No changes saved.'});return null;}
@@ -319,11 +344,12 @@ export function JobHeaderForm({ productionAllocated=false,
         if(!confirmed)return null;productionModel={...confirmed,rateRevision:shopTimeRevision};
       }
     }
+    if(association)productionModel={calculated:Number(saveInput.productionCalculatedHours),rateRevision:shopTimeRevision,association};
     const result = job
       ? await updateDraftJobAction({ internalJobId: job.internalJobId, expectedRevision: job.revision, input: {...saveInput,productionModel}, lines, ...(atomicLabels.length ? { labelChanges: atomicLabels } : {}) })
       : transferReview
         ? await createTransferredJobAction({ commandId: commandId.current as string, rawPayload: transferReview.rawPayload, input: withEffectiveShopHours(input, lines, shopTimeRates), lines })
-        : await createDraftJobAction({ commandId: commandId.current as string, input: withEffectiveShopHours(input, lines, shopTimeRates), lines });
+        : await createDraftJobAction({ commandId: commandId.current as string, input: {...saveInput,productionModel}, lines });
     if (!result.ok) {
       setEarlySalesOrderError(false);
       setMessage({ kind: 'error', text: result.message });
@@ -333,6 +359,7 @@ export function JobHeaderForm({ productionAllocated=false,
       if (Object.keys(result.fieldErrors ?? {}).length) setJobDetailsOpen(true);
       return null;
     }
+    pendingAssociation.current=null;
     setJob(result.job);
     const savedValues = initialValues(result.job, defaultSalesperson);
     const savedPoNumberText = poNumberText(savedValues.poNumbers);
@@ -425,6 +452,7 @@ export function JobHeaderForm({ productionAllocated=false,
   </>;
   return (
     <>
+    {associationReview?<div className="production-confirmation-overlay" role="dialog" aria-modal="true" aria-label="Associate existing production"><section className="production-controls production-confirmation"><h2>Associate existing production</h2><p>Keep the existing booking on {associationReview.candidate.date??'Needs Attention'} with {associationReview.candidate.salesperson??'its saved salesperson'}. Its history will be retained.</p><p>Scheduled {associationReview.candidate.hours??'unknown'}h · Calculated {associationReview.calculated}h</p><div className="production-confirmation-actions"><button type="button" onClick={()=>{setAssociationReview(null);associationResolution.current?.(null);}}>Cancel</button><button type="button" disabled={associationReview.candidate.hours===null} onClick={()=>{setAssociationReview(null);associationResolution.current?.('scheduled');}}>{associationReview.candidate.hours===associationReview.calculated?'Associate production':'Retain scheduled hours'}</button>{associationReview.candidate.hours!==associationReview.calculated?<button type="button" onClick={()=>{setAssociationReview(null);associationResolution.current?.('calculated');}}>Accept calculated hours</button>:null}</div></section></div>:null}
     {labelJob ? <DoorLabelDialog job={labelJob} onClose={() => setLabelJob(null)}/> : null}
     {inAppShell ? <ContextTopBar
       title={visibleIdentifier}

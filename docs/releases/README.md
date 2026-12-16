@@ -74,3 +74,7 @@ Verified existing Production runtime `003f51a` / `dpl_9pVALF5hvpPXUfgqq2tNwhsURA
 Read-only Blue Moon audit and source tracing completed; missing model payload/misleading Calendar warning, Combine eligibility, save-state removal and permission-label contrast identified. Reference SDDS Fit-to-RO result reproduced offline; sizing-policy change is not approved. Historical blank hours and exact positive Job-editor failure remain unresolved. Existing dimension parser test passed; wider reconciliation suite blocked by missing local `pdf-lib`, not reported passed. No dependencies installed, builds or deployments run. Report includes proposed recovery, decisions, migration boundaries and targeted future acceptance matrix.
 
 Only report, planning ledger and this register are changed. No application/runtime/schema/data/permission changes; no merge to main; `vercel.json` already disables Git deployments. Remote checkpoint must be independently read back and matched before completion is reported. Existing acceptance `cb58cea`, recovery branches, Stable Test records/URL/PWA and original unfinished catalogue documentation remain retained. Physical printing/scanning still outstanding.
+
+## v1.1.4 controlled maintenance development
+
+Owner authorized Packages A–D from investigation 5efd8ea. [Living development register](v114/DEVELOPMENT.md) records independently recoverable packages, verification, migrations and acceptance readiness. Production release and actual Blue Moon recovery remain held. No main/Stable Test replacement is authorized.

@@ -98,3 +98,24 @@ test('revision conflict leaves inline edits unsaved and does not consolidate loc
   const remote=await page.evaluate(()=>(globalThis as State).mobileIntakeFixture.job);
   expect(remote.lines[1].productCode).toBe('B'); expect(remote.lines[0].qty).toBe(1);
 });
+
+test('v114 blank hours are retained and blocked; positive hours survive failure and retry; zero is explicit',async({mount,page})=>{
+ const job=fixture();
+ await page.setViewportSize({width:1600,height:900});
+ await page.evaluate(job=>{(globalThis as State).mobileIntakeFixture={job,calls:0,requests:[],failNext:true};},job);
+ const view=await mount(<FinalJobSaveHarness job={job}/>);
+ const hours=view.locator('#shopHours');
+ await hours.fill('2');await view.getByRole('button',{name:'Save',exact:true}).click();
+ await expect(view.getByText('Fixture save failed. Input retained.')).toBeVisible();
+ await expect(hours).toHaveValue('2');
+ await view.getByRole('button',{name:'Save',exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>(globalThis as State).mobileIntakeFixture.job.shopHours)).toBe(2);
+ await hours.fill('');await view.getByRole('button',{name:'Save',exact:true}).click();
+ await expect(hours).toHaveValue('');
+ expect(await page.evaluate(()=>(globalThis as State).mobileIntakeFixture.calls)).toBe(2);
+ await hours.fill('0');await view.getByRole('button',{name:'Save',exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>(globalThis as State).mobileIntakeFixture.job.shopHours)).toBe(0);
+ const captured=await page.evaluate(()=>(globalThis as State).mobileIntakeFixture.requests.map(r=>({hours:r.input.shopHours,model:r.input.productionModel,revision:r.expectedRevision})));
+ expect(captured.map(r=>r.hours)).toEqual([2,2,0]);
+ expect(captured.every(r=>typeof r.model?.calculated==='number')).toBe(true);
+});

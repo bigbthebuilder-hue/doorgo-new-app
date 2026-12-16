@@ -32,7 +32,7 @@ export function ProductionAllocationControls({card,onChanged,onOperationChange}:
    <ActionGroup label="Schedule" icon="schedule">
     <small>{card.shopHours??'?'}h on this allocation · Total {meta.totalHours}h</small>
     <ManualHoursIndicator calculated={meta.calculatedHours} adjustment={meta.manualAdjustment}/>
-    {!card.completedAt?<><Button icon="edit" disabled={pending||card.locked} onClick={()=>begin('edit')}>Edit allocation</Button><Button icon="split" disabled={pending||card.locked} onClick={()=>begin('split')}>Split</Button><Button icon="combine" disabled={pending||card.locked} onClick={()=>begin('combine')}>Combine</Button></>:<Button icon="add" disabled={pending||card.locked} onClick={()=>begin('add')}>Add production hours</Button>}
+    {!card.completedAt?<><Button icon="edit" disabled={pending||card.locked} onClick={()=>begin('edit')}>Edit allocation</Button><Button icon="split" disabled={pending||card.locked} onClick={()=>begin('split')}>Split</Button>{meta.combineEligible?<Button icon="combine" disabled={pending||card.locked} onClick={()=>begin('combine')}>Combine</Button>:null}</>:<Button icon="add" disabled={pending||card.locked} onClick={()=>begin('add')}>Add production hours</Button>}
    </ActionGroup>
    <ActionGroup label="Production Progress" icon="progress">
     {!meta.startedAt?<Button icon="start" disabled={pending||card.locked} onClick={()=>{begin('start');void run('start');}}>Mark started</Button>:null}

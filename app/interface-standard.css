@@ -150,3 +150,30 @@
 .door-line-validation{grid-column:1/-1;max-height:8rem;overflow:auto;border:1px solid #be123c;border-radius:var(--dg-radius);background:#fff1f2;color:#881337;padding:.4rem;font-size:.8rem}
 .door-line-validation button{font-weight:700;text-decoration:underline}.door-line-validation ul{padding-left:1rem;list-style:disc}
 .door-input-pane [aria-invalid=true]{border-color:#be123c!important;outline:2px solid #be123c;outline-offset:1px}
+
+/* v1.1.4: keep optional sizing inside stable, full-width regions. Print templates are separate. */
+.door-size-field{display:grid;align-content:start;gap:.35rem;min-width:0}
+.door-sizing-region,.door-notes-region{grid-column:1/-1;min-width:0}
+.door-sizing-region>.mobile-intake-section-fields{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr));align-items:start;gap:.4rem .6rem}
+.door-sizing-region fieldset{grid-column:1/-1;align-items:end;margin:0;padding:0;min-width:0}
+.door-sizing-region fieldset legend{font-size:.75rem;margin-bottom:.25rem}
+.door-ro-dimensions{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;max-width:32rem}
+.door-custom-slabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.door-custom-slabs>p{grid-column:1/-1}
+.door-sizing-region .dimension-input-help:not([data-error]),.door-size-field .dimension-input-help:not([data-error]),.glass-measurements .dimension-input-help:not([data-error]){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+.door-notes-region .door-line-notes{grid-column:1/-1!important;width:100%}
+.door-notes-region .door-line-notes textarea{width:100%;min-height:2.5rem}
+.job-save-button{min-width:6rem}.job-save-exit-button{min-width:8.5rem}
+.job-actions-menu summary[aria-disabled=true]{opacity:.6;cursor:wait}
+[data-admin-form] .admin-access-levels label:has(>[data-admin-modified][type=radio]){color:#493264;background:#f3edfb}
+[data-admin-form] .admin-access-levels label[data-selected=true]:has(>[data-admin-modified]){border-color:#77529e;box-shadow:inset 0 -3px #77529e}
+.admin-access-levels label:has(input:focus-visible){outline:2px solid var(--app-color-primary);outline-offset:2px}
+@media(max-width:480px){.door-custom-slabs{grid-template-columns:1fr}.door-ro-dimensions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.door-dimension-help{grid-column:1/-1}
+@media(min-width:768px){
+ .door-editor-controls>.mobile-intake-section.door-notes-region,
+ .door-editor-controls>.mobile-intake-section.door-notes-region>.mobile-intake-section-fields{display:contents!important}
+ .door-editor-controls>.door-notes-region .door-line-notes{grid-column:1/-1!important}
+}
+.door-sizing-region{display:block}
+.job-save-button{inline-size:6rem;flex:none!important}.job-save-exit-button{inline-size:8.5rem;flex:none!important}

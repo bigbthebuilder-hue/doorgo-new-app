@@ -117,3 +117,7 @@ Selling Price is optional per unit on Door Input and Job Lines. Missing means no
 ### ui.3 correction verification
 
 JobHeaderForm validates the aggregate using existing normalizeJobHeaderInput and normalizeDoorLineInput before production-hours review. door-line-validation-presentation maps canonical/server fields to line-specific diagnostics; DoorLineWorkspace opens and focuses the affected field without discarding another unapplied edit. No geometry, hours or allocation rule changes.
+
+## v1.1.4 Package B candidate
+
+The stock jamb list adds4-13/16 inches in dimensional order without changing new-line defaults. Shared `DimensionInput`, `MobileIntakeSection` and sizing-region layout preserve the same domain handlers. `work-order-document-contract` filters sales advice at the output projection, including Minimum no-cut RO, and strips only the availability sentence from cut instructions; calculators retain their existing guidance and all manufacturing arithmetic. All saved document paths still use the common document/PDF renderer. See the v114 development register for local/isolated persistence and responsive verification. No geometry allowance or Production schema change.

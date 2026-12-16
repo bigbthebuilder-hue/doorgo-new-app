@@ -1,5 +1,4 @@
 import { drillingDisplay, isSlabOnly } from './slab-only-contract';
-import { customSlabAxis } from './slab-sizing-contract';
 import { missingDoorFieldMessage } from './status-presentation';
 import { sillChoice } from './construction-contract';
 import { canonicalStoredDimension, doorSizeDisplay } from './door-size-presentation';
@@ -183,12 +182,13 @@ function productionWarningRows(warnings: readonly Pick<GlassIssue, 'code' | 'mes
   const review: string[] = [];
   for (const warning of warnings) {
     if (warning.code === 'door_width_cut') {
-      instructions.push(warning.message.startsWith('Cut inactive slab ')
-        ? warning.message.replace(/^Cut inactive slab (.+?) from /, 'CUT: Remove $1 from inactive slab ')
-        : `CUT: ${warning.message}`);
+      const message=manufacturingText(warning.message);
+      instructions.push(message.startsWith('Cut inactive slab ')
+        ? message.replace(/^Cut inactive slab (.+?) from /, 'CUT: Remove $1 from inactive slab ')
+        : `CUT: ${message}`);
     } else if (warning.code === 'door_cut_down') {
       continue; // Finished slab height is already printed; omit the height reduction amount.
-    } else review.push(warning.message);
+    } else {const message=manufacturingText(warning.message);if(message)review.push(message);}
   }
   return [
     ...(instructions.length ? [{ kind: 'instruction' as const, lines: [instructions.join(' | ')] }] : []),
@@ -196,7 +196,9 @@ function productionWarningRows(warnings: readonly Pick<GlassIssue, 'code' | 'mes
   ];
 }
 
-function nonGlassDetailRows(result: NonGlassFrameCutResult, line: NativeDoorLine): WorkOrderDetailRow[] {
+function manufacturingText(value:string):string{return value.replace(/\s*VERIFY SIZE AVAILABILITY if choosing a smaller nominal door instead\./ig,'').trim();}
+
+function nonGlassDetailRows(result: NonGlassFrameCutResult): WorkOrderDetailRow[] {
   if (result.status === 'Not Applicable') return [];
   if (result.status === 'Incomplete') return [{ kind: 'blocker', lines: result.missingFields.map(missingDoorFieldMessage) }];
   if (result.status === 'Blocked') return [{ kind: 'blocker', lines: result.blockers.map((entry) => entry.message) }];
@@ -207,8 +209,7 @@ function nonGlassDetailRows(result: NonGlassFrameCutResult, line: NativeDoorLine
       ...(result.values && result.values.cutDown.inches > 0 ? [`Door cut to: ${result.values.finalSlabHeight.display}`] : []),
     ]
     : result.detailLines.filter((line) => line !== 'Low Profile 1/4" Sill' && line !== 'Jamb 4 sides');
-  const suppressRecommendedWidth = line.config === 'D' && !customSlabAxis(line, 'width') && line.customSlab !== 'RO' && !line.roWidth && !result.warnings.length && !result.blockers.length;
-  const visibleProductionLines = suppressRecommendedWidth ? productionLines.filter((entry) => !entry.startsWith('Recommended RO width:')) : productionLines;
+  const visibleProductionLines = productionLines.filter(entry=>!/^Recommended RO (width|height):|^Minimum no-cut RO:/i.test(entry)).map(manufacturingText).filter(Boolean);
   const finalSlabShown = visibleProductionLines.some((line) => line.startsWith('Final slab:'));
   const uniqueProductionLines = finalSlabShown ? visibleProductionLines.filter((line) => !line.startsWith('Door cut to')) : visibleProductionLines;
   if (uniqueProductionLines.length) rows.push({ kind: 'frame', lines: [uniqueProductionLines.join(' | ')] });
@@ -318,7 +319,7 @@ export function createWorkOrderRowGroup(line: NativeDoorLine, hingeColor: string
     : nonGlassResult?.status === 'Blocked' || nonGlassResult?.status === 'Incomplete' || nonGlassResult?.values?.widthReviewRequired
       ? 'Blocked'
       : nonGlassResult?.warnings.length ? 'Warning' : 'Complete';
-  const details = isSlabOnly(line) ? [] : compactWorkOrderDetails(glassConfiguration ? glassDetailRows(outputLine) : nonGlassDetailRows(nonGlassResult!, outputLine));
+  const details = isSlabOnly(line) ? [] : compactWorkOrderDetails(glassConfiguration ? glassDetailRows(outputLine) : nonGlassDetailRows(nonGlassResult!));
   if (!isSlabOnly(line) && showsMagCatch(outputLine)) {
     const frame = details.find((row) => row.kind === 'frame');
     if (frame) frame.lines = [...frame.lines, 'Mag Catch'];

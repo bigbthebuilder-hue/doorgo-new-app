@@ -76,3 +76,5 @@ Final v1.1.3 status: successfully released, READY / Production / Current at http
 ## v1.1.4 controlled development authorized — December 15, 2026
 
 Owner accepted investigation 5efd8ea and authorized sequential independently recoverable Packages A–D, including 4-13/16-inch stock jamb and the stated adjustable-glass sizing hierarchy. Production release and actual Blue Moon recovery remain held. Package A candidate and isolated tests are recorded in [development register](../releases/v114/DEVELOPMENT.md). No bulk adoption, customer corrections, catalogue implementation or auth/permission restructuring. Further manufacturing decisions remain bounded to examples for owner review; they do not block A/B. Preserve unfinished catalogue documentation in the original worktree and all existing branches.
+
+Package A is preserved remotely at7ecbd0b with recovery/v114-package-a. Package B implements the authorized sizing layout, stable save controls, permission contrast, manufacturing-only Work Order guidance and nondefault4-13/16 stock jamb. Existing layout/functionality outside those corrections is retained. See v114/DEVELOPMENT for targeted tests and holds.

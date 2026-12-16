@@ -64,8 +64,15 @@ async function main() {
     const reloaded = calculateGlassGeometry(reopenedMidpoint.lines[0]);
     assert.deepEqual(reloaded.glassUnits, midpoint.calculatedGeometry.glassUnits);
     assert.deepEqual(reloaded.glassCalc, midpoint.calculatedGeometry.glassCalc);
-    const document = generateWorkOrderDocument(reopenedMidpoint, { generatedAt: '2026-07-22T18:30:00.000Z', generatedDate: '2026-07-22' });
+    const projectedMidpoint = structuredClone(reopenedMidpoint);
+    for (const specification of projectedMidpoint.lines[0].sidelightSpecifications ?? []) {
+      delete specification.glassWidthRoundedUp;
+    }
+    assert.deepEqual(calculateGlassGeometry(projectedMidpoint.lines[0]).glassCalc, reloaded.glassCalc);
+    const document = generateWorkOrderDocument(projectedMidpoint, { generatedAt: '2026-07-22T18:30:00.000Z', generatedDate: '2026-07-22' });
     assert.match(JSON.stringify(document), /13(?: |\\u00a0|\u00a0)7\/8/);
+
+    assert.doesNotMatch(JSON.stringify(document), /Cut inactive slab|Remove 1\/16/);
 
     const partial = await repository.update({ internalJobId: jobId, expectedRevision: 4, actorUserId: actor, input: { customer: 'Legacy J2A', lifecycleStage: 'Draft' }, lines: [glassLine()] });
     assert.equal(partial.lines[0].glassCalcStatus, 'Glass Detail Needed');

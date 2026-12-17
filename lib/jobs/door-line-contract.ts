@@ -33,9 +33,10 @@ export const EXTERIOR_WIDTHS = [
 export const DOOR_HEIGHTS = [`6'8"`, `7'0"`, `8'0"`] as const;
 export const JAMB_WIDTHS = [`4-9/16"`, `4-13/16"`, `6-9/16"`, `7-1/4"`, `8-7/8"`] as const;
 
-export function jambWidthChoices(_mode: DoorLineMode): readonly string[] {
-  void _mode; // Preserve the existing caller signature; order is now dimensional in both modes.
-  return JAMB_WIDTHS;
+export const INTERIOR_ONLY_STOCK_JAMB = '4-13/16"';
+
+export function jambWidthChoices(mode: DoorLineMode): readonly string[] {
+  return mode === 'Interior' ? JAMB_WIDTHS : JAMB_WIDTHS.filter(width => width !== INTERIOR_ONLY_STOCK_JAMB);
 }
 export const J2A_CONFIGS = {
   Interior: ['D', 'DD', 'PKT', 'B.P.'],

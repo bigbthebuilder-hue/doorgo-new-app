@@ -87,3 +87,10 @@ Owner authorized Packages A–D from investigation 5efd8ea. [Living development 
 - Stable Test branch `development/doorgo-test-environment` synchronized at `ea1d2efed4e05fd2884270a5539bd24c38725461` with its Test-only guards and the two new RPCs in its allowlist. Its existing alias resolves to Ready Preview `dpl_FGh5oqJ1XHgyA3Hba3rqsexBhHiw`. Authenticated Stable Test UI checks remain open.
 - Verified retained checkpoints `86bb3779f7e0b8e6b14a9dc3ac39445818de2f02` (acceptance) and `6c7aed9ca0564b5feec313150a6ffbad592114ee` (recovery). Recovery preserves the database, both functions and new records. The rehearsal covered reads and Work Order generation. Editing/resaving through recovery remains unverified.
 - No customer records or actual Blue Moon records were edited. Edge Work Order preview passed in acceptance. The ChatGPT in-app PDF pane issue remains recorded. Physical printing, label fit and barcode scanning are deferred to post-release acceptance.
+
+## v1.1.4 post-release maintenance — December 17, 2026
+
+- Owner approved release from Preview `4d9f702f01ead9c54b80791a887d585898d4fa81`. Includes the interior-only 4-13/16-inch stock jamb, stable Calendar refresh status, and compact standard door entry. Saved exterior jamb values and Work Order output were verified in Preview.
+- Production runtime `6dd68388be3fec6abea6912d4841a2a421c48944`, deployment `dpl_GxJo7b3M9R866ZZhpYnA7pLPSvDh`, verified Ready / Production / Current at the canonical URL. Login, Calendar, Jobs and PWA manifest read-only smoke requests returned HTTP 200.
+- Stable Test runtime `96db41fccc777f436fc0b10bcfc7baf84efd64d1`, deployment `dpl_3RFD9w95JDAKMZmoMN7cTffyVDLi`, verified Ready at the existing Test alias. Retained its separate data and configuration, including the existing Test stylesheet overlay.
+- Prior desktop Preview checks passed, including two Calendar refresh cycles without movement, standard and custom interior/exterior entry, and the legacy exterior jamb Work Order. Phone verification and barcode scanning remain open. No migrations or customer record edits. Actual Blue Moon and prior acceptance/recovery checkpoints were untouched.

@@ -84,3 +84,12 @@ Package B remotely preserved at71cc7bd. Package C applies the approved glass-fir
 ## 2026-12-15 — v1.1.4 Package D implementation
 
 Authorized shared saved Job document workspace implemented after A–C checkpoints. Work Order/Labels share one authorized saved revision, retain independent previews/controls and selection state; both print paths reject stale revisions. Existing entry points/navigation retained. Physical printing, barcode scanning and native PDF viewer acceptance remain outstanding. No Production release authorization inferred. Actual Blue Moon recovery still requires separately confirmed hours/date and authorization; synthetic relationship rehearsal passed without customer changes.
+
+## Future location setup and user administration
+
+Deferred, low priority. Include this in the work to make DoorGo a clean application that can be configured for other locations.
+
+- Allow administrators to set up a location with its own staff, company and location details, and Work Order email settings without relying on the current shop's records or hard-coded account values.
+- Add Edit User to Users & Access for display name, company/location, and an optional Work Order delivery email. Use the login email when the delivery address is blank. Preserve the same user identity, permissions, job links, and history. Treat any location access change explicitly.
+- Handle sign-in email changes separately from profile and delivery address edits. Verify the new login address while preserving the existing account and its history.
+- Allow an administrator to select a verified Work Order sender appropriate to the location. Keep Resend credentials in server-side hosting settings.

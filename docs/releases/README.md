@@ -94,3 +94,7 @@ Owner authorized Packages A–D from investigation 5efd8ea. [Living development 
 - Production runtime `6dd68388be3fec6abea6912d4841a2a421c48944`, deployment `dpl_GxJo7b3M9R866ZZhpYnA7pLPSvDh`, verified Ready / Production / Current at the canonical URL. Login, Calendar, Jobs and PWA manifest read-only smoke requests returned HTTP 200.
 - Stable Test runtime `96db41fccc777f436fc0b10bcfc7baf84efd64d1`, deployment `dpl_3RFD9w95JDAKMZmoMN7cTffyVDLi`, verified Ready at the existing Test alias. Retained its separate data and configuration, including the existing Test stylesheet overlay.
 - Prior desktop Preview checks passed, including two Calendar refresh cycles without movement, standard and custom interior/exterior entry, and the legacy exterior jamb Work Order. Phone verification and barcode scanning remain open. No migrations or customer record edits. Actual Blue Moon and prior acceptance/recovery checkpoints were untouched.
+
+## Door Intake carry-forward — December 21, 2026
+
+Owner accepted desktop and phone behavior in protected Preview at `0632025949ef05761e97b4efcb9e0a1aeb8485ee`. Production serves implementation commit `b0c010c14ea90cd92b803a306b1cdd328721f993`, deployment `dpl_4K1F59qGNeqSsCkjPJe2wSBx1Uhk`, verified Ready, Production and current on the canonical alias. Read-only HTTP smoke passed for Login, Jobs, New Job and the PWA manifest. No migrations or customer writes. Stable Test deployment was outside the scope of this Production-only release. Previous Production deployment `dpl_Cr1pGpZ4vSidgvNndsCMAbyjsjni` is retained.

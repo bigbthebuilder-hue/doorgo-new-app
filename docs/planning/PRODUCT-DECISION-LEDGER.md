@@ -109,5 +109,6 @@ Deferred, low priority. Include this in the work to make DoorGo a clean applicat
 
 ## Door Intake — revised next-door defaults
 
-- Owner decision after shop use: when starting the next door in the same Job, carry forward the previous door's jamb width, door width and swing. Door style, hinge selection, height, construction and sill start from the normal defaults for the selected door type. This supersedes prior session memory for those five choices.
-- Implement consistently for desktop Add Door and mobile Add Door & Next. Use the previous committed line, preserve saved lines, and respect valid options when changing door type or configuration. Preserve the independent Duplicate previous action for an exact repeat. Verify how custom widths are represented before changing that path so carrying width does not silently turn a custom door into a stock size.
+- Start Door Intake in its normal default state when opening a new order or reopening an existing order. Existing saved lines do not initialize the new-door input area.
+- Within the open intake session, after adding a door, use the previous added door's choices for the next door. Carry forward all compatible door choices, including jamb width, width, swing, style, hinges, height, construction and sill. Do not reapply defaults to those choices on Add Door or Add Door & Next.
+- Keep editing an existing saved line separate from entering a new line. Respect compatibility when the user explicitly changes Interior/Exterior or configuration. Verify custom measurements and keep Duplicate previous available for an intentional exact repeat. Review line-specific fields such as IDs, quantity and notes separately from door configuration choices.

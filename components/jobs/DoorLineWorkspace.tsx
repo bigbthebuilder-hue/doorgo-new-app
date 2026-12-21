@@ -154,12 +154,13 @@ export function DoorLineWorkspace({ validationIssues=[],validationTarget,onValid
   const phone = usePhoneIntake();
   const mutationLock = useRef(false);
   const draftLineId = useRef<string | null>(null);
+  const pendingNewDoor = useRef<{ editor: DoorLineInput; baseline: string } | null>(null);
   const lastCompletedSubmission = useRef<string | undefined>(undefined);
   const inputPane = useRef<HTMLDivElement>(null);
   const [mobilePending, setMobilePending] = useState(false);
   const busy = savePending || mobilePending;
   const [newDoorSession, setNewDoorSession] = useState(createNewDoorSession);
-  const [editor, setEditor] = useState<DoorLineInput>(() => calculationOnly ? defaultDoorLine('Exterior') : newIntakeDoor(newDoorSession, lines));
+  const [editor, setEditor] = useState<DoorLineInput>(() => calculationOnly ? defaultDoorLine('Exterior') : newIntakeDoor(newDoorSession));
   const [editorBaseline, setEditorBaseline] = useState(() => JSON.stringify(editor));
   const validationHandled=useRef(0);
   const [editingLineId, setEditingLineId] = useState<string | null>(null);
@@ -167,15 +168,6 @@ export function DoorLineWorkspace({ validationIssues=[],validationTarget,onValid
   const [priorHingeColor, setPriorHingeColor] = useState(hingeColor);
   const [editHingeColor, setEditHingeColor] = useState(hingeColor);
   const comparisonBaseline: DoorLineInput | null = calculationOnly ? null : editingLineId !== null ? JSON.parse(editorBaseline) : priorDoor;
-  const activeModeKey = JSON.stringify([priorDoor?.lineId, priorDoor?.mode]);
-  const [previousActiveModeKey, setPreviousActiveModeKey] = useState(activeModeKey);
-  if (previousActiveModeKey !== activeModeKey) {
-    setPreviousActiveModeKey(activeModeKey);
-    if (!calculationOnly && editingLineId === null && (!priorDoor || JSON.stringify(editor) === editorBaseline)) {
-      const next = newIntakeDoor(newDoorSession, lines);
-      setEditor(next); setEditorBaseline(JSON.stringify(next));
-    }
-  }
   const comparisonValues = comparisonBaseline;
   const differs = (field: string) => {
     if (!comparisonValues) return false;
@@ -247,7 +239,6 @@ export function DoorLineWorkspace({ validationIssues=[],validationTarget,onValid
   }
 
   function set(name: string, value: unknown) {
-    if (name === 'doorType' || name === 'hingeType' || name === 'sill') setNewDoorSession(rememberNewDoor(newDoorSession, name === 'sill' ? withSillChoice(editor, value as SillChoice) : { ...editor, [name]: value }, editingLineId));
     if (geometryFields.has(name) && (name !== 'sill' || geometryChanged(editor, withSillChoice(editor, value as SillChoice)))) setExplicitGlassDetailNeeded(false);
     setEditor((current) => {
       const next = name === 'sill' ? withSillChoice(current, value as SillChoice) : name === 'customSlab' ? changeSizingMode(current, value as 'No' | 'WoodCustom' | 'RO') : { ...current, [name]: value, ...(name === 'prep' ? { prepSource: 'manual' as const, slabDrilling: null } : {}) };
@@ -283,7 +274,6 @@ export function DoorLineWorkspace({ validationIssues=[],validationTarget,onValid
   }
 
   function setHeight(value: string) {
-    setNewDoorSession(rememberNewDoor(newDoorSession, { ...editor, height: value }, editingLineId));
     setEditor((current) => clearCalculated(reconcileGlassDoorSetupChange(current, {
       ...current,
       height: value,
@@ -314,13 +304,11 @@ export function DoorLineWorkspace({ validationIssues=[],validationTarget,onValid
     if (busy || mutationLock.current) return;
     if (isSameDoorMode(editor, nextMode)) return;
     if (!confirmsGlassDiscard()) return;
-    const nextSession = rememberNewDoor(newDoorSession, editor, editingLineId);
-    setNewDoorSession(editingLineId === null ? { ...nextSession, mode: nextMode } : nextSession);
+    const defaults = editingLineId === null ? newDoorFromSession(newDoorSession, nextMode) : defaultDoorLine(nextMode);
     setEditor((current) => {
-      const defaults = editingLineId === null ? newDoorFromSession(nextSession, nextMode) : defaultDoorLine(nextMode);
       const automatic = current.prepSource === 'automatic' || (current.mode !== 'Exterior' && current.mode !== 'Interior');
       return { ...defaults, gapUnderDoor: current.gapUnderDoor, supplyType: current.supplyType, slabPreparation: current.slabPreparation, slabDrilling: current.slabDrilling, framePreparation: current.framePreparation, ...(isSlabOnly(current) ? { hand: current.hand } : {}), prep: automatic ? defaults.prep : current.prep, prepSource: automatic ? 'automatic' : 'manual', lineId: current.lineId, lineIndex: current.lineIndex, lineStatus: current.lineStatus, qty: current.qty, notes: current.notes, doorId: current.doorId, productCode: current.productCode, doorSlabSku: current.doorSlabSku, sellingPrice: current.sellingPrice, sellingPriceExpected: current.sellingPriceExpected, individualDoorIds: current.individualDoorIds, ...(editingLineId !== null ? { doorType: current.doorType, hingeType: hingeTypeAfterModeChange(nextMode, 'D', current.hingeType) } : {}) };
-    }); setRipMode(false); setFieldErrors({}); setOverrideReason(''); setCalculationStatus(null); setExplicitGlassDetailNeeded(false); clearWorkspaceMessage();
+    }); setRipMode(String(defaults.ripJamb ?? '').toLowerCase() === 'yes'); setFieldErrors({}); setOverrideReason(''); setCalculationStatus(null); setExplicitGlassDetailNeeded(false); clearWorkspaceMessage();
   }
 
   function chooseStaffConfiguration(value: string) {
@@ -373,7 +361,10 @@ export function DoorLineWorkspace({ validationIssues=[],validationTarget,onValid
   function resetEditor() {
     draftLineId.current = null;
     clearRecentEdit();
-    const next = calculationOnly ? newDoorFromSession(newDoorSession) : newIntakeDoor(newDoorSession, lines); setEditor(next); setEditorBaseline(JSON.stringify(next)); setEditingLineId(null); setRipMode(false); setFieldErrors({}); setOverrideReason(''); setCalculationStatus(null); setExplicitGlassDetailNeeded(false); clearWorkspaceMessage();
+    const pending = pendingNewDoor.current;
+    pendingNewDoor.current = null;
+    const next = pending?.editor ?? (calculationOnly ? newDoorFromSession(newDoorSession) : newIntakeDoor(newDoorSession));
+    setEditor(next); setEditorBaseline(pending?.baseline ?? JSON.stringify(next)); setEditingLineId(null); setRipMode(String(next.ripJamb ?? '').toLowerCase() === 'yes'); setFieldErrors({}); setOverrideReason(''); setCalculationStatus(null); setExplicitGlassDetailNeeded(false); clearWorkspaceMessage();
   }
 
   function commitEditor(detailNeeded = explicitGlassDetailNeeded, submittedEditor: DoorLineInput = editor, persist = false): boolean {
@@ -416,7 +407,10 @@ export function DoorLineWorkspace({ validationIssues=[],validationTarget,onValid
       draftLineId.current = null;
       const nextSession = rememberNewDoor(newDoorSession, submittedEditor, editingLineId);
       setNewDoorSession(nextSession);
-      const nextEditor = newIntakeDoor(nextSession, nextLines); setEditor(nextEditor); setEditorBaseline(JSON.stringify(nextEditor)); setEditingLineId(null); setRipMode(false); setFieldErrors({}); setOverrideReason(''); setCalculationStatus(null); setExplicitGlassDetailNeeded(false);
+      const pending = pendingNewDoor.current;
+      pendingNewDoor.current = null;
+      const nextEditor = pending?.editor ?? newIntakeDoor(nextSession);
+      setEditor(nextEditor); setEditorBaseline(pending?.baseline ?? JSON.stringify(nextEditor)); setEditingLineId(null); setRipMode(String(nextEditor.ripJamb ?? '').toLowerCase() === 'yes'); setFieldErrors({}); setOverrideReason(''); setCalculationStatus(null); setExplicitGlassDetailNeeded(false);
       focusPhoneDoor();
       if (addition) {
             const label = String(submittedEditor.doorId ?? '').trim();
@@ -438,7 +432,7 @@ export function DoorLineWorkspace({ validationIssues=[],validationTarget,onValid
     if (!canChangeAnotherLine()) return;
     if (typeof line.lineId !== 'string' || !line.lineId) { showTransientMessage({ error: true, text: 'This door line has no stable identity. Reload and review the job.' }); return; }
     clearRecentEdit();
-    setNewDoorSession(rememberNewDoor(newDoorSession, editor, editingLineId));
+    if (editingLineId === null) pendingNewDoor.current = { editor, baseline: editorBaseline };
     setEditHingeColor(hingeColor);
     const editable = isGlassConfiguration(line.config) ? initialBuilderDraft(line) : structuredClone(line);
     for (const name of ['roWidth', 'roHeight', 'customSlabWidth', 'customSlabHeight', 'panelSidelightWidth', 'sidelightMeasurementLeft', 'sidelightMeasurementRight'] as const) editable[name] = storedShopInput(editable[name]);

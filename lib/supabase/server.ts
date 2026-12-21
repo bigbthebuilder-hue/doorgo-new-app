@@ -1,3 +1,4 @@
+import { acceptanceDatabaseOptions } from './acceptance-routing';
 import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
@@ -8,6 +9,7 @@ export async function createAuthenticatedSupabaseServerClient() {
   const { url, publishableKey } = getPublicSupabaseEnvironment();
 
   return createServerClient(url, publishableKey, {
+    ...acceptanceDatabaseOptions(),
     cookies: {
       getAll() {
         return cookieStore.getAll();

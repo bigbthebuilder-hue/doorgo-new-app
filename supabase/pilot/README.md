@@ -39,3 +39,11 @@ Exclude acceptance-schema copies, shared-project migrations for other apps, synt
 4. From a protected deployment, verify an unauthenticated visitor cannot access the app, the pilot admin can sign in and reach setup screens, and a basic user cannot reach admin or deferred planning functionality. Verify the first synthetic Job and document outputs without sending real mail or scheduling real work.
 
 The verification SQL has not yet been run on a clean project. Read-only catalog checks confirmed its twelve table names and RLS expectations against Stable Test.
+
+## Private hosted checkpoint
+
+- Generator: `scripts/pilot/prepare-blank-schema.mjs` at d5ee834. It uses pinned source commits, verifies the baseline hash, removes five synthetic-account constraints, excludes operational fixtures, and fails if a new schema would contain any rows.
+- Local PGlite rehearsal with stubbed Supabase roles/Auth verified the target guard, schema creation, empty-table assertion, prior row preservation, and denied app-role schema use. This is a database rehearsal, not an authenticated browser test.
+- The existing shared Test project recorded migration `20261222014010_doorgo_blank_pilot_private_schema`. All 47 pilot tables are empty and have RLS. There are 162 routines and zero explicit public-schema references in inspected routine bodies. The only external foreign-key target is project-shared Auth users. Anon, authenticated and service_role lack pilot schema USAGE. No API exposure, pilot account, credentials or Vercel deployment was created.
+- Before and after the migration, the checked counts were 122 public tables, 47 acceptance tables, and 14 Auth accounts. The migration targeted the new schema only.
+- Next implementation boundary: add fail-closed pilot app routing and prove cross-schema denial for scoped synthetic identities. Review the exact API exposure and schema grants before enabling browser access on the shared Test project. An empty pilot schema is ready for these steps, but no signed-in DoorGo pilot is ready yet.

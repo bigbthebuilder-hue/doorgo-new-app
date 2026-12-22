@@ -1,3 +1,4 @@
+import { pilotDatabaseOptions, assertPilotRouting } from './pilot-routing';
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 
@@ -10,7 +11,9 @@ export function createTrustedReadOnlySupabaseClient() {
     throw new Error('Trusted Supabase read configuration is missing.');
   }
 
+  assertPilotRouting(process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT, url, process.env.VERCEL_ENV);
   return createClient(url, key, {
+    db: pilotDatabaseOptions().db,
     auth: {
       persistSession: false,
       autoRefreshToken: false,

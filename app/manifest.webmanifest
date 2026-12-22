@@ -1,7 +1,7 @@
 {
-  "id": "/",
-  "name": "DoorGo",
-  "short_name": "DoorGo",
+  "id": "/doorgo-blank-pilot",
+  "name": "DoorGo Blank Pilot",
+  "short_name": "DG Pilot",
   "description": "Door Shop Operations",
   "start_url": "/",
   "scope": "/",

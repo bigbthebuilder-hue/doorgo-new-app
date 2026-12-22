@@ -1,6 +1,12 @@
 # DoorGo pilot database setup
 
-The pilot uses a dedicated Supabase project with its own Auth users and database. Run no pilot SQL against the shop or Stable Test. The preparation below excludes all test fixtures and business records.
+A fully separate business deployment uses its own database and Auth. For this internal rehearsal, use the existing Test project as the prospective host for a new `dg_blank_pilot` schema, subject to proving the shared-project boundary. No plan upgrade or new Supabase project. Leave Production, Test `public` and `dg_acceptance` untouched. The preparation below excludes all test fixtures and business records.
+
+The read-only check found 47 DoorGo tables and Return Desk tables in Test `public`, and 47 DoorGo tables in `dg_acceptance`. There is no `dg_blank_pilot` yet. The existing acceptance branch provides a schema-routing pattern. Its inspected function bodies contained zero explicit public-schema references, which is useful precedent and insufficient by itself to prove isolation.
+
+For the hosted rehearsal, use Pilot-only profiles for synthetic test identities and a separate auth cookie. Supabase Auth and project keys remain shared at project scope. Validate database grants, RPC dependencies and negative cross-schema access for pilot and existing identities before allowing browser access. Keep outbound mail and shared-account administration disabled during rehearsal. If that boundary cannot be established, use a disposable local Supabase instance for the full empty-start rehearsal.
+
+The verifier below is currently written for a dedicated empty instance. Adapt it to inspect the pilot schema and pilot profiles explicitly before using it anywhere in the shared Test project.
 
 ## Schema input audit
 

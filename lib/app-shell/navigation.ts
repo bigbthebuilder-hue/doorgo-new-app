@@ -37,7 +37,7 @@ export function buildProtectedAppNavigation(access: CurrentDoorGoAccess): AppNav
     items.push({ href: '/jobs/new', label: '+ New Job', icon: 'jobs', match: 'exact', prominent: true });
   }
 
-  if (hasAtLeastView(access, 'calendar')) {
+  if (process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT !== 'blank-pilot' && hasAtLeastView(access, 'calendar')) {
     items.push({ href: '/calendar', label: 'Calendar', icon: 'schedule', match: 'section', showOnHome: true });
   }
 
@@ -58,7 +58,7 @@ export function buildProtectedAppNavigation(access: CurrentDoorGoAccess): AppNav
 }
 
 export function protectedLandingDestination(access:CurrentDoorGoAccess):string{
-  if(hasAtLeastView(access,'calendar'))return '/calendar';
+  if(process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT !== 'blank-pilot' && hasAtLeastView(access,'calendar'))return '/calendar';
   if(hasAtLeastView(access,'jobs'))return '/jobs';
   if(hasAtLeastView(access,'production'))return '/production-board';
   if(hasAtLeastView(access,'documents'))return '/documents';

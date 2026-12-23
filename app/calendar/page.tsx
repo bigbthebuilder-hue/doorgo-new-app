@@ -13,6 +13,7 @@ import {initialCalendarRange} from '@/lib/calendar/continuous-range';
 
 export default async function CalendarPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const access = await requireDoorGoProtectedAccess();
+  if (process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'blank-pilot') redirect('/');
   if (access.state !== 'active' || !hasAtLeastView(access, 'calendar')) redirect('/account');
 
   const today = getCurrentDateInTimeZone('America/Vancouver');

@@ -87,3 +87,9 @@ The authenticated browser saved a fictional note on DG-000007. A reload retained
 ## Admin-managed Work Order business name
 
 Protected Preview `dpl_UJN9NkxJPwxri5BeJvdFTtg5hxvn` at `34b9cff1641c168e39a28a6dbcfc862ad6d0bc5e` adds the **Business Details** form in pilot Admin. Migration `doorgo_blank_pilot_work_order_business_name` gives pilot members a read function and checks explicit administration access before writing the pilot settings key. An unassigned simulated identity was denied. The authenticated browser saved **PILOT CEDAR DOOR SHOP**, and DG-000007's PDF rendered the new heading using the existing Job revision 2. The PDF uses the currently saved business name when it is generated, including for previously saved Jobs. Other business details, such as address and logo, are outside this increment.
+
+## Numbering and dedicated setup v1
+
+Shared Pilot migration 002 keeps the existing sequence and snapshots the format on each newly allocated Job. Jobs search distinguishes an entered Sales Order from a generated reference even when both display the same number. Dedicated setup starts its own empty sequence at 1 and leaves scheduling and email gated.
+
+A disposable PostgreSQL rehearsal passed empty installation, first-admin setup, unassigned denial, Job save and reopen, generated/entered overlap, as-issued ERP reference, future-only changes, and parallel creation and retry. See the deployment-owner runbook for hosted acceptance boundaries.

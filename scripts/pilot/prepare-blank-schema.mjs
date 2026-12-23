@@ -30,21 +30,7 @@ function remap(sql) {
     .replace(/(search_path\s*(?:=|TO)\s*pg_catalog,\s*)public\b/gi, '$1' + schema);
 }
 
-export function buildBlankPilotSql(readSource) {
-  const [baseline, ...deltas] = sources.map(readSource);
-  assert.equal(createHash('sha256').update(baseline).digest('hex'),
-    '1c804f9dbf7df6a2fd3219e1b5f19bd69a49cc8dc8a99aa49007ffeb884a162c');
-  const fixtureConstraints = /^ALTER TABLE public\."dg_[a-z_]+" ADD CONSTRAINT "dg_[a-z_]+_test_accounts" CHECK .*;$/gm;
-  assert.equal([...baseline.matchAll(fixtureConstraints)].length, 5);
-  const targetGuard = /^DO \$guard\$.*test_setup\.target_required.*$/gm;
-  assert.equal([...baseline.matchAll(targetGuard)].length, 1);
-  const source = [baseline.replace(fixtureConstraints, '').replace(targetGuard, ''), ...deltas]
-    .map(sql => remap(sql.replace(/^(?:BEGIN|COMMIT);\s*$/gmi, ''))).join('\n');
-  assert.doesNotMatch(source, /\bpublic\s*\.|\bd0600000-|\bDOORGO TEST\b/i);
-
-  return `BEGIN;
-SET LOCAL lock_timeout = '5s';
-DO $pilot_target$
+const sharedPilotGuard = `DO $pilot_target$
 BEGIN
   IF current_user <> 'postgres'
     OR current_setting('doorgo.blank_pilot_target', true) IS DISTINCT FROM 'pxklvpkngpyglrgiwmwy'
@@ -58,6 +44,23 @@ BEGIN
   END IF;
 END
 $pilot_target$;
+`;
+
+export function buildBlankPilotSql(readSource, targetGuardSql = sharedPilotGuard) {
+  const [baseline, ...deltas] = sources.map(readSource);
+  assert.equal(createHash('sha256').update(baseline).digest('hex'),
+    '1c804f9dbf7df6a2fd3219e1b5f19bd69a49cc8dc8a99aa49007ffeb884a162c');
+  const fixtureConstraints = /^ALTER TABLE public\."dg_[a-z_]+" ADD CONSTRAINT "dg_[a-z_]+_test_accounts" CHECK .*;$/gm;
+  assert.equal([...baseline.matchAll(fixtureConstraints)].length, 5);
+  const targetGuard = /^DO \$guard\$.*test_setup\.target_required.*$/gm;
+  assert.equal([...baseline.matchAll(targetGuard)].length, 1);
+  const source = [baseline.replace(fixtureConstraints, '').replace(targetGuard, ''), ...deltas]
+    .map(sql => remap(sql.replace(/^(?:BEGIN|COMMIT);\s*$/gmi, ''))).join('\n');
+  assert.doesNotMatch(source, /\bpublic\s*\.|\bd0600000-|\bDOORGO TEST\b/i);
+
+  return `BEGIN;
+SET LOCAL lock_timeout = '5s';
+${targetGuardSql}
 CREATE SCHEMA dg_blank_pilot AUTHORIZATION postgres;
 REVOKE ALL ON SCHEMA dg_blank_pilot FROM PUBLIC, anon, authenticated, service_role;
 SET LOCAL search_path = pg_catalog, dg_blank_pilot, extensions;

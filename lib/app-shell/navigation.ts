@@ -1,3 +1,4 @@
+import { isBusinessSetupMode } from '@/lib/supabase/pilot-routing';
 import { canUse, hasAtLeastView, type CurrentDoorGoAccess } from '../auth/access';
 
 export type AppNavigationIcon = 'home' | 'account' | 'calculator' | 'documents' | 'jobs' | 'production' | 'recovery' | 'schedule' | 'checkpoint' | 'manager';
@@ -37,7 +38,7 @@ export function buildProtectedAppNavigation(access: CurrentDoorGoAccess): AppNav
     items.push({ href: '/jobs/new', label: '+ New Job', icon: 'jobs', match: 'exact', prominent: true });
   }
 
-  if (process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT !== 'blank-pilot' && hasAtLeastView(access, 'calendar')) {
+  if (!isBusinessSetupMode() && hasAtLeastView(access, 'calendar')) {
     items.push({ href: '/calendar', label: 'Calendar', icon: 'schedule', match: 'section', showOnHome: true });
   }
 
@@ -58,7 +59,7 @@ export function buildProtectedAppNavigation(access: CurrentDoorGoAccess): AppNav
 }
 
 export function protectedLandingDestination(access:CurrentDoorGoAccess):string{
-  if(process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT !== 'blank-pilot' && hasAtLeastView(access,'calendar'))return '/calendar';
+  if(!isBusinessSetupMode() && hasAtLeastView(access,'calendar'))return '/calendar';
   if(hasAtLeastView(access,'jobs'))return '/jobs';
   if(hasAtLeastView(access,'production'))return '/production-board';
   if(hasAtLeastView(access,'documents'))return '/documents';

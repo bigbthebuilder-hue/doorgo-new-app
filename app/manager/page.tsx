@@ -1,3 +1,4 @@
+import { isBusinessSetupMode } from '@/lib/supabase/pilot-routing';
 import { loadSalesRoster } from '@/lib/manager/sales-staff-server';
 import { loadPublishedShopTime } from '@/lib/jobs/shop-time-server';
 import { redirect } from 'next/navigation';
@@ -16,7 +17,7 @@ import { getCurrentDateInTimeZone } from '@/lib/production-board/date-utils';
 async function savePilotBusinessName(form: FormData) {
   'use server';
   const access = await requireDoorGoProtectedAccess();
-  if (process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT !== 'blank-pilot' || !canUse(access, 'settings')) redirect('/account');
+  if (!isBusinessSetupMode() || !canUse(access, 'settings')) redirect('/account');
   const name = form.get('businessName');
   const client = await createAuthenticatedSupabaseServerClient();
   const result = typeof name === 'string' && name.trim().length > 0 && name.trim().length <= 80
@@ -28,7 +29,7 @@ async function savePilotBusinessName(form: FormData) {
 async function saveOrderNumberFormat(form: FormData) {
   'use server';
   const access = await requireDoorGoProtectedAccess();
-  if (process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT !== 'blank-pilot' || !canUse(access, 'settings')) redirect('/account');
+  if (!isBusinessSetupMode() || !canUse(access, 'settings')) redirect('/account');
   const format = form.get('orderNumberFormat');
   if (format !== 'prefixed' && format !== 'simple') redirect('/manager?numbering=error');
   const client = await createAuthenticatedSupabaseServerClient();
@@ -58,7 +59,7 @@ export default async function ManagerPage({ searchParams }: { searchParams?: Pro
   const shopTime = tabs.settings ? await loadPublishedShopTime() : null;
   const salesRoster = tabs.settings ? await loadSalesRoster(true) : null;
   const directory = tabs.users ? await loadAdminUsers() : null;
-  const pilot = process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'blank-pilot' && tabs.settings;
+  const pilot = isBusinessSetupMode() && tabs.settings;
   const businessName = pilot
     ? await (await createAuthenticatedSupabaseServerClient()).rpc('dg_load_work_order_business_name')
     : null;
@@ -71,7 +72,7 @@ export default async function ManagerPage({ searchParams }: { searchParams?: Pro
       {businessName.error ? <p role="alert">Business details could not be loaded.</p> :
         <form action={savePilotBusinessName} className="mt-2 flex flex-wrap items-end gap-2">
           <label className="grid gap-1">Work Order business name
-            <input name="businessName" required maxLength={80} defaultValue={businessName.data ?? process.env.DOORGO_WORK_ORDER_BUSINESS_NAME ?? 'PILOT DOOR SHOP'} className="rounded border px-2 py-1" />
+            <input name="businessName" required maxLength={80} defaultValue={businessName.data ?? process.env.DOORGO_WORK_ORDER_BUSINESS_NAME ?? (process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'dedicated-business' ? '' : 'PILOT DOOR SHOP')} className="rounded border px-2 py-1" />
           </label>
           <button type="submit" className="app-button app-button-primary">Save Business Details</button>
         </form>}

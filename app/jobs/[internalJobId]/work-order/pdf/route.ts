@@ -1,3 +1,4 @@
+import { isBusinessSetupMode } from '@/lib/supabase/pilot-routing';
 import { createAuthenticatedSupabaseServerClient } from '@/lib/supabase/server';
 import { generateCurrentSavedWorkOrder } from '@/lib/jobs/work-order-generation-service';
 import { renderWorkOrderPdf, workOrderPdfHeaders } from '@/lib/jobs/work-order-pdf-contract';
@@ -18,7 +19,7 @@ export async function GET(request: Request, context: { params: Promise<{ interna
     assertWorkOrderPreflight(document, url.searchParams.get('acknowledged') === '1');
     const mode = url.searchParams.get('download') === '1' ? 'attachment' : 'inline';
     let businessName: string | undefined;
-    if (process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'blank-pilot') {
+    if (isBusinessSetupMode()) {
       const client = await createAuthenticatedSupabaseServerClient();
       const { data, error } = await client.rpc('dg_load_work_order_business_name');
       if (error) throw error;

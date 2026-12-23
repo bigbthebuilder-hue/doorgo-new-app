@@ -1,3 +1,4 @@
+import { isBusinessSetupMode } from '@/lib/supabase/pilot-routing';
 import {createTrustedReadOnlySupabaseClient} from '@/lib/supabase/trusted-read-server';
 import { loadSalespersonChoices } from '@/lib/manager/sales-staff-server';
 import { loadPublishedShopTime } from '@/lib/jobs/shop-time-server';
@@ -39,7 +40,7 @@ export default async function EditJobPage({
 
   const publishedShopTime=await loadPublishedShopTime();
   const salespeople = await loadSalespersonChoices();
-  const pilot = process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'blank-pilot';
+  const pilot = isBusinessSetupMode();
   let productionAllocated = false;
   if (!pilot) {
     const reader=createTrustedReadOnlySupabaseClient();

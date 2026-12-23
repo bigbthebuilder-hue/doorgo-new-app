@@ -1,3 +1,4 @@
+import { isBusinessSetupMode } from '@/lib/supabase/pilot-routing';
 import { statusLabel } from './status-presentation';
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { WorkOrderDocument, WorkOrderPage, WorkOrderPrimaryRow, WorkOrderRowGroup } from './work-order-document-contract';
@@ -22,9 +23,9 @@ function drawInlineLabelValue(page: PDFPage, regular: PDFFont, bold: PDFFont, la
 
 function drawFirstHeader(page: PDFPage, document: WorkOrderDocument, regular: PDFFont, bold: PDFFont, configuredBusinessName?: string): number {
   const header = document.header;
-  const pilot = process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'blank-pilot';
+  const pilot = isBusinessSetupMode();
   const businessName = pilot
-    ? configuredBusinessName || process.env.DOORGO_WORK_ORDER_BUSINESS_NAME?.trim() || 'PILOT DOOR SHOP'
+    ? configuredBusinessName || process.env.DOORGO_WORK_ORDER_BUSINESS_NAME?.trim() || (process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'dedicated-business' ? 'DoorGo' : 'PILOT DOOR SHOP')
     : 'CENTRAL BUILDERS SUPPLY';
   const title = `${businessName} - DOOR WORK ORDER`;
   const titleSize = Math.min(17, 17 * (page.getWidth() - 2 * MARGIN) / bold.widthOfTextAtSize(normalizeWorkOrderPdfText(bold, title), 17));

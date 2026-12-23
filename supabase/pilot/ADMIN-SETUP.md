@@ -6,7 +6,13 @@ Use this guide after you receive your business’s DoorGo URL and administrator 
 
 Go to **Admin → Business Details**. Enter the business name as it should appear on the PDF, up to 80 characters, and select **Save Business Details**. The current name appears whenever a Work Order is generated, including for previously saved Jobs. This setting covers the Work Order heading.
 
-## 2. Set up the shop
+## 2. Choose an order number format
+
+In **Admin → DoorGo Numbering**, choose **DG-000001** or **1, 2, 3…**, then select **Save Numbering**. The change applies to future Jobs and keeps the existing sequence. New installations start at 1. A sequence can skip numbers after failed saves.
+
+**Sales Order Number (optional)** accepts the reference issued by your ERP. Leave it blank to display the DoorGo number. In Jobs, use the **Sales Order** or **DoorGo reference** label and customer name to distinguish matching numbers.
+
+## 3. Set up the shop
 
 | Admin area | What to enter |
 | --- | --- |
@@ -17,7 +23,7 @@ Go to **Admin → Business Details**. Enter the business name as it should appea
 
 Set up staff before choosing the sales roster so the names are available to select.
 
-## 3. Check a Job from intake to Work Order
+## 4. Check a Job from intake to Work Order
 
 1. Open **+ New Job**. Enter a fictional customer and select a salesperson.
 2. Choose **Interior** or **Exterior**, enter one standard door, and select **Add Door** or **Add Door & Next**.

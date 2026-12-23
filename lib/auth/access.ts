@@ -1,3 +1,4 @@
+import { isBusinessSetupMode } from '../supabase/pilot-routing';
 export const DOORGO_PERMISSION_KEYS = [
   'jobs', 'calendar', 'production', 'production_checkpoints', 'documents', 'administration',
 ] as const;
@@ -117,7 +118,7 @@ export function getPermissionAccess(
   // The shared Test project pilot exercises business setup without shared account
   // administration or the deferred production-planning workspace.
   const grants = access.permissions;
-  if (process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'blank-pilot') {
+  if (isBusinessSetupMode()) {
     if (['users', 'production', 'production_checkpoints', 'documents'].includes(permissionKey)) return 'none';
     if (permissionKey === 'jobs') return grants.jobs ?? 'none';
     if (permissionKey === 'calendar') return 'none';

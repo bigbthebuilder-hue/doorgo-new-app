@@ -173,6 +173,7 @@ export function JobHeaderForm({ productionAllocated=false,
   const [, startSalesOrderCheck] = useTransition();
   const [isPending, startTransition] = useTransition();
   const [pendingSaveIntent,setPendingSaveIntent]=useState<'save'|'exit'|null>(null);
+  const pilot = process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'blank-pilot';
   const [fulfillmentFamily,setFulfillmentFamily]=useState<{familyKey:string|null;orders:string[]}|null>(null);
   const [openBottomMenu, setOpenBottomMenu] = useState<'documents' | 'job-actions' | null>(null);
   const documentsMenu = useRef<HTMLDetailsElement | null>(null);
@@ -182,7 +183,7 @@ export function JobHeaderForm({ productionAllocated=false,
   const navigationDirty = dirty || hasUnappliedLineChanges || intakeSaving;
   const visibleIdentifier = transferReview?.primaryIdentifier.value || values.bizTrackSalesOrder.trim() || job?.visibleIdentifier || job?.doorGoReference || 'New Job';
   useUnsavedChanges(navigationDirty);
-  useEffect(()=>{const internalJobId=job?.internalJobId;if(!internalJobId)return;let cancelled=false;void loadJobFulfillmentFamily(internalJobId).then((result)=>{if(!cancelled&&result.ok)setFulfillmentFamily({familyKey:result.familyKey,orders:result.orders});});return()=>{cancelled=true;};},[job?.internalJobId]);
+  useEffect(()=>{const internalJobId=job?.internalJobId;if(pilot||!internalJobId)return;let cancelled=false;void loadJobFulfillmentFamily(internalJobId).then((result)=>{if(!cancelled&&result.ok)setFulfillmentFamily({familyKey:result.familyKey,orders:result.orders});});return()=>{cancelled=true;};},[job?.internalJobId, pilot]);
   useEffect(() => {
     if (!openBottomMenu) return;
     function closeBottomMenuOnOutsidePointer(event: PointerEvent) {
@@ -315,7 +316,7 @@ export function JobHeaderForm({ productionAllocated=false,
     let association:NonNullable<JobHeaderInput['productionModel']>['association'];
     const associationKey=JSON.stringify([job?.internalJobId,job?.revision,saveInput,lines]);
     if(pendingAssociation.current?.key===associationKey){association=pendingAssociation.current.association;saveInput={...saveInput,...pendingAssociation.current.input};}
-    else if(!transferReview&&saveInput.bizTrackSalesOrder&&String(saveInput.bizTrackSalesOrder).trim()!==job?.bizTrackSalesOrder){
+    else if(!pilot&&!transferReview&&saveInput.bizTrackSalesOrder&&String(saveInput.bizTrackSalesOrder).trim()!==job?.bizTrackSalesOrder){
       const found=await reviewProductionAssociation(String(saveInput.bizTrackSalesOrder).trim(),job?.internalJobId);
       if(!found.ok){setMessage({kind:'error',text:found.message});return null;}
       if(found.candidate){
@@ -333,7 +334,7 @@ export function JobHeaderForm({ productionAllocated=false,
       }
     }
     let productionModel:JobHeaderInput['productionModel'];
-    if(job&&!association){
+    if(job&&!association&&!pilot){
       let review:Awaited<ReturnType<typeof loadProductionHourReview>>;
       try{review=await loadProductionHourReview(job.internalJobId);}catch{setMessage({kind:'error',text:'Production review is unavailable. Your edits have been kept.'});return null;}
       if(!review){setMessage({kind:'error',text:'Production could not be reviewed. No changes saved.'});return null;}
@@ -424,7 +425,7 @@ export function JobHeaderForm({ productionAllocated=false,
   }
 
   const bottomStatus = intakeSaving ? 'Saving door…' : message?.text ?? null;
-  const archiveTarget = jobArchiveTarget(job, canEdit);
+  const archiveTarget = jobArchiveTarget(job, canEdit && !pilot);
   const deleteTarget = jobDeleteTarget(job, canPermanentlyDelete);
   const bottomActions = <>
     <button className="app-button app-button-secondary" onClick={leave} type="button"><Icon name="exit"/>Exit</button>
@@ -469,7 +470,7 @@ export function JobHeaderForm({ productionAllocated=false,
         <label className="app-job-context-field job-shell-email" htmlFor="email"><span>Email</span><input aria-invalid={fieldErrors.email ? true : undefined} autoComplete="email" disabled={!canEdit || intakeSaving} id="email" onChange={(event) => update('email', event.target.value)} placeholder="Not entered" title={fieldErrors.email || undefined} type="email" value={values.email}/></label>
         <label className="app-job-context-field job-shell-hours" htmlFor="shopHours"><span>Shop Hours</span><input aria-invalid={fieldErrors.shopHours ? true : undefined} disabled={!canEdit || intakeSaving} id="shopHours" onBlur={()=>{if(hoursDraft?.trim())setHoursDraft(null);}} min="0" onChange={(event) => update('shopHours', event.target.value)} step="0.25" type="number" value={effectiveShopHours}/></label>
         <label className="app-job-context-field job-shell-fulfillment" htmlFor="fulfillmentPlan"><span>Fulfillment Plan</span><span className="job-shell-fulfillment-controls"><select disabled={!canEdit || intakeSaving} id="fulfillmentPlan" onChange={(event) => update('fulfillmentPlan', event.target.value)} value={values.fulfillmentPlan}><option value="">Not selected</option><option value="Delivery">Delivery</option><option value="Customer Pickup">Customer Pickup</option></select>{values.fulfillmentPlan === 'Delivery' ? <DateOnlyPicker ariaLabel="Delivery Date" disabled={!canEdit || intakeSaving} id="deliveryDate" onChange={(value)=>update('deliveryDate',value)} value={values.deliveryDate}/> : null}{values.fulfillmentPlan === 'Customer Pickup' ? <DateOnlyPicker ariaLabel="Customer Pickup Date" disabled={!canEdit || intakeSaving} id="customerPickupDate" onChange={(value)=>update('customerPickupDate',value)} value={values.customerPickupDate}/> : null}</span></label>
-        <label className="app-job-context-field job-shell-shop-date" htmlFor="shopDate"><span>{productionAllocated?'Production dates in Calendar':'Shop Date'}</span><DateOnlyPicker ariaLabel="Shop Date" capacity={shopDateCapacity} disabled={!canEdit || intakeSaving || productionAllocated} id="shopDate" onChange={(value)=>update('shopDate',value)} value={values.shopDate}/></label>
+        <label className="app-job-context-field job-shell-shop-date" htmlFor="shopDate"><span>{productionAllocated?'Production dates in Calendar':'Shop Date'}</span><DateOnlyPicker ariaLabel="Shop Date" capacity={shopDateCapacity} disabled={pilot || !canEdit || intakeSaving || productionAllocated} id="shopDate" onChange={(value)=>update('shopDate',value)} value={values.shopDate}/></label>
         <label className="app-job-context-field job-shell-po" htmlFor="poNumbers"><span>PO Number(s)</span><input aria-describedby={fieldErrors.poNumbers ? 'poNumbers-error' : undefined} aria-invalid={fieldErrors.poNumbers ? true : undefined} disabled={!canEdit || intakeSaving} id="poNumbers" inputMode="numeric" onChange={(event) => { setPendingPoNumber(event.target.value); setFieldErrors((current) => ({ ...current, poNumbers: '' })); setMessage(null); }} placeholder="Optional · comma separated" title={fieldErrors.poNumbers || undefined} value={pendingPoNumber}/></label>
         <label className="app-job-context-field job-shell-notes" htmlFor="notes"><span>Job Notes</span><textarea disabled={!canEdit || intakeSaving} id="notes" onChange={(event) => update('notes', event.target.value)} placeholder="Job notes" rows={1} value={values.notes}/></label>
       </div>}
@@ -513,7 +514,7 @@ export function JobHeaderForm({ productionAllocated=false,
           {inAppShell && fieldErrors.siteAddress ? <p className="mt-2 text-sm text-rose-700" role="alert">Site / Address: {fieldErrors.siteAddress}</p> : null}
         </section>
 
-        {!inAppShell ? <section className="job-production-strip rounded-md border border-slate-200 p-1.5 dark:border-slate-700" aria-label="Production Setup"><div className="job-production-fields grid gap-1.5 md:grid-cols-3 xl:grid-cols-5"><Field error={fieldErrors.shopHours} label={`Shop Hours${effectiveShopHoursSource ? ` · ${effectiveShopHoursSource}` : ''}`} name="shopHours"><input className={inputClass} disabled={!canEdit || intakeSaving} id="shopHours" onBlur={()=>{if(hoursDraft?.trim())setHoursDraft(null);}} min="0" onChange={(event) => update('shopHours', event.target.value)} step="0.25" type="number" value={effectiveShopHours}/></Field><Field label="Fulfillment Plan" name="fulfillmentPlan"><select className={inputClass} disabled={!canEdit || intakeSaving} id="fulfillmentPlan" onChange={(event) => update('fulfillmentPlan', event.target.value)} value={values.fulfillmentPlan}><option value="">Not selected</option><option value="Delivery">Delivery</option><option value="Customer Pickup">Customer Pickup</option></select></Field>{values.fulfillmentPlan === 'Delivery' ? <Field label="Delivery Date" name="deliveryDate"><DateOnlyPicker ariaLabel="Delivery Date" className={inputClass} disabled={!canEdit || intakeSaving} id="deliveryDate" onChange={(value)=>update('deliveryDate',value)} value={values.deliveryDate}/></Field> : null}{values.fulfillmentPlan === 'Customer Pickup' ? <Field label="Customer Pickup Date" name="customerPickupDate"><DateOnlyPicker ariaLabel="Customer Pickup Date" className={inputClass} disabled={!canEdit || intakeSaving} id="customerPickupDate" onChange={(value)=>update('customerPickupDate',value)} value={values.customerPickupDate}/></Field> : null}<Field label="Shop Date" name="shopDate"><DateOnlyPicker ariaLabel="Shop Date" capacity={shopDateCapacity} className={inputClass} disabled={!canEdit || intakeSaving || productionAllocated} id="shopDate" onChange={(value)=>update('shopDate',value)} value={values.shopDate}/></Field></div></section> : null}
+        {!inAppShell ? <section className="job-production-strip rounded-md border border-slate-200 p-1.5 dark:border-slate-700" aria-label="Production Setup"><div className="job-production-fields grid gap-1.5 md:grid-cols-3 xl:grid-cols-5"><Field error={fieldErrors.shopHours} label={`Shop Hours${effectiveShopHoursSource ? ` · ${effectiveShopHoursSource}` : ''}`} name="shopHours"><input className={inputClass} disabled={!canEdit || intakeSaving} id="shopHours" onBlur={()=>{if(hoursDraft?.trim())setHoursDraft(null);}} min="0" onChange={(event) => update('shopHours', event.target.value)} step="0.25" type="number" value={effectiveShopHours}/></Field><Field label="Fulfillment Plan" name="fulfillmentPlan"><select className={inputClass} disabled={!canEdit || intakeSaving} id="fulfillmentPlan" onChange={(event) => update('fulfillmentPlan', event.target.value)} value={values.fulfillmentPlan}><option value="">Not selected</option><option value="Delivery">Delivery</option><option value="Customer Pickup">Customer Pickup</option></select></Field>{values.fulfillmentPlan === 'Delivery' ? <Field label="Delivery Date" name="deliveryDate"><DateOnlyPicker ariaLabel="Delivery Date" className={inputClass} disabled={!canEdit || intakeSaving} id="deliveryDate" onChange={(value)=>update('deliveryDate',value)} value={values.deliveryDate}/></Field> : null}{values.fulfillmentPlan === 'Customer Pickup' ? <Field label="Customer Pickup Date" name="customerPickupDate"><DateOnlyPicker ariaLabel="Customer Pickup Date" className={inputClass} disabled={!canEdit || intakeSaving} id="customerPickupDate" onChange={(value)=>update('customerPickupDate',value)} value={values.customerPickupDate}/></Field> : null}<Field label="Shop Date" name="shopDate"><DateOnlyPicker ariaLabel="Shop Date" capacity={shopDateCapacity} className={inputClass} disabled={pilot || !canEdit || intakeSaving || productionAllocated} id="shopDate" onChange={(value)=>update('shopDate',value)} value={values.shopDate}/></Field></div></section> : null}
 
         {!inAppShell ? <div className="job-details-strip">
           <div className="job-po-numbers"><Field error={fieldErrors.poNumbers} label="PO Number(s)" name="poNumbers"><input aria-describedby={fieldErrors.poNumbers ? 'poNumbers-error' : undefined} className={inputClass} disabled={!canEdit || intakeSaving} id="poNumbers" inputMode="numeric" onChange={(event) => { setPendingPoNumber(event.target.value); setFieldErrors((current) => ({ ...current, poNumbers: '' })); setMessage(null); }} placeholder="Optional · separate multiple numbers with commas" value={pendingPoNumber}/></Field></div>

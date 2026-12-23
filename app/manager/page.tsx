@@ -1,3 +1,4 @@
+import { canExportPilotWorkOrders } from '@/lib/jobs/work-order-export-access';
 import { isBusinessSetupMode } from '@/lib/supabase/pilot-routing';
 import { loadSalesRoster } from '@/lib/manager/sales-staff-server';
 import { loadPublishedShopTime } from '@/lib/jobs/shop-time-server';
@@ -94,6 +95,9 @@ export default async function ManagerPage({ searchParams }: { searchParams?: Pro
       {query?.numbering === 'saved' && <p role="status">Numbering saved for future Jobs.</p>}
       {query?.numbering === 'error' && <p role="alert">Order number format could not be saved.</p>}
     </section>}
+    {canExportPilotWorkOrders(access) && <form action="/manager/work-order-export" method="post" className="app-workspace-panel mb-3 rounded-lg p-4">
+      <button type="submit" className="app-button app-button-secondary">Export Work Orders</button>
+    </form>}
     <ManagerTabbedWorkspace
     key={`${tabs.users}-${tabs.settings}-${canUse(access, 'users')}`}
     canEdit={canUse(access, 'settings')} configuration={configuration} exceptions={exceptions} shopTime={shopTime} salesRoster={salesRoster}

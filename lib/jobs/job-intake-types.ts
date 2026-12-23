@@ -274,7 +274,7 @@ export type UpdateJobHeaderCommand = {
 export type JobIntakeRepository = {
   list(): Promise<NativeJobListItem[]>;
   listPage(request?: NativeJobListRequest): Promise<NativeJobListPage>;
-  findById(internalJobId: string): Promise<NativeJobAggregate | null>;
+  findById(internalJobId: string, options?: { includeArchived?: boolean }): Promise<NativeJobAggregate | null>;
   create(command: CreateJobHeaderCommand): Promise<NativeJobAggregate>;
   createTransferred(command: CreateTransferredJobCommand): Promise<NativeJobAggregate>;
   update(command: UpdateJobHeaderCommand): Promise<NativeJobAggregate>;

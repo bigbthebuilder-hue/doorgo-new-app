@@ -197,7 +197,7 @@ export function createHostedJobIntakeRepository(options:HostedRepositoryOptions)
       } while (cursor);
       return [...jobs.values()];
     },listPage,
-    async findById(internalJobId){try{return aggregate(await call('dg_get_native_job',{p_internal_job_id:internalJobId,p_include_archived:false}));}catch(error){if(error instanceof JobIntakeFailure&&error.code==='not_found')return null;throw error;}},
+    async findById(internalJobId,options){try{return aggregate(await call('dg_get_native_job',{p_internal_job_id:internalJobId,p_include_archived:options?.includeArchived??false}));}catch(error){if(error instanceof JobIntakeFailure&&error.code==='not_found')return null;throw error;}},
     async create(command:CreateJobHeaderCommand){
       if (command.lines?.some(line => line.sellingPrice != null)) { if (await call('dg_selling_price_contract',{}) !== 1) throw unavailable(); }
       if(command.input.productionModel?.association)return aggregate(await call('dg_save_native_job_association',{p_command_id:command.input.productionModel.association.commandId,p_internal_job_id:null,p_expected_revision:null,p_header:createHeaderPayload(command.input,command.defaultSalesperson),p_lines:(command.lines??[]).map((line,index)=>linePayload(line,index)),p_label_changes:[]}));

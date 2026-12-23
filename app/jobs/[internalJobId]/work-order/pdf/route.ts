@@ -1,3 +1,4 @@
+import { createAuthenticatedSupabaseServerClient } from '@/lib/supabase/server';
 import { generateCurrentSavedWorkOrder } from '@/lib/jobs/work-order-generation-service';
 import { renderWorkOrderPdf, workOrderPdfHeaders } from '@/lib/jobs/work-order-pdf-contract';
 import { assertWorkOrderPreflight } from '@/lib/jobs/work-order-preflight-contract';
@@ -16,7 +17,14 @@ export async function GET(request: Request, context: { params: Promise<{ interna
     }
     assertWorkOrderPreflight(document, url.searchParams.get('acknowledged') === '1');
     const mode = url.searchParams.get('download') === '1' ? 'attachment' : 'inline';
-    const bytes = await renderWorkOrderPdf(document);
+    let businessName: string | undefined;
+    if (process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'blank-pilot') {
+      const client = await createAuthenticatedSupabaseServerClient();
+      const { data, error } = await client.rpc('dg_load_work_order_business_name');
+      if (error) throw error;
+      if (typeof data === 'string') businessName = data;
+    }
+    const bytes = await renderWorkOrderPdf(document, businessName);
     return new Response(Uint8Array.from(bytes).buffer, { status: 200, headers: workOrderPdfHeaders(document, mode) });
   } catch {
     return new Response('The saved work order is unavailable.', { status: 403, headers: { 'Cache-Control': 'private, no-store' } });

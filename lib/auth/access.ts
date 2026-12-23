@@ -116,14 +116,12 @@ export function getPermissionAccess(
 
   // The shared Test project pilot exercises business setup without shared account
   // administration or the deferred production-planning workspace.
-  if (
-    process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'blank-pilot' &&
-    (permissionKey === 'users' || permissionKey === 'production' || permissionKey === 'production_checkpoints')
-  ) {
-    return 'none';
-  }
-
   const grants = access.permissions;
+  if (process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'blank-pilot') {
+    if (['users', 'production', 'production_checkpoints', 'documents'].includes(permissionKey)) return 'none';
+    if ((permissionKey === 'jobs' || permissionKey === 'calendar') &&
+        (grants.administration === 'use' || grants[permissionKey] !== 'none' && grants[permissionKey])) return 'view';
+  }
   const admin = grants.administration === 'use';
   if (permissionKey === 'reports') return 'none';
   if (permissionKey === 'tools') return 'use';

@@ -119,8 +119,8 @@ export function getPermissionAccess(
   const grants = access.permissions;
   if (process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'blank-pilot') {
     if (['users', 'production', 'production_checkpoints', 'documents'].includes(permissionKey)) return 'none';
-    if ((permissionKey === 'jobs' || permissionKey === 'calendar') &&
-        (grants.administration === 'use' || grants[permissionKey] !== 'none' && grants[permissionKey])) return 'view';
+    if (permissionKey === 'jobs') return grants.jobs ?? 'none';
+    if (permissionKey === 'calendar') return 'none';
   }
   const admin = grants.administration === 'use';
   if (permissionKey === 'reports') return 'none';

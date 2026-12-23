@@ -114,6 +114,15 @@ export function getPermissionAccess(
     return 'none';
   }
 
+  // The shared Test project pilot exercises business setup without shared account
+  // administration or the deferred production-planning workspace.
+  if (
+    process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'blank-pilot' &&
+    (permissionKey === 'users' || permissionKey === 'production' || permissionKey === 'production_checkpoints')
+  ) {
+    return 'none';
+  }
+
   const grants = access.permissions;
   const admin = grants.administration === 'use';
   if (permissionKey === 'reports') return 'none';

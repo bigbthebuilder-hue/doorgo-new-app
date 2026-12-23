@@ -20,14 +20,14 @@ function drawInlineLabelValue(page: PDFPage, regular: PDFFont, bold: PDFFont, la
   wrapText(regular, value, WORK_ORDER_PDF_TEXT_SIZES.headerValue, Math.max(20, width - (valueX - x))).forEach((line, index) => drawText(page, regular, line, valueX, y - index * 11, WORK_ORDER_PDF_TEXT_SIZES.headerValue));
 }
 
-function drawFirstHeader(page: PDFPage, document: WorkOrderDocument, regular: PDFFont, bold: PDFFont): number {
+function drawFirstHeader(page: PDFPage, document: WorkOrderDocument, regular: PDFFont, bold: PDFFont, configuredBusinessName?: string): number {
   const header = document.header;
   const pilot = process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'blank-pilot';
   const businessName = pilot
-    ? process.env.DOORGO_WORK_ORDER_BUSINESS_NAME?.trim() || 'PILOT DOOR SHOP'
+    ? configuredBusinessName || process.env.DOORGO_WORK_ORDER_BUSINESS_NAME?.trim() || 'PILOT DOOR SHOP'
     : 'CENTRAL BUILDERS SUPPLY';
   const title = `${businessName} - DOOR WORK ORDER`;
-  const titleSize = Math.min(17, 17 * (page.getWidth() - 2 * MARGIN) / bold.widthOfTextAtSize(title, 17));
+  const titleSize = Math.min(17, 17 * (page.getWidth() - 2 * MARGIN) / bold.widthOfTextAtSize(normalizeWorkOrderPdfText(bold, title), 17));
   drawText(page, bold, title, MARGIN, PAGE_HEIGHT - 28, titleSize);
   const top = PAGE_HEIGHT - 42;
   const leftWidth = 500;
@@ -120,7 +120,7 @@ function drawFooter(page: PDFPage, modelPage: WorkOrderPage, regular: PDFFont) {
   drawText(page, regular, modelPage.footerText, MARGIN, 12, 7);
 }
 
-export async function renderWorkOrderPdf(document: WorkOrderDocument): Promise<Uint8Array> {
+export async function renderWorkOrderPdf(document: WorkOrderDocument, businessName?: string): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -135,7 +135,7 @@ export async function renderWorkOrderPdf(document: WorkOrderDocument): Promise<U
     const page = pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
     page.drawRectangle({ x: 0, y: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT, color: rgb(1, 1, 1) });
     let y = modelPage.kind === 'First'
-      ? drawFirstHeader(page, document, regular, bold)
+      ? drawFirstHeader(page, document, regular, bold, businessName)
       : drawContinuationHeader(page, modelPage, bold);
     y = drawTableHeader(page, bold, y, document.columns);
     for (const group of modelPage.rowGroups) {

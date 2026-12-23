@@ -4,6 +4,7 @@ import {Icon} from '../ui/Icon';
 import Link from 'next/link';
 import { SavedJobPrint, type SavedPrintRequest } from './SavedJobPrint';
 import { useMemo, useState } from 'react';
+import { unifiedJobIdentifier } from '@/lib/jobs/unified-job-identifier';
 import { visibleJobIdentifier } from '@/lib/jobs/job-intake-contract';
 import { organizedJobs } from '@/lib/jobs/jobs-list';
 import type { NativeJobListItem } from '@/lib/jobs/job-intake-types';
@@ -30,8 +31,8 @@ export function JobsList({ jobs, filter = '', salesperson = '' }: { jobs: Native
           <h2 className="border-b border-slate-300 px-1 py-2 text-sm font-semibold">{title}</h2>
           {filteredJobs.filter(job => (job.isComplete === true) === completed).map((job) => (
           <article className="jobs-row jobs-data-row min-h-10 border-b border-slate-200 px-1 py-0.5 last:border-b-0" key={job.internalJobId}>
-            <h3 className="truncate text-[13px] font-semibold">{visibleJobIdentifier(job)}</h3>
-            <Link className="app-button app-button-secondary jobs-open" href={`/jobs/${job.internalJobId}/edit`}><Icon name="jobs"/>Open</Link>
+            <h3 className="truncate text-[13px] font-semibold">{visibleJobIdentifier(job)} <span className="text-xs font-normal">{unifiedJobIdentifier(job).label}</span></h3>
+            <Link className="app-button app-button-secondary jobs-open" aria-label={`Open ${unifiedJobIdentifier(job).label} ${visibleJobIdentifier(job)} · ${job.customer ?? "Customer not entered"}`} href={`/jobs/${job.internalJobId}/edit`}><Icon name="jobs"/>Open</Link>
             <span className="truncate text-xs" title={job.customer ?? undefined}>{job.customer ?? 'Customer not entered'}</span>
             <span className="truncate text-xs text-slate-600" title={job.siteAddress ?? undefined}>{job.siteAddress ?? 'Site not entered'}</span>
             <time className="jobs-updated text-[11px] text-slate-500" dateTime={job.updatedAt}><span className="jobs-mobile-date-label">Last updated: </span>{formattedUpdatedAt(job.updatedAt)}</time>

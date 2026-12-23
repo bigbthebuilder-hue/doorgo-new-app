@@ -412,7 +412,7 @@ export function generateWorkOrderDocument(aggregate: NativeJobAggregate, input: 
   const rowGroups = activeLines.map((line) => createWorkOrderRowGroup(line, hingeColor.ok ? hingeColor.value : null));
   return {
     internalCorrelation: { internalJobId: aggregate.internalJobId, sourceAggregateRevision: aggregate.revision },
-    visibleIdentifier, pdfFilename: createWorkOrderPdfFilename(visibleIdentifier), generatedAt: generatedAt.toISOString(),
+    visibleIdentifier, pdfFilename: createWorkOrderPdfFilename(!aggregate.bizTrackSalesOrder && aggregate.doorGoReference === visibleIdentifier && /^[1-9][0-9]*$/.test(visibleIdentifier) ? 'DoorGo_' + visibleIdentifier : visibleIdentifier), generatedAt: generatedAt.toISOString(),
     generatedDate: input.generatedDate, columns: WORK_ORDER_COLUMNS, header, rowGroups,
     pages: paginateWorkOrder(rowGroups, header), validationIssues,
   };

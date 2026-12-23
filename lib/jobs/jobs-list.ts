@@ -23,7 +23,7 @@ const salesOrderCollator = new Intl.Collator('en', { numeric: true, sensitivity:
 export function organizedJobs(jobs: NativeJobListItem[], search: string, salesperson: string): NativeJobListItem[] {
   const query = search.trim().toLocaleLowerCase();
   return jobs.filter(job => query
-    ? [visibleJobIdentifier(job), job.customer, job.siteAddress].some(value => value?.toLocaleLowerCase().includes(query))
+    ? [visibleJobIdentifier(job), job.doorGoReference, job.customer, job.siteAddress].some(value => value?.toLocaleLowerCase().includes(query))
     : !salesperson || salespersonKey(job.salesperson) === salespersonKey(salesperson))
     .sort((a, b) => {
       const group = Number(a.isComplete === true) - Number(b.isComplete === true);

@@ -25,6 +25,17 @@ async function savePilotBusinessName(form: FormData) {
   redirect(result && !result.error ? '/manager?businessName=saved' : '/manager?businessName=error');
 }
 
+async function saveOrderNumberFormat(form: FormData) {
+  'use server';
+  const access = await requireDoorGoProtectedAccess();
+  if (process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT !== 'blank-pilot' || !canUse(access, 'settings')) redirect('/account');
+  const format = form.get('orderNumberFormat');
+  if (format !== 'prefixed' && format !== 'simple') redirect('/manager?numbering=error');
+  const client = await createAuthenticatedSupabaseServerClient();
+  const { error } = await client.rpc('dg_save_order_number_format', { p_format: format });
+  redirect(error ? '/manager?numbering=error' : '/manager?numbering=saved');
+}
+
 export default async function ManagerPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const access = await requireDoorGoProtectedAccess();
   const tabs = adminWorkspaceAccess(access);
@@ -51,6 +62,9 @@ export default async function ManagerPage({ searchParams }: { searchParams?: Pro
   const businessName = pilot
     ? await (await createAuthenticatedSupabaseServerClient()).rpc('dg_load_work_order_business_name')
     : null;
+  const numbering = pilot
+    ? await (await createAuthenticatedSupabaseServerClient()).rpc('dg_load_order_number_format')
+    : null;
   return <AppShell navigation={buildProtectedAppNavigation(access)} scrollOwner="workspace">
     {businessName && <section className="app-workspace-panel mb-3 rounded-lg p-4" aria-labelledby="pilot-business-details">
       <h2 id="pilot-business-details" className="font-semibold">Business Details</h2>
@@ -63,6 +77,21 @@ export default async function ManagerPage({ searchParams }: { searchParams?: Pro
         </form>}
       {query?.businessName === 'saved' && <p role="status">Business details saved.</p>}
       {query?.businessName === 'error' && <p role="alert">Business details could not be saved.</p>}
+    </section>}
+    {numbering && <section className="app-workspace-panel mb-3 rounded-lg p-4" aria-labelledby="order-numbering">
+      <h2 id="order-numbering" className="font-semibold">DoorGo Numbering</h2>
+      {numbering.error ? <p role="alert">Order number format could not be loaded.</p> :
+        <form action={saveOrderNumberFormat} className="mt-2 flex flex-wrap items-end gap-2">
+          <label className="grid gap-1">Format for new DoorGo numbers
+            <select name="orderNumberFormat" defaultValue={numbering.data} className="rounded border px-2 py-1">
+              <option value="prefixed">DG-000001</option>
+              <option value="simple">1, 2, 3…</option>
+            </select>
+          </label>
+          <button type="submit" className="app-button app-button-primary">Save Numbering</button>
+        </form>}
+      {query?.numbering === 'saved' && <p role="status">Numbering saved for future Jobs.</p>}
+      {query?.numbering === 'error' && <p role="alert">Order number format could not be saved.</p>}
     </section>}
     <ManagerTabbedWorkspace
     key={`${tabs.users}-${tabs.settings}-${canUse(access, 'users')}`}

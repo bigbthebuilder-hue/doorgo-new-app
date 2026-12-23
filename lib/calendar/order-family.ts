@@ -17,7 +17,7 @@ export function validateBackorderSalesOrder(baseSalesOrder: string, candidate: s
   const base = normalizeSalesOrder(baseSalesOrder);
   const salesOrder = normalizeSalesOrder(candidate);
   const familyKey = base ? salesOrderFamily(base) : null;
-  if (!base || !salesOrder || !familyKey) return { ok: false, message: 'Enter a numeric BizTrack Sales Order.' };
+  if (!base || !salesOrder || !familyKey) return { ok: false, message: 'Enter a numeric Sales Order Number.' };
   if (salesOrder === familyKey) return { ok: false, message: 'Enter an actual backorder Sales Order, not the original order.' };
   if (salesOrderFamily(salesOrder) !== familyKey) return { ok: false, message: `Backorder Sales Order must belong to the ${familyKey} order family.` };
   return { ok: true, familyKey, salesOrder };

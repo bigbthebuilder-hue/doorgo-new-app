@@ -105,13 +105,13 @@ assert.equal(
   'Legacy/imported Sales Order source text remains unchanged without structured native data',
 );
 
-const manualDelivery={...delivery,type:'biztrack_only' as const,typeLabel:'BizTrack-only' as const,internalJobId:null,customer:'new glass test',title:'new glass test',nativeSalesOrder:'1234567',jobId:'1234567',timing:null};
+const manualDelivery={...delivery,type:'biztrack_only' as const,typeLabel:'Standalone booking' as const,internalJobId:null,customer:'new glass test',title:'new glass test',nativeSalesOrder:'1234567',jobId:'1234567',timing:null};
 assert.deepEqual(calendarCardIdentity(manualDelivery),{primary:'new glass test',salesOrder:'1234567'});
 assert.equal(calendarCardText(manualDelivery),'new glass test · 1234567');
 assert.equal(calendarCardText({...manualDelivery,nativeSalesOrder:null,jobId:null}),'new glass test');
 const manualPickup={...manualDelivery,calendarItemType:'customer_pickup' as const,customer:'Warehouse pickup',title:'Warehouse pickup'};
 assert.equal(calendarCardText({...manualPickup,nativeSalesOrder:null,jobId:null}),'Warehouse pickup');
-const manualProduction={...card('Alex'),type:'biztrack_only' as const,typeLabel:'BizTrack-only' as const,bookingId:'manual-11111111-1111-4111-8111-111111111111',sourceSystem:'doorgo_native',customer:null,title:'Custom door repair',nativeSalesOrder:null,jobId:'1234567',shopHours:2};
+const manualProduction={...card('Alex'),type:'biztrack_only' as const,typeLabel:'Standalone booking' as const,bookingId:'manual-11111111-1111-4111-8111-111111111111',sourceSystem:'doorgo_native',customer:null,title:'Custom door repair',nativeSalesOrder:null,jobId:'1234567',shopHours:2};
 assert.equal(calendarProductionCardText(manualProduction),'2 · Custom door repair · 1234567');
 assert.equal(calendarProductionCardText({...manualProduction,jobId:null}),'2 · Custom door repair');
 assert.equal(calendarCardText(note),'Check if this works');

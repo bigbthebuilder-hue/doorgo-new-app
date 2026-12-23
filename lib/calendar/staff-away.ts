@@ -10,7 +10,7 @@ export type StaffAwayRangePayload={activeStaff:StaffAwayRosterOption[];periods:S
 
 export function staffAwayCard(period:StaffAwayPeriod,occurrence:StaffAwayOccurrence):ProductionBoardCard{
   return {bookingId:`away:${period.periodId}:${occurrence.date}`,recordKind:'staff_away',calendarItemType:'staff_away',revision:Number(period.revision),
-    type:'biztrack_only',typeLabel:'BizTrack-only',productionDate:occurrence.date,dayOrder:Number.MIN_SAFE_INTEGER,title:period.staffName,customer:period.staffName,
+    type:'biztrack_only',typeLabel:'Standalone booking',productionDate:occurrence.date,dayOrder:Number.MIN_SAFE_INTEGER,title:period.staffName,customer:period.staffName,
     jobId:null,calendarId:null,calendarEventId:null,shopHours:null,shopHoursKnown:true,salesperson:null,source:'DoorGo Staff Away',sourceSystem:'doorgo_native',
     bookingKind:'staff_away',locked:true,completedAt:null,updatedAt:period.updatedAt,details:period.reason,staffAwayPeriodId:period.periodId,staffId:period.staffId,
     staffAwayCompanyLocation:period.companyLocation,staffAwayInEditScope:period.inEditScope,

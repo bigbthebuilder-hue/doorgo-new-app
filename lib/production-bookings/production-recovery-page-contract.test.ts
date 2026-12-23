@@ -57,7 +57,7 @@ for (const unrelatedPermission of ['manager', 'calendar', 'production_checkpoint
 }
 
 assert.equal(productionRecoveryOriginLabel('doorgo'), 'DoorGo-linked');
-assert.equal(productionRecoveryOriginLabel('biztrack'), 'BizTrack-only');
+assert.equal(productionRecoveryOriginLabel('biztrack'), 'Standalone booking');
 assert.notEqual(productionRecoveryOriginLabel('doorgo'), 'doorgo');
 assert.notEqual(productionRecoveryOriginLabel('biztrack'), 'biztrack');
 assert.equal(productionRecoveryOriginLabel(null), null);

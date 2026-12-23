@@ -151,7 +151,7 @@ export function jobFailureMessage(code: JobIntakeFailureCode): string {
     active_profile_required: 'An active DoorGo profile is required.',
     permission_required: 'Your account does not have permission for this action.',
     validation_failed: 'Review the highlighted job fields.',
-    duplicate_biztrack_sales_order: 'That BizTrack Sales Order is already attached to another job.',
+    duplicate_biztrack_sales_order: 'That Sales Order Number is already attached to another job.',
     duplicate_door_go_reference: 'That DoorGo reference is already attached to another job.',
     duplicate_legacy_job_id: 'That legacy job ID has already been transferred.',
     duplicate_source_fingerprint: 'That legacy export has already been transferred.',

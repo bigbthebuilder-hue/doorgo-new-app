@@ -15,7 +15,7 @@ export function calendarItemCard(row:CalendarItemRow, linked?:{internalJobId:str
   const customer=linked?.customer?.trim()||row.customer_name;
   const salesOrder=row.sales_order?.trim()||linked?.salesOrder?.trim()||null;
   return {bookingId:`item:${row.item_id}`,recordKind:'calendar_item',calendarItemType:row.item_type,revision:Number(row.revision),type:linked?'doorgo_linked':'biztrack_only',
-    typeLabel:linked?'DoorGo-linked':'BizTrack-only',productionDate:row.scheduled_date,dayOrder:Number(row.day_order),title:row.title?.trim()||customer,
+    typeLabel:linked?'DoorGo-linked':'Standalone booking',productionDate:row.scheduled_date,dayOrder:Number(row.day_order),title:row.title?.trim()||customer,
     customer,jobId:salesOrder,internalJobId:linked?.internalJobId??row.linked_internal_job_id,nativeSalesOrder:salesOrder,primarySalesOrder:linked?.salesOrder?.trim()||null,currentPortionId:row.current_portion_id,calendarId:null,calendarEventId:null,shopHours:null,
     shopHoursKnown:true,salesperson:linked?.salesperson?.trim()||row.salesperson,source:'DoorGo Calendar',sourceSystem:'doorgo_native',bookingKind:row.item_type,
     locked:false,completedAt:row.completed_at,timing:row.timing,fulfillmentNote:row.fulfillment_note,details:row.details,orderFamilyKey:row.order_family_key,

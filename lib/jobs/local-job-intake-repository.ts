@@ -133,7 +133,7 @@ function sameSalesOrder(left: string | null, right: string | null): boolean {
 
 function ensureSalesOrderUnique(jobs: NativeJobAggregate[], salesOrder: string | null, exceptId?: string): void {
   if (jobs.some((job) => job.internalJobId !== exceptId && sameSalesOrder(job.bizTrackSalesOrder, salesOrder))) {
-    throw new JobIntakeFailure('duplicate_biztrack_sales_order', 'That BizTrack Sales Order is already attached to another job.', { bizTrackSalesOrder: 'BizTrack Sales Order values must be unique.' });
+    throw new JobIntakeFailure('duplicate_biztrack_sales_order', 'That Sales Order Number is already attached to another job.', { bizTrackSalesOrder: 'Sales Order Number values must be unique.' });
   }
 }
 

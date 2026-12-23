@@ -50,7 +50,7 @@ export type ProductionBoardCard = {
   calendarItemType?: 'delivery' | 'customer_pickup' | 'note' | 'staff_away' | 'closure' | 'holiday' | 'special_day';
   revision?: number;
   type: 'doorgo_linked' | 'biztrack_only';
-  typeLabel: 'DoorGo-linked' | 'BizTrack-only';
+  typeLabel: 'DoorGo-linked' | 'Standalone booking';
   productionDate: string | null;
   dayOrder?: number;
   title: string;

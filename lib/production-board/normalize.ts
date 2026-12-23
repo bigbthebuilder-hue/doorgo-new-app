@@ -54,7 +54,7 @@ export function normalizeProductionBoard(
       bookingId: row.booking_id,
       allocation:row.allocation,
       type: isDoorGoLinked ? 'doorgo_linked' : 'biztrack_only',
-      typeLabel: isDoorGoLinked ? 'DoorGo-linked' : 'BizTrack-only',
+      typeLabel: isDoorGoLinked ? 'DoorGo-linked' : 'Standalone booking',
       productionDate: row.production_date,
       dayOrder: Number(row.day_order),
       title:

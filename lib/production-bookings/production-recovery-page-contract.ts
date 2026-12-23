@@ -45,9 +45,9 @@ export type RecoveryMoveAttempt = {
 
 export function productionRecoveryOriginLabel(
   bookingOrigin: string | null,
-): 'DoorGo-linked' | 'BizTrack-only' | null {
+): 'DoorGo-linked' | 'Standalone booking' | null {
   if (bookingOrigin === 'doorgo') return 'DoorGo-linked';
-  if (bookingOrigin === 'biztrack') return 'BizTrack-only';
+  if (bookingOrigin === 'biztrack') return 'Standalone booking';
   return null;
 }
 

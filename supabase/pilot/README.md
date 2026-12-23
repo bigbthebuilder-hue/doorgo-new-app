@@ -58,3 +58,9 @@ The verification SQL has not yet been run on a clean project. Read-only catalog 
 ## Data API schema registration
 
 The owner approved adding only `dg_blank_pilot` to the existing Test project's exposed schemas. The dashboard saved four selected schemas, up from three. The displayed table and function exposure counts stayed at 29 and 9. A post-save database check confirmed 47 pilot tables, zero pilot profiles and no schema USAGE for anon, authenticated or service_role. No account, API role grant or credential was provisioned. Pilot login is still pending. Next verify access with a synthetic pilot identity and a nonpilot identity before granting any owner account access.
+
+## First read-only pilot login
+
+The approved synthetic pilot account was enrolled only in `dg_blank_pilot`. Jobs View requires Calendar View in the effective permission model. The owner approved both. The authenticated database role is limited to selecting the current profile and permission rows under RLS and executing the Jobs list RPC. Anonymous and service roles have no pilot schema USAGE. The pilot user saw an empty Jobs list and zero profiles in public and acceptance.
+
+The authenticated browser successfully loaded the blank Jobs list on Preview deployment dpl_9GFwa8wYEj5d3VTmEruPPUGD75tv. The default Calendar landing failed because it depends on a trusted server credential intentionally absent in the shared-project pilot. Pilot-only commit b8058df sends sign-in to Jobs and keeps Calendar unavailable during this read-only checkpoint. No trusted credential was added. Pilot Calendar functionality, app-based administrator setup and writes remain open.

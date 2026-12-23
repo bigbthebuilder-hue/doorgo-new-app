@@ -39,13 +39,17 @@ export default async function EditJobPage({
 
   const publishedShopTime=await loadPublishedShopTime();
   const salespeople = await loadSalespersonChoices();
-  const reader=createTrustedReadOnlySupabaseClient();
-  const [planResult,historyResult]=await Promise.all([reader.from('dg_production_plans').select('job_id').eq('job_id',internalJobId).maybeSingle(),reader.from('dg_production_bookings').select('booking_id').eq('linked_internal_job_id',internalJobId).or('completed_at.not.is.null,legacy_assumed_completed.eq.true').is('deleted_at',null).is('cancelled_at',null).limit(1)]);
-  const productionPlan=planResult.data||historyResult.data?.length;
-  if(planResult.error||historyResult.error)throw new Error('Production planning state could not be loaded.');
+  const pilot = process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'blank-pilot';
+  let productionAllocated = false;
+  if (!pilot) {
+    const reader=createTrustedReadOnlySupabaseClient();
+    const [planResult,historyResult]=await Promise.all([reader.from('dg_production_plans').select('job_id').eq('job_id',internalJobId).maybeSingle(),reader.from('dg_production_bookings').select('booking_id').eq('linked_internal_job_id',internalJobId).or('completed_at.not.is.null,legacy_assumed_completed.eq.true').is('deleted_at',null).is('cancelled_at',null).limit(1)]);
+    if(planResult.error||historyResult.error)throw new Error('Production planning state could not be loaded.');
+    productionAllocated = Boolean(planResult.data || historyResult.data?.length);
+  }
   return (
     <AppShell hasBottomBar hasTopBar navigation={buildProtectedAppNavigation(access)} scrollOwner="workspace">
-      <JobHeaderForm productionAllocated={Boolean(productionPlan)} salespersonChoices={salespeople.names} shopTimeRates={publishedShopTime.rates} shopTimeRevision={publishedShopTime.revision} canEdit={getPermissionAccess(access, 'jobs') === 'use'} canPermanentlyDelete={getPermissionAccess(access, 'administration') === 'use'} defaultSalesperson="" initialJob={job} inAppShell returnTo={returnTo}/>
+      <JobHeaderForm productionAllocated={productionAllocated} salespersonChoices={salespeople.names} shopTimeRates={publishedShopTime.rates} shopTimeRevision={publishedShopTime.revision} canEdit={!pilot && getPermissionAccess(access, 'jobs') === 'use'} canPermanentlyDelete={!pilot && getPermissionAccess(access, 'administration') === 'use'} defaultSalesperson="" initialJob={job} inAppShell returnTo={returnTo}/>
     </AppShell>
   );
 }

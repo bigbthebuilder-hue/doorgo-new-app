@@ -49,7 +49,7 @@ export default async function EditJobPage({
   }
   return (
     <AppShell hasBottomBar hasTopBar navigation={buildProtectedAppNavigation(access)} scrollOwner="workspace">
-      <JobHeaderForm productionAllocated={productionAllocated} salespersonChoices={salespeople.names} shopTimeRates={publishedShopTime.rates} shopTimeRevision={publishedShopTime.revision} canEdit={!pilot && getPermissionAccess(access, 'jobs') === 'use'} canPermanentlyDelete={!pilot && getPermissionAccess(access, 'administration') === 'use'} defaultSalesperson="" initialJob={job} inAppShell returnTo={returnTo}/>
+      <JobHeaderForm productionAllocated={productionAllocated} salespersonChoices={salespeople.names} shopTimeRates={publishedShopTime.rates} shopTimeRevision={publishedShopTime.revision} canEdit={getPermissionAccess(access, 'jobs') === 'use'} canPermanentlyDelete={!pilot && getPermissionAccess(access, 'administration') === 'use'} defaultSalesperson="" initialJob={job} inAppShell returnTo={returnTo}/>
     </AppShell>
   );
 }

@@ -22,7 +22,13 @@ function drawInlineLabelValue(page: PDFPage, regular: PDFFont, bold: PDFFont, la
 
 function drawFirstHeader(page: PDFPage, document: WorkOrderDocument, regular: PDFFont, bold: PDFFont): number {
   const header = document.header;
-  drawText(page, bold, 'CENTRAL BUILDERS SUPPLY - DOOR WORK ORDER', MARGIN, PAGE_HEIGHT - 28, 17);
+  const pilot = process.env.NEXT_PUBLIC_DOORGO_ENVIRONMENT === 'blank-pilot';
+  const businessName = pilot
+    ? process.env.DOORGO_WORK_ORDER_BUSINESS_NAME?.trim() || 'PILOT DOOR SHOP'
+    : 'CENTRAL BUILDERS SUPPLY';
+  const title = `${businessName} - DOOR WORK ORDER`;
+  const titleSize = Math.min(17, 17 * (page.getWidth() - 2 * MARGIN) / bold.widthOfTextAtSize(title, 17));
+  drawText(page, bold, title, MARGIN, PAGE_HEIGHT - 28, titleSize);
   const top = PAGE_HEIGHT - 42;
   const leftWidth = 500;
   const rightX = MARGIN + leftWidth + 8;

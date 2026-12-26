@@ -4,7 +4,7 @@ import { createJobIntakeRepository } from '@/lib/jobs/job-intake-repository';
 import type { NativeJobListCursor } from '@/lib/jobs/job-intake-types';
 import { generateSavedWorkOrderWithAccess } from '@/lib/jobs/work-order-generation-service-contract';
 import { renderWorkOrderPdf } from '@/lib/jobs/work-order-pdf-contract';
-import { createWorkOrderZip } from '@/lib/jobs/work-order-zip';
+import { isUuid } from '@/lib/jobs/job-intake-contract';
 import { createAuthenticatedSupabaseServerClient } from '@/lib/supabase/server';
 
 export const runtime = 'nodejs';
@@ -12,9 +12,11 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
 const headers = { 'Cache-Control': 'private, no-store' };
-const maxArchiveBytes = 4_000_000;
 
-export async function POST() {
+export async function POST(request: Request) {
+  if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') {
+    return new Response('JSON is required.', { status: 415, headers });
+  }
   const access = await getCurrentDoorGoAccess();
   if (!canExportPilotWorkOrders(access)) {
     return new Response('Developer access is required.', { status: 403, headers });
@@ -22,55 +24,38 @@ export async function POST() {
 
   try {
     const repository = createJobIntakeRepository();
+    const input = await request.json();
+    if (input?.action === 'list') {
+      const cursor: NativeJobListCursor | undefined = input.cursor ?? undefined;
+      if (cursor && (!isUuid(cursor.internalJobId) || typeof cursor.updatedAt !== 'string'
+        || !Number.isFinite(Date.parse(cursor.updatedAt)))) {
+        return new Response('Invalid export cursor.', { status: 400, headers });
+      }
+      const page = await repository.listPage({ includeArchived: true, limit: 100, cursor });
+      return Response.json({
+        jobs: page.items.map(job => ({
+          id: job.internalJobId,
+          label: job.visibleIdentifier ?? job.doorGoReference ?? job.internalJobId,
+        })),
+        nextCursor: page.page.nextCursor,
+      }, { headers });
+    }
+    if (input?.action !== 'pdf' || typeof input.id !== 'string' || !isUuid(input.id)) {
+      return new Response('Invalid export request.', { status: 400, headers });
+    }
+
     const client = await createAuthenticatedSupabaseServerClient();
     const { data: businessName, error } = await client.rpc('dg_load_work_order_business_name');
     if (error) throw error;
-
-    const entries: { name: string; bytes: Uint8Array }[] = [];
-    const names = new Set<string>();
-    const seen = new Set<string>();
-    const failures: string[] = [];
-    let totalBytes = 0;
-    let cursor: NativeJobListCursor | undefined;
-    do {
-      const page = await repository.listPage({ includeArchived: true, limit: 25, cursor });
-      for (const item of page.items) {
-        if (seen.has(item.internalJobId)) continue;
-        seen.add(item.internalJobId);
-        try {
-          const document = await generateSavedWorkOrderWithAccess(access, item.internalJobId, {
-            findById: id => repository.findById(id, { includeArchived: true }),
-          });
-          const bytes = await renderWorkOrderPdf(document, typeof businessName === 'string' ? businessName : undefined);
-          const stem = document.pdfFilename.replace(/\.pdf$/i, '');
-          let name = document.pdfFilename;
-          for (let suffix = 2; names.has(name.toLowerCase()); suffix++) name = `${stem}_${suffix}.pdf`;
-          names.add(name.toLowerCase());
-          entries.push({ name, bytes });
-          totalBytes += bytes.length + 76 + 2 * Buffer.byteLength(name);
-        } catch {
-          failures.push(`${item.visibleIdentifier ?? item.doorGoReference ?? 'Job'} (${item.internalJobId})`);
-        }
-        if (totalBytes > maxArchiveBytes) {
-          return new Response('This export exceeds the Pilot download limit.', { status: 413, headers });
-        }
-      }
-      cursor = page.page.nextCursor ?? undefined;
-    } while (cursor);
-
-    entries.push({ name: 'Export summary.txt', bytes: Buffer.from([
-      `Exported ${entries.length} of ${seen.size} saved Jobs.`,
-      'Each PDF represents the latest saved Job revision when it was read.',
-      ...(failures.length ? ['', 'Work Orders that could not be generated:', ...failures] : []),
-    ].join('\n')) });
-    const zip = createWorkOrderZip(entries);
-    if (zip.length > maxArchiveBytes) {
-      return new Response('This export exceeds the Pilot download limit.', { status: 413, headers });
-    }
-    return new Response(Uint8Array.from(zip).buffer, {
-      headers: { ...headers, 'Content-Type': 'application/zip', 'Content-Disposition': 'attachment; filename="DoorGo_Work_Orders.zip"' },
+    const document = await generateSavedWorkOrderWithAccess(access, input.id, {
+      findById: id => repository.findById(id, { includeArchived: true }),
+    });
+    const bytes = await renderWorkOrderPdf(document, typeof businessName === 'string' ? businessName : undefined);
+    return new Response(Uint8Array.from(bytes).buffer, {
+      headers: { ...headers, 'Content-Type': 'application/pdf',
+        'X-Work-Order-Filename': encodeURIComponent(document.pdfFilename) },
     });
   } catch {
-    return new Response('The Work Order export could not be generated.', { status: 500, headers });
+    return new Response('The Work Order export request failed.', { status: 500, headers });
   }
 }

@@ -1,46 +1,55 @@
-type ZipEntry = { name: string; bytes: Uint8Array };
+export type ZipEntry = { name: Uint8Array; bytes: Uint8Array; size: number; crc: number; method: number };
 
-function checksum(bytes: Uint8Array): number {
+export async function compressWorkOrder(name: string, bytes: ArrayBuffer): Promise<ZipEntry> {
   let crc = 0xffffffff;
-  for (const byte of bytes) {
+  const original = new Uint8Array(bytes);
+  for (const byte of original) {
     crc ^= byte;
     for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
   }
-  return (crc ^ 0xffffffff) >>> 0;
+  const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+  const useCompression = compressed.length < original.length;
+  return { name: new TextEncoder().encode(name), bytes: useCompression ? compressed : original,
+    size: original.length, crc: (crc ^ 0xffffffff) >>> 0, method: useCompression ? 8 : 0 };
 }
 
-// PDF streams are already compressed. Store the files without recompression.
-export function createWorkOrderZip(entries: ZipEntry[]): Buffer {
-  const files: Buffer[] = [];
-  const directory: Buffer[] = [];
-  let offset = 0;
-  for (const entry of entries) {
-    const name = Buffer.from(entry.name, 'utf8');
-    const crc = checksum(entry.bytes);
-    const local = Buffer.alloc(30);
-    local.writeUInt32LE(0x04034b50, 0);
-    local.writeUInt16LE(20, 4);
-    local.writeUInt16LE(0x800, 6);
-    local.writeUInt16LE(33, 12);
-    local.writeUInt32LE(crc, 14);
-    local.writeUInt32LE(entry.bytes.length, 18);
-    local.writeUInt32LE(entry.bytes.length, 22);
-    local.writeUInt16LE(name.length, 26);
+export const ZIP_END_BYTES = 22;
+export const zipEntrySize = (entry: ZipEntry) => 76 + 2 * entry.name.length + entry.bytes.length;
 
-    const central = Buffer.alloc(46);
-    central.writeUInt32LE(0x02014b50, 0);
-    central.writeUInt16LE(20, 4);
-    local.copy(central, 6, 4, 28);
-    central.writeUInt32LE(offset, 42);
-    files.push(local, name, Buffer.from(entry.bytes));
-    directory.push(central, name);
-    offset += local.length + name.length + entry.bytes.length;
+export function createWorkOrderZip(entries: ZipEntry[]): Blob {
+  const size = ZIP_END_BYTES + entries.reduce((total, entry) => total + zipEntrySize(entry), 0);
+  const buffer = new ArrayBuffer(size);
+  const bytes = new Uint8Array(buffer);
+  const view = new DataView(buffer);
+  let offset = 0;
+  let central = size - ZIP_END_BYTES - entries.reduce((total, entry) => total + 46 + entry.name.length, 0);
+  const directoryStart = central;
+  for (const entry of entries) {
+    view.setUint32(offset, 0x04034b50, true);
+    view.setUint16(offset + 4, 20, true);
+    view.setUint16(offset + 6, 0x800, true);
+    view.setUint16(offset + 8, entry.method, true);
+    view.setUint16(offset + 12, 33, true);
+    view.setUint32(offset + 14, entry.crc, true);
+    view.setUint32(offset + 18, entry.bytes.length, true);
+    view.setUint32(offset + 22, entry.size, true);
+    view.setUint16(offset + 26, entry.name.length, true);
+    bytes.set(entry.name, offset + 30);
+    bytes.set(entry.bytes, offset + 30 + entry.name.length);
+
+    view.setUint32(central, 0x02014b50, true);
+    view.setUint16(central + 4, 20, true);
+    bytes.copyWithin(central + 6, offset + 4, offset + 28);
+    view.setUint32(central + 42, offset, true);
+    bytes.set(entry.name, central + 46);
+    central += 46 + entry.name.length;
+    offset += 30 + entry.name.length + entry.bytes.length;
   }
-  const end = Buffer.alloc(22);
-  end.writeUInt32LE(0x06054b50, 0);
-  end.writeUInt16LE(entries.length, 8);
-  end.writeUInt16LE(entries.length, 10);
-  end.writeUInt32LE(directory.reduce((size, part) => size + part.length, 0), 12);
-  end.writeUInt32LE(offset, 16);
-  return Buffer.concat([...files, ...directory, end]);
+  view.setUint32(central, 0x06054b50, true);
+  view.setUint16(central + 8, entries.length, true);
+  view.setUint16(central + 10, entries.length, true);
+  view.setUint32(central + 12, central - directoryStart, true);
+  view.setUint32(central + 16, directoryStart, true);
+  return new Blob([buffer], { type: 'application/zip' });
 }

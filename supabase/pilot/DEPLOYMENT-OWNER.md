@@ -23,3 +23,37 @@ Verify with an empty Calendar and a configured sales roster, then add a producti
 ### Candidate implementation (not enabled)
 
 The separate [003 Calendar candidate](003-calendar-salesperson-layers-candidate.sql) is guarded for disposable-local rehearsal and is **not** included in the v1 installation script. Calendar remains gated. Do not execute the candidate against the existing Blank Pilot or any shared project. See the [architecture reference](../../docs/architecture/05-calendar-and-production-workflows.md#blank-pilot-candidate-business-salesperson-layers) for identity matching, preference compatibility and local checks. A future release requires an explicitly reviewed migration, Calendar capability/grants and protected isolated deployment configuration.
+
+## Archived Work Order export rehearsal
+
+The developer-only **Export All Work Orders** action is covered by
+`tests/pilot-archive-export/archived-work-order-export.spec.tsx`. Run
+`playwright test -c playwright-pilot-archive-export.config.ts` with a
+disposable PGlite entry point (`DOORGO_PGLITE_ENTRY`), Chromium (optionally
+`DOORGO_CHROMIUM_PATH`), `unzip`, and `pdftotext` available. The test installs
+the pinned schema in memory and grants the existing archive RPC only in that
+disposable database. The simulated developer session exercises the real
+repository, export action, route, PDF generation and browser downloads; it
+does not use hosted authentication or a hosted database.
+
+Verified locally: fictional DG-000001 was saved, edited to
+`ARCHIVE FINAL NOTE ORANGE LANTERN 8421`, and archived at revision 3;
+DG-000002 was a separate active control. The ordinary Jobs listing excluded
+the archived Job; the export requested its PDF exactly once. The downloaded
+ZIP contained exactly two distinct PDFs, the archived PDF opened and showed
+the fictional business, Job reference, customer and final note rather than
+the earlier draft, and the downloaded summary reported
+`Exported 2 of 2 saved Jobs across 1 ZIP files.` Unauthenticated,
+non-developer and Production export requests were rejected. The export and
+compression/splitting code is unchanged from the passing 5965909 checkpoint.
+
+Hosted verification remains deferred. The existing Blank Pilot deliberately
+hides the Job archive control and its v1 installer does not grant the archive
+RPC. Do not enable either on that pilot for this check and do not use
+DG-000007 or other existing fixtures. In a separately approved, protected
+isolated configuration with archive capability, sign in as the authorized
+developer, create and save a fictional Job, final-save a distinctive note,
+archive that Job, then open Admin (`/manager`) and use **Export All Work
+Orders**. Download the ZIP and summary, open that Job's PDF, and confirm the
+reference, final saved note, and exactly one occurrence. This is not a
+release authorization.

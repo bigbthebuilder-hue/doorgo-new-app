@@ -11,3 +11,11 @@ The deployment owner uses a fresh dedicated Supabase project, separate Auth, and
 ## Rehearsal record
 
 The v1 installation and first-admin scripts ran against disposable PostgreSQL with Supabase roles and Auth functions simulated. The real DoorGo RPCs verified settings, unassigned denial, numbering from 1, retry, a numeric overlap, an alphanumeric ERP value, and Job reopen. Hosted dedicated Auth, TLS connectivity, Data API configuration and the end-to-end dedicated browser flow still require a fresh dedicated project. The shared Blank Pilot uses its existing project pin and remains a separate rehearsal path.
+
+## Calendar layers for future business rollout
+
+When Calendar is enabled for a dedicated business, derive its salesperson layers from that business's configured sales roster. An active salesperson should have a layer before their first booking. Use stable staff IDs for new layer assignments and preserve access to historical bookings when salespeople are renamed or leave. Keep an Unassigned layer for bookings without a salesperson.
+
+Keep the existing default colours and personal colour preferences. Deliveries, Customer Pickups, Notes, Staff Away, and Closures / Special Days remain built-in layers driven by their existing record types.
+
+Verify with an empty Calendar and a configured sales roster, then add a production booking, delivery, pickup, and note. Confirm each lands on the expected layer and existing personal colour preferences continue to work. This is a future Calendar rollout requirement.

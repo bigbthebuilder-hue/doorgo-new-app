@@ -98,7 +98,7 @@ export async function reloadCalendarProductionDays(request: { boardStart: string
       weeks,
       today: request.today,
       includeNativeJobLinks: hasAtLeastView(access, 'jobs'),
-      includeOperationalCalendarItems:true,
+      includeOperationalCalendarItems:true,includeCalendarSalesRoster:true,
       includeStaffAway:hasAtLeastView(access,'calendar'),
       includeCapacityExceptions:true,
     });
@@ -111,5 +111,5 @@ export async function reloadCalendarProductionDays(request: { boardStart: string
 
 export async function loadCalendarWindow(request:{boardStart:string;boardEndExclusive:string;weeks:number;today:string}):Promise<{ok:true;board:ProductionBoardViewModel}|{ok:false}> {
   const access=await getCurrentDoorGoAccess();if(!hasAtLeastView(access,'calendar'))return {ok:false};
-  try{return {ok:true,board:await loadProductionBoardReadOnly({...request,includeNativeJobLinks:hasAtLeastView(access,'jobs'),includeOperationalCalendarItems:true,includeStaffAway:hasAtLeastView(access,'calendar'),includeCapacityExceptions:true})};}catch{return {ok:false};}
+  try{return {ok:true,board:await loadProductionBoardReadOnly({...request,includeNativeJobLinks:hasAtLeastView(access,'jobs'),includeOperationalCalendarItems:true,includeCalendarSalesRoster:true,includeStaffAway:hasAtLeastView(access,'calendar'),includeCapacityExceptions:true})};}catch{return {ok:false};}
 }

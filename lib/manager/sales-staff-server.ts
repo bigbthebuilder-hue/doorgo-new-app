@@ -24,3 +24,11 @@ export async function loadSalespersonChoices() {
     defaultName: current.length === 1 ? current[0].name : '',
   };
 }
+
+/** Calendar View/Use only; includes former sales staff for historical layer resolution. */
+export async function loadCalendarSalesRoster(): Promise<import('@/lib/calendar/salesperson-layers').CalendarSalesStaff[]> {
+  const client = await createAuthenticatedSupabaseServerClient();
+  const { data, error } = await client.rpc('dg_load_calendar_sales_staff');
+  if (error || !Array.isArray(data)) throw new Error('Calendar sales staff could not be loaded.');
+  return data;
+}

@@ -72,6 +72,7 @@ export function normalizeProductionBoard(
       shopHours,
       shopHoursKnown: shopHours !== null,
       salesperson: row.salesperson || linkedJob?.salesperson || null,
+      salespersonStaffId: row.salesperson_staff_id ?? null,
       source: row.source,
       sourceSystem: row.source_system,
       bookingKind: row.booking_kind,

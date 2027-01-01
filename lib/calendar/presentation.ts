@@ -1,5 +1,6 @@
 import type { ProductionBoardCard, ProductionBoardDay } from '../production-board/types';
 import { calendarItemLayerKey } from './calendar-items';
+import { legacyProductionLayerKey, matchingHistoricalStaff, staffProductionLayerKey, type CalendarSalesStaff } from './salesperson-layers';
 
 export type CalendarLayerKind =
   | 'production'
@@ -15,6 +16,7 @@ export type CalendarLayer = {
   label: string;
   available: boolean;
   colorId?: CalendarLayerColorId;
+  legacyKeys?: string[];
 };
 
 export type CalendarMonthSegment = {
@@ -55,31 +57,36 @@ export const PERMANENT_CALENDAR_LAYER_DEFAULTS: Record<string, CalendarLayerColo
   'other:closures': 'rust',
 };
 
-export function productionLayerKey(salesperson: string | null): string {
-  return `production:${salesperson?.trim().toLocaleLowerCase() || 'unassigned'}`;
-}
+export const productionLayerKey = legacyProductionLayerKey;
 
-export function buildCalendarLayers(cards: ProductionBoardCard[]): CalendarLayer[] {
+export function buildCalendarLayers(cards: ProductionBoardCard[], roster: readonly CalendarSalesStaff[] = []): CalendarLayer[] {
   const identities = new Map<string, string[]>();
+  const knownStaff = new Map(roster.map(staff => [staffProductionLayerKey(staff.id), staff]));
+  for (const staff of roster) {
+    if (staff.active && staff.salesStaff) identities.set(staffProductionLayerKey(staff.id), [staff.name]);
+  }
+  // The unassigned layer is available even before the first booking.
+  identities.set(productionLayerKey(null), ['Unassigned']);
   for (const card of cards) {
-    if(card.recordKind==='calendar_item'||card.recordKind==='capacity_exception')continue;
+    if (card.recordKind === 'calendar_item' || card.recordKind === 'capacity_exception' || card.recordKind === 'staff_away') continue;
+    const key = calendarItemLayerKey(card, roster);
     const label = card.salesperson?.trim() || 'Unassigned';
-    const key = productionLayerKey(label === 'Unassigned' ? null : label);
     identities.set(key, [...(identities.get(key) ?? []), label]);
   }
-  const salespeople = Array.from(identities, ([key, labels]) => ({
-    key,
-    label: stableSalespersonLabel(labels),
-  })).sort((left, right) => left.label.localeCompare(right.label));
+
+  const salespeople: CalendarLayer[] = Array.from(identities, ([key, labels]) => {
+    const staff = knownStaff.get(key);
+    const label = staff?.name ?? stableSalespersonLabel(labels);
+    // Only migrate name-key preferences when that identity is unambiguous.
+    const legacyKeys = staff ? [...new Set([staff.colorName, staff.name, ...labels]
+      .filter(name => matchingHistoricalStaff(name, roster)?.id === staff.id)
+      .map(productionLayerKey))] : [];
+    return { key, kind: 'production' as const, label, available: true,
+      colorId: salespersonColorId(staff?.colorName ?? label), legacyKeys };
+  }).sort((left, right) => left.label.localeCompare(right.label) || left.key.localeCompare(right.key));
 
   return [
-    ...salespeople.map((salesperson) => ({
-      key: salesperson.key,
-      kind: 'production' as const,
-      label: salesperson.label,
-      available: true,
-      colorId: salespersonColorId(salesperson.label),
-    })),
+    ...salespeople,
     { key: 'fulfillment:delivery', kind: 'delivery', label: 'Deliveries', available: cards.some((card)=>card.calendarItemType==='delivery'), colorId: PERMANENT_CALENDAR_LAYER_DEFAULTS['fulfillment:delivery'] },
     { key: 'fulfillment:pickup', kind: 'customer_pickup', label: 'Customer Pickups', available: cards.some((card)=>card.calendarItemType==='customer_pickup'), colorId: PERMANENT_CALENDAR_LAYER_DEFAULTS['fulfillment:pickup'] },
     { key: 'other:notes', kind: 'note', label: 'Notes', available: true, colorId: PERMANENT_CALENDAR_LAYER_DEFAULTS['other:notes'] },
@@ -146,8 +153,8 @@ export function calendarItemTypeLabel(card:Pick<ProductionBoardCard,'recordKind'
 }
 export function dedupeCalendarRecords<T extends {bookingId:string}>(records:T[]):T[]{return [...new Map(records.map((record)=>[record.bookingId,record])).values()];}
 
-export function needsAttentionToolbarModel(cards: ProductionBoardCard[], visibleLayerKeys: string[]) {
-  const visibleCards = cards.filter((card) => visibleLayerKeys.includes(calendarItemLayerKey(card)));
+export function needsAttentionToolbarModel(cards: ProductionBoardCard[], visibleLayerKeys: string[], roster: readonly CalendarSalesStaff[] = []) {
+  const visibleCards = cards.filter((card) => visibleLayerKeys.includes(calendarItemLayerKey(card, roster)));
   return { count: cards.length, visibleCards, preview: visibleCards[0] ?? null };
 }
 

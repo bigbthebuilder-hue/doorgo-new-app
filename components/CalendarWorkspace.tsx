@@ -9,7 +9,9 @@ import {Icon} from './ui/Icon';
 import {ActionGroup} from './ui/Controls';
 import {ProductionAllocationControls} from './calendar/ProductionAllocationControls';
 import {changeProductionAllocation} from '@/lib/production-bookings/allocation-actions';
-import { CalendarSalespersonField } from '@/components/calendar/CalendarSalespersonField';
+import { CalendarSalespersonChoices, CalendarSalespersonField } from '@/components/calendar/CalendarSalespersonField';
+import { materializeLayerPreferences, readLayerPreferences, type LayerPreferences } from '@/lib/calendar/layer-preferences';
+import type { CalendarSalesStaff } from '@/lib/calendar/salesperson-layers';
 import { PhoneCalendar, isPhoneCalendarViewport, usePhoneCalendar, usePhoneDate } from './calendar/PhoneCalendar';
 import { SavedJobPrint, type SavedPrintRequest } from './jobs/SavedJobPrint';
 import { clampActionCard, centreActionCard } from '@/lib/calendar/action-card-position';
@@ -57,7 +59,6 @@ import {
   dedupeCalendarRecords,
   CALENDAR_LAYER_PALETTE,
   layerPaletteColor,
-  normalizeCalendarLayerColors,
   type CalendarLayerColorId,
   type CalendarLayer,
 } from '@/lib/calendar/presentation';
@@ -85,6 +86,8 @@ type CalendarMoveState = {
 };
 type CalendarUndo = { bookingId: string; fromDate: string | null; toDate: string | null; sourceOrder: string[] };
 type CalendarSearchOption={kind:'card';card:ProductionBoardCard}|{kind:'target';target:CalendarSearchTarget};
+
+const EMPTY_CALENDAR_SALES_ROSTER: CalendarSalesStaff[] = [];
 
 type WorkspaceProps={board:ProductionBoardViewModel;canAddBackorders:boolean;canUseCalendar:boolean;canManageSettings:boolean;canOpenJobs:boolean;currentMonday:string;defaultSalesperson:string;initialTargetMonday:string;preferenceOwner:string;today:string};
 export function CalendarWorkspace(props: WorkspaceProps) {
@@ -146,12 +149,18 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
   const draggedCard = useRef<ProductionBoardCard | null>(null);
   const suppressCardClick = useRef(false);
   const allCards = useMemo(() => [...displayBoard.days.flatMap((day) => day.cards), ...displayBoard.needsAttentionCards], [displayBoard.days, displayBoard.needsAttentionCards]);
-  const layers = useMemo(() => buildCalendarLayers(allCards), [allCards]);
+  const roster = displayBoard.calendarSalesRoster ?? EMPTY_CALENDAR_SALES_ROSTER;
+  const layerKeyForCard = (card: ProductionBoardCard) => calendarItemLayerKey(card, roster);
+  const layers = useMemo(() => buildCalendarLayers(allCards, roster), [allCards, roster]);
   const availableKeys = useMemo(() => layers.filter((layer) => layer.available).map((layer) => layer.key), [layers]);
-  const [visibleLayers, setVisibleLayers] = useState<string[]>(availableKeys);
-  const layerStorageKey = `doorgo.calendar.visible-layers.v1:${preferenceOwner}`;
-  const layerColorStorageKey = `doorgo.calendar.layer-colors.v1:${preferenceOwner}`;
-  const [layerColors,setLayerColors]=useState<Record<string,CalendarLayerColorId>>({});
+  const preferenceStorageKey = `doorgo.calendar.layers.v2:${preferenceOwner}`;
+  const [preferences, setPreferences] = useState<LayerPreferences | null>(null);
+  const effectivePreferences = materializeLayerPreferences(preferences ?? readLayerPreferences(null, null, null), layers);
+  const visibleLayers = availableKeys.filter(key => effectivePreferences.visibility[key]);
+  const layerColors = effectivePreferences.colors;
+  const rosterChoices = displayBoard.calendarSalesRoster?.filter(staff => staff.active && staff.salesStaff);
+  const currentStaff = rosterChoices?.filter(staff => staff.isCurrentUser);
+  const currentDefaultSalesperson = currentStaff ? (currentStaff.length === 1 ? currentStaff[0].name : '') : defaultSalesperson;
   const searchResults = useMemo(() => dedupeCalendarRecords(searchCalendarCards(allCards, search)), [allCards, search]);
   const searchOptions=useMemo<CalendarSearchOption[]>(()=>[...searchResults.map((card)=>({kind:'card' as const,card})),...remoteSearchResults.filter((target)=>!allCards.some((card)=>card.bookingId===target.bookingId)).map((target)=>({kind:'target' as const,target}))],[allCards,remoteSearchResults,searchResults]);
   useCalendarActivity(dragBusy || moveState?.pending || completionPendingId ? 'Updating calendar…' : pending || (searchPending && !searchOptions.length) || loadingCount > 0 ? 'Loading…' : null);
@@ -169,21 +178,27 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
   const [visibleEndMonday,setVisibleEndMonday]=useState(addDaysToDateOnly(currentMonday,7));
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(layerStorageKey);
-    if (!stored) return;
-    try {
-      const parsed = JSON.parse(stored) as unknown;
-      if (!Array.isArray(parsed)) return;
-      const timer = window.setTimeout(() => {
-        setVisibleLayers(availableKeys.filter((key) => parsed.includes(key)));
-      }, 0);
-      return () => window.clearTimeout(timer);
-    } catch {
-      window.localStorage.removeItem(layerStorageKey);
+    function read(key: string) {
+      try { return JSON.parse(window.localStorage.getItem(key) ?? 'null'); } catch { return null; }
     }
-  }, [availableKeys, layerStorageKey]);
+    const loaded = readLayerPreferences(read(preferenceStorageKey),
+      read(`doorgo.calendar.visible-layers.v1:${preferenceOwner}`),
+      read(`doorgo.calendar.layer-colors.v1:${preferenceOwner}`));
+    const timer = window.setTimeout(() => setPreferences(loaded), 0);
+    return () => window.clearTimeout(timer);
+  }, [preferenceOwner, preferenceStorageKey]);
 
-  useEffect(()=>{const stored=window.localStorage.getItem(layerColorStorageKey);if(!stored)return;try{const safe=normalizeCalendarLayerColors(JSON.parse(stored));const timer=window.setTimeout(()=>setLayerColors(safe),0);return()=>window.clearTimeout(timer);}catch{/* Deterministic palette defaults remain available. */}},[layerColorStorageKey]);
+  // Materialize identity-key preferences when a roster layer first appears.
+  // Keep old keys and preferences for layers outside the loaded date range.
+  useEffect(() => {
+    if (!preferences) return;
+    const next = materializeLayerPreferences(preferences, layers);
+    try { window.localStorage.setItem(preferenceStorageKey, JSON.stringify(next)); } catch { /* in-memory preferences still work */ }
+    if (JSON.stringify(next) !== JSON.stringify(preferences)) {
+      const timer = window.setTimeout(() => setPreferences(current => current === preferences ? next : current), 0);
+      return () => window.clearTimeout(timer);
+    }
+  }, [layers, preferences, preferenceStorageKey]);
 
   useEffect(() => () => {
     if (highlightTimer.current !== null) window.clearTimeout(highlightTimer.current);
@@ -259,23 +274,21 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
     board: displayBoard, monday: isPhone ? getMondayForDate(phone.date) : navigationMonday, endMonday: isPhone ? addDaysToDateOnly(getMondayForDate(phone.date),7) : visibleEndMonday, today, onBoard: applyRefreshedWindow,
     blocked: dragging || pending || searchPending || loadingCount > 0 || dragBusy || Boolean(moveState || completionPendingId || detailBookingId || quickAdd || noteAction || operationalEditCard || layersOpen || searchOpen),
   });
-  const toggleLayer = (key: string) => setVisibleLayers((current) => {
-    const next = current.includes(key) ? current.filter((item) => item !== key) : [...current, key];
-    window.localStorage.setItem(layerStorageKey, JSON.stringify(next));
-    return next;
+  const setLayerVisibility = (key: string, visible: boolean) => setPreferences(current => {
+    const next = materializeLayerPreferences(current ?? readLayerPreferences(null, null, null), layers);
+    return { ...next, visibility: { ...next.visibility, [key]: visible } };
   });
-  const setLayerColor=(key:string,colorId:CalendarLayerColorId)=>setLayerColors((current)=>{const next={...current,[key]:colorId};window.localStorage.setItem(layerColorStorageKey,JSON.stringify(next));return next;});
-  const colorIdForCard=(card:ProductionBoardCard)=>layerColors[calendarItemLayerKey(card)]??layers.find((layer)=>layer.key===calendarItemLayerKey(card))?.colorId;
+  const toggleLayer = (key: string) => setLayerVisibility(key, !visibleLayers.includes(key));
+  const setLayerColor = (key: string, colorId: CalendarLayerColorId) => setPreferences(current => {
+    const next = materializeLayerPreferences(current ?? readLayerPreferences(null, null, null), layers);
+    return { ...next, colors: { ...next.colors, [key]: colorId } };
+  });
+  const colorIdForCard = (card: ProductionBoardCard) =>
+    layerColors[layerKeyForCard(card)] ?? layers.find(layer => layer.key === layerKeyForCard(card))?.colorId;
   const selectSearchResult = (card: ProductionBoardCard) => {
     if (isPhone && card.productionDate) phone.setDate(card.productionDate);
     const token=viewport.prepare();
-    const layerKey = calendarItemLayerKey(card);
-    setVisibleLayers((current) => {
-      if (current.includes(layerKey)) return current;
-      const next = [...current, layerKey];
-      window.localStorage.setItem(layerStorageKey, JSON.stringify(next));
-      return next;
-    });
+    setLayerVisibility(layerKeyForCard(card), true);
     setSearchOpen(false);
     setHighlightedBookingId(card.bookingId);
     if (card.productionDate === null) {
@@ -388,8 +401,8 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
     setQuickAdd({date});
   };
   const saveOperationalEdit = async (card:ProductionBoardCard, item:CalendarEditSnapshot) => {
-    const updated={...card,title:item.name,customer:item.name,jobId:item.salesOrder,nativeSalesOrder:item.salesOrder,salesperson:item.salesperson,shopHours:item.shopHours??null,shopHoursKnown:item.shopHours!=null,productionDate:item.date,revision:item.revision??card.revision,dayOrder:item.dayOrder??card.dayOrder,updatedAt:item.updatedAt??card.updatedAt,timing:item.timing??null,fulfillmentNote:item.fulfillmentNote??null};
-    setVisibleLayers(current=>current.includes(calendarItemLayerKey(card))?[...new Set([...current,calendarItemLayerKey(updated)])]:current);
+    const updated={...card,title:item.name,customer:item.name,jobId:item.salesOrder,nativeSalesOrder:item.salesOrder,salesperson:item.salesperson,salespersonStaffId:item.salesperson===card.salesperson?card.salespersonStaffId:null,shopHours:item.shopHours??null,shopHoursKnown:item.shopHours!=null,productionDate:item.date,revision:item.revision??card.revision,dayOrder:item.dayOrder??card.dayOrder,updatedAt:item.updatedAt??card.updatedAt,timing:item.timing??null,fulfillmentNote:item.fulfillmentNote??null};
+    if (visibleLayers.includes(layerKeyForCard(card))) setLayerVisibility(layerKeyForCard(updated), true);
     setDisplayBoard(current=>replaceCalendarCardLocally(current,updated));
     await reconcileDays([card.productionDate,item.date].filter((date):date is string=>Boolean(date)));
   };
@@ -538,7 +551,7 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
     beginDateMove(card, date, calendarOrderCards(sourceDay?.cards ?? displayBoard.needsAttentionCards).map((item) => item.bookingId),false,insertion);
   };
   const onCardDragEnd = () => { draggedCard.current = null; setDragging(false); setDropTarget(null); setNeedsAttentionDropReady(false); window.setTimeout(()=>{suppressCardClick.current=false;},0); };
-  const needsAttentionModel = needsAttentionToolbarModel(displayBoard.needsAttentionCards, visibleLayers);
+  const needsAttentionModel = needsAttentionToolbarModel(displayBoard.needsAttentionCards, visibleLayers, roster);
   const visibleNeedsAttention = needsAttentionModel.visibleCards;
   const onNeedsAttentionDrop = (event: React.DragEvent<HTMLElement>) => {
     const card = draggedCard.current;
@@ -576,7 +589,7 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
       <LayersPicker colors={layerColors} layers={layers} onColor={setLayerColor} open={layersOpen} setOpen={isPhone ? open=>{setLayersOpen(open);if(open)setPhoneSearchExpanded(false);} : setLayersOpen} toggle={toggleLayer} visible={visibleLayers}/>
 </>;
 
-  return <div className="calendar-workspace" data-phone-calendar={isPhone || undefined} data-operation-pending={dragBusy || moveState?.pending || undefined} ref={workspaceRef}>
+  return <CalendarSalespersonChoices.Provider value={rosterChoices?.map(staff => staff.name)}><div className="calendar-workspace" data-phone-calendar={isPhone || undefined} data-operation-pending={dragBusy || moveState?.pending || undefined} ref={workspaceRef}>
     <header className="calendar-toolbar" aria-label="Calendar controls" onPointerDown={(event) => { if (!(event.target as HTMLElement).closest('.calendar-needs-attention-toolbar')) setNeedsAttentionOpen(false); }}>
       <div className="calendar-toolbar-cluster" aria-label="Calendar date navigation">
         <ToolbarButton label="Previous month" disabled={pending||navigationMonday<=bounds.minimumMonday} onClick={() => navigate(addDaysToDateOnly(navigationMonday, -28))}>&lsaquo;</ToolbarButton>
@@ -589,7 +602,7 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
       {isPhone ? <details className="phone-calendar-sync"><summary aria-label="Synchronization status" title="Synchronization status">↻</summary><span className="calendar-refresh-status" data-state={refreshStatus.state} role="status" title={refreshStatus.checkedAt ? 'Last checked '+new Date(refreshStatus.checkedAt).toLocaleTimeString() : 'Checks for shared changes every 10 seconds while idle'}>{refreshStatus.label}</span></details> : <div className="calendar-refresh-slot"><span className="calendar-refresh-status" data-state={refreshStatus.state} role="status" title={refreshStatus.checkedAt ? 'Last checked '+new Date(refreshStatus.checkedAt).toLocaleTimeString() : 'Checks for shared changes every 10 seconds while idle'}>{refreshStatus.label}</span></div>}
       {pending ? <span className="sr-only" role="status">Loading Calendar…</span> : null}
     </header>
-    {isPhone ? <PhoneCalendar loadError={phoneLoadError} onRetry={()=>{setPhoneLoadedDate(null);setPhoneLoadError(false);setPhoneLoadAttempt(value=>value+1);}} date={phone.date} today={today} owner={preferenceOwner} minimum={bounds.minimumMonday} maximum={bounds.maximumEndExclusive} loading={phoneLoading || !phone.ready} day={displayBoard.days.find(day=>day.date===phone.date)} cards={(displayBoard.days.find(day=>day.date===phone.date)?.cards ?? []).filter(card=>visibleLayers.includes(calendarItemLayerKey(card)))} canAdd={canInteract} highlighted={highlightedBookingId} colorId={colorIdForCard} onDate={date=>phone.setDate(date)} onOpen={openDetails} onAdd={()=>openQuickAdd(phone.date)}/> : <>
+    {isPhone ? <PhoneCalendar loadError={phoneLoadError} onRetry={()=>{setPhoneLoadedDate(null);setPhoneLoadError(false);setPhoneLoadAttempt(value=>value+1);}} date={phone.date} today={today} owner={preferenceOwner} minimum={bounds.minimumMonday} maximum={bounds.maximumEndExclusive} loading={phoneLoading || !phone.ready} day={displayBoard.days.find(day=>day.date===phone.date)} cards={(displayBoard.days.find(day=>day.date===phone.date)?.cards ?? []).filter(card=>visibleLayers.includes(layerKeyForCard(card)))} canAdd={canInteract} highlighted={highlightedBookingId} colorId={colorIdForCard} onDate={date=>phone.setDate(date)} onOpen={openDetails} onAdd={()=>openQuickAdd(phone.date)}/> : <>
     <main className="calendar-stream" aria-label="DoorGo Calendar" onScroll={(event)=>{const stream=event.currentTarget;const top=stream.getBoundingClientRect().top+8;const visibleWeeks=[...stream.querySelectorAll<HTMLElement>('[data-calendar-week]')].filter(week=>{const rect=week.getBoundingClientRect();return rect.bottom>top&&rect.top<stream.getBoundingClientRect().bottom;});const visible=visibleWeeks[0];const last=visibleWeeks.at(-1)?.dataset.calendarWeek;if(last)setVisibleEndMonday(addDaysToDateOnly(last,7));if(visible?.dataset.calendarWeek)setNavigationMonday(visible.dataset.calendarWeek);if(initialAnchorReady.current&&stream.scrollTop<480&&displayBoard.startDate>bounds.minimumMonday)void fetchChunk(displayBoard,'prepend');if(stream.scrollHeight-stream.scrollTop-stream.clientHeight<640&&displayBoard.endDateExclusive<bounds.maximumEndExclusive)void fetchChunk(displayBoard,'append');}} ref={streamRef}>
       {displayBoard.weekGroups.map((week) => <section className="calendar-week" data-calendar-week={week.startDate} key={week.startDate}>
         <div className="calendar-month-row" style={{gridTemplateColumns:`repeat(${week.days.length}, minmax(0, 1fr))`}}>
@@ -597,7 +610,7 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
         </div>
         <div className="calendar-days" style={{gridTemplateColumns:`repeat(${week.days.length}, minmax(0, 1fr))`}}>
           {week.days.map((day) => {
-            const cards = day.cards.filter((card) => visibleLayers.includes(calendarItemLayerKey(card)));
+            const cards = day.cards.filter((card) => visibleLayers.includes(layerKeyForCard(card)));
             const overloaded = day.capacityKnown && day.availableHours !== null && day.totalKnownShopHours > day.availableHours;
             const capacityState=calendarDayCapacityState(day);
             return <article className="calendar-day" data-calendar-date={day.date} data-capacity-state={capacityState} data-day-state={day.dateState} data-drop-target={dropTarget?.date === day.date || undefined} data-overloaded={overloaded || undefined} key={day.date} onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropTarget((current) => current?.date === day.date ? null : current); }} onDragOver={(event) => onDayDragOver(day.date, event)} onDrop={(event) => onDayDrop(day.date, event)}>
@@ -618,11 +631,11 @@ function CalendarWorkspaceSession({ board, canAddBackorders, canUseCalendar,canM
     {detailCard ? detailCard.recordKind==='staff_away'?<StaffAwayEditor canEdit={canUseCalendar} card={detailCard} onChanged={(dates)=>{announce('success','Staff Away updated.');void reconcileDays(dates);}} onClose={()=>setDetailBookingId(null)} roster={displayBoard.staffAwayRoster??[]}/>:detailCard.recordKind==='capacity_exception'?<CapacityExceptionDetails canEdit={canManageSettings} card={detailCard} onClose={()=>setDetailBookingId(null)}/>:<ProductionDetailPanel onAllocationChanged={(dates)=>{setDetailBookingId(null);void reconcileDays(dates);}} key={detailCard.bookingId + ":" + detailGeneration} onPrint={kind => { if (detailCard.internalJobId && canOpenJobs) setPrintRequest({ internalJobId: detailCard.internalJobId, kind }); }} calendarWeek={isPhone ? getMondayForDate(phone.date) : navigationMonday} canAddBackorders={canAddBackorders&&canInteract} canDelete={canInteract} canDeleteProduction={canUseCalendar} completionPending={completionPendingId === detailCard.bookingId} onProductionCompletion={() => void (detailCard.completedAt ? reopenCard(detailCard) : completeCard(detailCard))} canEdit={canInteract} canOpenJobs={canOpenJobs} card={detailCard} onCardCreated={(created)=>{setDisplayBoard((current)=>insertCalendarCardLocally(current,created));setDetailBookingId(current => current === detailCard.bookingId ? null : current);void reconcileDays([created.productionDate].filter((value):value is string=>Boolean(value)));}} onCardDeleted={(deleted)=>{setDisplayBoard((current)=>removeCalendarCardLocally(current,deleted.bookingId));setDetailBookingId(null);announce('success','Deleted');void reconcileDays([deleted.productionDate].filter((value):value is string=>Boolean(value)));}} onCardUpdated={(updated)=>{setDisplayBoard((current)=>replaceCalendarCardLocally(current,updated));setDetailBookingId(current => current === detailCard.bookingId ? null : current);void reconcileDays([updated.productionDate].filter((value):value is string=>Boolean(value)));}} onClose={() => setDetailBookingId(null)} onEditOperational={(card)=>{setDetailBookingId(null);setQuickAdd(null);setNoteAction(null);setOperationalEditCard(card);}} onNoteAction={(mode,card)=>{setDetailBookingId(null);setQuickAdd(null);setOperationalEditCard(null);setNoteAction({mode,card});}} position={detailPosition} setPosition={setDetailPosition}/> : null}
     {operationalEditCard ? <OperationalItemDateEditor phone={isPhone} card={operationalEditCard} closedDates={displayBoard.days.filter((day)=>day.isExplicitlyClosed).map((day)=>day.date)} onClose={()=>setOperationalEditCard(null)} onSave={(snapshot)=>saveOperationalEdit(operationalEditCard,snapshot)}/> : null}
     {noteAction ? <NoteActionPanel boardStart={displayBoard.startDate} canUseCalendar={canUseCalendar} card={noteAction.card} mode={noteAction.mode} onClose={()=>setNoteAction(null)} onConverted={(dates)=>{setDisplayBoard(current=>removeCalendarCardLocally(current,noteAction.card.bookingId));setNoteAction(null);announce('success','Note converted.');void reconcileDays(dates);}} onSaved={(updated)=>setDisplayBoard((current)=>replaceCalendarCardLocally(current,updated))} roster={displayBoard.staffAwayRoster??[]} today={today} weeks={Math.max(1,Math.ceil(displayBoard.days.length/7))}/> : null}
-    {quickAdd ? <QuickAddPicker canUseCalendar={canUseCalendar} date={quickAdd.date} defaultSalesperson={defaultSalesperson} onAwayChanged={(dates)=>{setQuickAdd(null);announce('success','Staff Away added.');void reconcileDays(dates);}} onClose={() => setQuickAdd(null)} onCreated={(card)=>{setDisplayBoard((current)=>insertCalendarCardLocally(current,card));setQuickAdd(null);announce('success','Calendar item added.');}} roster={displayBoard.staffAwayRoster??[]} today={today}/> : null}
+    {quickAdd ? <QuickAddPicker canUseCalendar={canUseCalendar} date={quickAdd.date} defaultSalesperson={currentDefaultSalesperson} onAwayChanged={(dates)=>{setQuickAdd(null);announce('success','Staff Away added.');void reconcileDays(dates);}} onClose={() => setQuickAdd(null)} onCreated={(card)=>{setDisplayBoard((current)=>insertCalendarCardLocally(current,card));setQuickAdd(null);announce('success','Calendar item added.');}} roster={displayBoard.staffAwayRoster??[]} today={today}/> : null}
     {moveState ? <ExceptionalMovePanel state={moveState} onCancel={() => { if (!moveState.pending) setMoveState(null); }} onChange={(changes) => setMoveState((current) => current ? { ...current, ...changes, error: null } : current)} onSubmit={() => void executeMove(moveState)}/> : null}
     {moveUndo ? <div className="calendar-move-undo" role="status"><span>{moveUndo.toDate === null ? 'Moved to Needs Attention' : 'Scheduled'}</span><span aria-hidden="true">·</span><button disabled={dragBusy} onClick={beginUndo} type="button">Undo</button></div> : null}
     <AppConfirmationToast message={toast} onDismiss={() => setToast(null)}/>
-  </div>;
+  </div></CalendarSalespersonChoices.Provider>;
 }
 
 function NeedsAttentionToolbar({ calendarWeek, canDrag, canInteract, canUseCalendar, canOpenJobs, cards, colorIdForCard, count, dropReady, highlightedBookingId, onAdd, onDetails, onDragEnd, onDragStart, onDrop, onToggle, open, wrapperRef }: {

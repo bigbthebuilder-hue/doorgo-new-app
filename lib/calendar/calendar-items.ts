@@ -1,3 +1,4 @@
+import { salespersonLayerKey, type CalendarSalesStaff } from './salesperson-layers';
 import type { ProductionBoardCard, ProductionBoardViewModel } from '../production-board/types';
 
 export type CalendarItemRow = {
@@ -48,11 +49,11 @@ export function calendarRecordKey(card:ProductionBoardCard):string {
   return card.recordKind==='calendar_item'||card.recordKind==='staff_away'||card.recordKind==='capacity_exception'?card.bookingId:`production:${card.bookingId}`;
 }
 
-export function calendarItemLayerKey(card:ProductionBoardCard):string {
+export function calendarItemLayerKey(card:ProductionBoardCard, roster: readonly CalendarSalesStaff[] = []):string {
   if(card.recordKind==='staff_away')return 'other:away';
   if(card.recordKind==='capacity_exception')return 'other:closures';
   if(card.calendarItemType==='delivery')return 'fulfillment:delivery';
   if(card.calendarItemType==='customer_pickup')return 'fulfillment:pickup';
   if(card.calendarItemType==='note')return 'other:notes';
-  return `production:${card.salesperson?.trim().toLocaleLowerCase()||'unassigned'}`;
+  return salespersonLayerKey(card.salesperson, card.salespersonStaffId, roster);
 }

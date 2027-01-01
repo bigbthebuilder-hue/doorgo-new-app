@@ -66,19 +66,19 @@ export async function createCalendarItem(input:CalendarCreateInput):Promise<Cale
     if(!calendarJobEligible(authoritativeJob.fulfillmentPlan,input.itemType))return {ok:false,code:'fulfillment_mismatch',message:`This Job is already marked ${authoritativeJob.fulfillmentPlan} and cannot be linked to this appointment type.`};
     const desired=input.itemType==='delivery'?'Delivery':input.itemType==='customer_pickup'?'Customer Pickup':null;
     if(desired){const scheduled=await rpc('schedule_linked_fulfillment',{p_command_id:input.commandId,p_linked_internal_job_id:authoritativeJob.internalJobId,p_item_type:input.itemType,p_scheduled_date:input.scheduledDate,p_timing:input.timing,p_fulfillment_note:input.fulfillmentNote});if(!scheduled.ok)return scheduled;
-      const board=await loadProductionBoardReadOnly({boardStart:input.boardStart,boardEndExclusive:input.boardEndExclusive,weeks:input.weeks,today:input.today,includeNativeJobLinks:true,includeOperationalCalendarItems:true});const expectedId=`item:${String(scheduled.data.item_id)}`;const card=[...board.needsAttentionCards,...board.days.flatMap((day)=>day.cards)].find((item)=>item.bookingId===expectedId);return card?{ok:true,data:scheduled.data,card}:{ok:false,code:'authoritative_read_failed',message:'The fulfillment appointment was saved but could not be loaded into Calendar. Reopen Calendar to reconcile it.'};}
+      const board=await loadProductionBoardReadOnly({boardStart:input.boardStart,boardEndExclusive:input.boardEndExclusive,weeks:input.weeks,today:input.today,includeNativeJobLinks:true,includeOperationalCalendarItems:true,includeCalendarSalesRoster:true});const expectedId=`item:${String(scheduled.data.item_id)}`;const card=[...board.needsAttentionCards,...board.days.flatMap((day)=>day.cards)].find((item)=>item.bookingId===expectedId);return card?{ok:true,data:scheduled.data,card}:{ok:false,code:'authoritative_read_failed',message:'The fulfillment appointment was saved but could not be loaded into Calendar. Reopen Calendar to reconcile it.'};}
     else if(input.itemType==='production'){
       const calculated=authoritativeJob.productionCalculatedHours??input.productionModel?.calculated??null;
       const result=await rpc('dg_schedule_native_production',{p_command_id:input.commandId,p_job_id:authoritativeJob.internalJobId,p_input:{jobRevision:input.expectedJobRevision,date:input.scheduledDate,hours:input.shopHours,closedAcknowledged:input.closedAcknowledged??false,model:{...input.productionModel,calculated}}});
       if(!result.ok)return result;
       for(const path of ['/jobs','/calendar','/production-board','/production-schedule'])revalidatePath(path);
-      const board=await loadProductionBoardReadOnly({boardStart:input.boardStart,boardEndExclusive:input.boardEndExclusive,weeks:input.weeks,today:input.today,includeNativeJobLinks:true,includeOperationalCalendarItems:true});
+      const board=await loadProductionBoardReadOnly({boardStart:input.boardStart,boardEndExclusive:input.boardEndExclusive,weeks:input.weeks,today:input.today,includeNativeJobLinks:true,includeOperationalCalendarItems:true,includeCalendarSalesRoster:true});
       const card=[...board.needsAttentionCards,...board.days.flatMap(day=>day.cards)].find(item=>item.bookingId===result.data.id);
       return card?{ok:true,data:result.data,card}:{ok:false,code:'authoritative_read_failed',message:'Production saved but could not be loaded. Reopen Calendar to reconcile it.'};
     }
   }catch(error){console.warn('DoorGo Calendar linked save failed',{commandId:input.commandId,code:error&&typeof error==='object'&&'code'in error?String(error.code):'unavailable'});return {ok:false,code:'jobs_update_failed',message:error instanceof Error?error.message:'The linked Job could not be updated. Your entered information has been kept.'};}}
   if(authoritativeJob&&input.itemType!=='note'){
-    const board=await loadProductionBoardReadOnly({boardStart:input.boardStart,boardEndExclusive:input.boardEndExclusive,weeks:input.weeks,today:input.today,includeNativeJobLinks:true,includeOperationalCalendarItems:true});
+    const board=await loadProductionBoardReadOnly({boardStart:input.boardStart,boardEndExclusive:input.boardEndExclusive,weeks:input.weeks,today:input.today,includeNativeJobLinks:true,includeOperationalCalendarItems:true,includeCalendarSalesRoster:true});
     const card=[...board.needsAttentionCards,...board.days.flatMap((day)=>day.cards)].find((item)=>item.internalJobId===authoritativeJob.internalJobId&&!item.completedAt&&(input.itemType==='production'?item.recordKind!=='calendar_item':item.recordKind==='calendar_item'&&item.calendarItemType===input.itemType));
     if(card)return {ok:true,data:{record_kind:card.recordKind==='calendar_item'?'calendar_item':'production',id:card.recordKind==='calendar_item'?card.bookingId.slice(5):card.bookingId,scheduled_date:card.productionDate,day_order:card.dayOrder},card};
     if(input.itemType!=='production')return {ok:false,code:'authoritative_read_failed',message:'The fulfillment appointment was synchronized but could not be loaded into Calendar. Reopen Calendar to reconcile it.'};
@@ -87,7 +87,7 @@ export async function createCalendarItem(input:CalendarCreateInput):Promise<Cale
     p_customer_name:input.name,p_sales_order:input.salesOrder,p_salesperson:input.salesperson,p_shop_hours:input.shopHours,p_timing:input.timing,p_fulfillment_note:input.fulfillmentNote,p_title:input.title,p_details:input.details});
   if(!result.ok)return result;
   const id=String(result.data.id??'');const board=await loadProductionBoardReadOnly({boardStart:input.boardStart,boardEndExclusive:input.boardEndExclusive,weeks:input.weeks,today:input.today,
-    includeNativeJobLinks:getPermissionAccess(access,'jobs')!=='none',includeOperationalCalendarItems:true});
+    includeNativeJobLinks:getPermissionAccess(access,'jobs')!=='none',includeOperationalCalendarItems:true,includeCalendarSalesRoster:true});
   const expectedId=result.data.record_kind==='calendar_item'?`item:${id}`:id;const card=[...board.needsAttentionCards,...board.days.flatMap((day)=>day.cards)].find((item)=>item.bookingId===expectedId);
   return card?{ok:true,data:result.data,card}:{ok:false,code:'authoritative_read_failed',message:'The item was saved but could not be loaded into Calendar. Reopen Calendar to reconcile it.'};
 }
@@ -98,7 +98,7 @@ export async function reorderCalendarItems(input:{scheduledDate:string|null;expe
 
 export async function updateCalendarNote(input:CalendarNoteEditInput):Promise<CalendarCreateResult>{
   const result=await rpc('update_calendar_note',{p_command_id:input.commandId,p_item_id:input.itemId,p_expected_revision:input.expectedRevision,p_title:input.title,p_details:input.details,p_linked_internal_job_id:input.linkedInternalJobId,p_salesperson:input.salesperson,p_scheduled_date:input.scheduledDate});if(!result.ok)return result;
-  const access=await getCurrentDoorGoAccess();const board=await loadProductionBoardReadOnly({boardStart:input.boardStart,boardEndExclusive:input.boardEndExclusive,weeks:input.weeks,today:input.today,includeNativeJobLinks:getPermissionAccess(access,'jobs')!=='none',includeOperationalCalendarItems:true});
+  const access=await getCurrentDoorGoAccess();const board=await loadProductionBoardReadOnly({boardStart:input.boardStart,boardEndExclusive:input.boardEndExclusive,weeks:input.weeks,today:input.today,includeNativeJobLinks:getPermissionAccess(access,'jobs')!=='none',includeOperationalCalendarItems:true,includeCalendarSalesRoster:true});
   const card=[...board.needsAttentionCards,...board.days.flatMap((day)=>day.cards)].find((value)=>value.bookingId===`item:${input.itemId}`);return card?{ok:true,data:result.data,card}:{ok:false,code:'authoritative_read_failed',message:'The Note was saved but could not be reloaded. Reopen Calendar to reconcile it.'};
 }
 

@@ -58,7 +58,7 @@ assert.equal(productionLayerKey(' Alex '), 'production:alex');
 assert.deepEqual(salespersonColor('Alex'), salespersonColor('Alex'));
 const normalizedLayers = buildCalendarLayers([card('Jerry'), card('JERRY'), card('Steve'), card('STEVE')]).filter((layer) => layer.available&&layer.kind==='production');
 assert.deepEqual(normalizedLayers.map((layer) => [layer.key, layer.label]), [
-  ['production:jerry', 'Jerry'], ['production:steve', 'Steve'],
+  ['production:jerry', 'Jerry'], ['production:steve', 'Steve'], ['production:unassigned', 'Unassigned'],
 ]);
 assert.equal(buildCalendarLayers([card('ALEX')]).find((layer) => layer.available)?.label, 'Alex');
 assert.deepEqual(salespersonColor('Jerry'), salespersonColor('JERRY'));

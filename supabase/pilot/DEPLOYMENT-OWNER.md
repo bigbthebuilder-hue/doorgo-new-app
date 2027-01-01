@@ -19,3 +19,7 @@ When Calendar is enabled for a dedicated business, derive its salesperson layers
 Keep the existing default colours and personal colour preferences. Deliveries, Customer Pickups, Notes, Staff Away, and Closures / Special Days remain built-in layers driven by their existing record types.
 
 Verify with an empty Calendar and a configured sales roster, then add a production booking, delivery, pickup, and note. Confirm each lands on the expected layer and existing personal colour preferences continue to work. This is a future Calendar rollout requirement.
+
+### Candidate implementation (not enabled)
+
+The separate [003 Calendar candidate](003-calendar-salesperson-layers-candidate.sql) is guarded for disposable-local rehearsal and is **not** included in the v1 installation script. Calendar remains gated. Do not execute the candidate against the existing Blank Pilot or any shared project. See the [architecture reference](../../docs/architecture/05-calendar-and-production-workflows.md#blank-pilot-candidate-business-salesperson-layers) for identity matching, preference compatibility and local checks. A future release requires an explicitly reviewed migration, Calendar capability/grants and protected isolated deployment configuration.

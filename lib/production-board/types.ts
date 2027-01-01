@@ -1,3 +1,4 @@
+import type { CalendarSalesStaff } from '../calendar/salesperson-layers';
 import type { DailyCapacitySource } from './capacity-types';
 import type { ProductionBoardDayState } from './date-utils';
 
@@ -16,6 +17,7 @@ export type ProductionBookingRow = {
   day_order?: number | string;
   shop_hours: number | string | null;
   salesperson: string | null;
+  salesperson_staff_id?: string | null;
   status: string | null;
   schedule_status: string | null;
   booking_kind: string | null;
@@ -66,6 +68,7 @@ export type ProductionBoardCard = {
   shopHours: number | null;
   shopHoursKnown: boolean;
   salesperson: string | null;
+  salespersonStaffId?: string | null;
   source: string | null;
   sourceSystem: string | null;
   bookingKind: string | null;
@@ -206,4 +209,5 @@ export type ProductionBoardViewModel = {
   summary: ProductionBoardSummary;
   calculationStartDate: string;
   staffAwayRoster?: StaffAwayRosterOption[];
+  calendarSalesRoster?: CalendarSalesStaff[];
 };

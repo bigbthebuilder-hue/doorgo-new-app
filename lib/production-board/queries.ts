@@ -1,3 +1,4 @@
+import { loadCalendarSalesRoster } from '@/lib/manager/sales-staff-server';
 import {readProductionJobMetadata} from '@/lib/production-bookings/job-metadata-read';
 import { createTrustedReadOnlySupabaseClient } from '@/lib/supabase/trusted-read-server';
 import { enrichCalendarLinkedFulfillmentNotes } from '@/lib/calendar/linked-fulfillment-notes';
@@ -20,15 +21,16 @@ export async function loadProductionBoardReadOnly(params: {
   today?: string;
   includeNativeJobLinks?: boolean;
   includeOperationalCalendarItems?: boolean;
+  includeCalendarSalesRoster?: boolean;
   includeStaffAway?: boolean;
   includeCapacityExceptions?:boolean;
 }): Promise<ProductionBoardViewModel> {
   const supabase = createTrustedReadOnlySupabaseClient();
   const calculationStart=params.boardStart;
-  const [bookingResult, needsAttentionResult, calendarItemsResult, staffAwayPayload, capacityExceptionPayload, capacityRows, checkpoints] = await Promise.all([
+  const [bookingResult, needsAttentionResult, calendarItemsResult, staffAwayPayload, capacityExceptionPayload, capacityRows, checkpoints, calendarSalesRoster] = await Promise.all([
     supabase
       .from('dg_production_bookings')
-      .select(`
+      .select<string, ProductionBookingRow>(`
         booking_id,linked_internal_job_id,
         job_id,
         calendar_id,
@@ -38,6 +40,7 @@ export async function loadProductionBoardReadOnly(params: {
         day_order,
         shop_hours,
         salesperson,
+        ${params.includeCalendarSalesRoster ? 'salesperson_staff_id,' : ''}
         status,
         schedule_status,
         booking_kind,
@@ -66,9 +69,9 @@ export async function loadProductionBoardReadOnly(params: {
       .order('title', { ascending: true }),
     supabase
       .from('dg_production_bookings')
-      .select(`
+      .select<string, ProductionBookingRow>(`
         booking_id,linked_internal_job_id, job_id, calendar_id, calendar_event_id, title, production_date,
-        linked_internal_job_id,day_order, shop_hours, salesperson, status, schedule_status, booking_kind,
+        linked_internal_job_id,day_order, shop_hours, salesperson, ${params.includeCalendarSalesRoster ? 'salesperson_staff_id,' : ''} status, schedule_status, booking_kind,
         board_visible, all_day, calendar_sync_state, source, source_system, locked,
         legacy_assumed_completed,completed_at, cancelled_at, deleted_at, created_at, updated_at, mirrored_at
       `)
@@ -92,6 +95,7 @@ export async function loadProductionBoardReadOnly(params: {
       endDateExclusive: params.boardEndExclusive,
     }),
     Promise.resolve([]),
+    params.includeCalendarSalesRoster ? loadCalendarSalesRoster() : Promise.resolve(undefined),
   ]);
 
   if (bookingResult.error) {
@@ -179,5 +183,5 @@ export async function loadProductionBoardReadOnly(params: {
   // Optional Job-owned projection; all Calendar loading paths use this reader.
   await enrichCalendarLinkedFulfillmentNotes(itemRows);
   const withItems=mergeCalendarItems(productionBoard,itemRows.map((row)=>{const native=row.linked_internal_job_id?nativeLinks.byInternalJobId.get(row.linked_internal_job_id):undefined;const job=native?{internalJobId:native.internalJobId,customer:native.customer,salesOrder:native.salesOrder,salesperson:row.salesperson}:undefined;return {...calendarItemCard(row,job,{included:row.sales_order?[row.sales_order]:[],available:[]}),siteAddress:native?.siteAddress ?? null};}));
-  return mergeCapacityExceptions(mergeStaffAway(withItems,staffAwayPayload),capacityExceptionPayload);
+  return { ...mergeCapacityExceptions(mergeStaffAway(withItems,staffAwayPayload),capacityExceptionPayload), calendarSalesRoster };
 }
